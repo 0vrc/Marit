@@ -1,6 +1,6 @@
 # MariTime roadmap
 
-**Status on 2026-12-16.** Phases 0 to 2 are documented. In Phase 3, the colours and typeface are chosen and in the app. In Phase 4, tasks 4.1 and 4.2 are done. The app shows a start screen with the device time and UTC. **There is no map, search, GPS or offline feature yet.**
+**Status on 2026-12-16.** Phases 0 to 2 are documented. In Phase 3, the colours and typeface are chosen and in the app. In Phase 4, tasks 4.1 to 4.3 are done. The app shows a start screen with the device time and UTC. **There is no map, search, GPS or offline feature yet.**
 
 Phases 0 to 5 follow the numbering in your specification. Phases 6 to 12 order the remaining sections. Sizes are relative: S, M, L.
 
@@ -72,7 +72,7 @@ Task 3.3 needs task 4.2.
 |---|---|---|---|
 | 4.1 Set the application ID and name in one place | S | D1 | Done. Installed and tested under the new ID |
 | 4.2 Upgrade Kotlin, Compose and AndroidX. Nothing else in the change | S | None | Done 2026-12-18. Tests pass on API 37.2 and on a phone with API 33 |
-| 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | All three run |
+| 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | Done 2026-12-18. All three run. The app passes its tests on API 26 |
 | 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer |
 | 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release |
 | 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass |

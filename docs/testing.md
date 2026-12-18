@@ -23,7 +23,7 @@ Use these words in every progress report. Each one needs evidence.
 | Interface | Compose tests and screenshots | Components, states, accessibility |
 | Manual | A real phone | GPS, battery, sunlight, real networks |
 
-Emulators needed: API 37.2 (installed) and API 26 (missing). One arm64 phone is also needed.
+Emulators: API 37.2 and API 26, both installed. Phone: a realme 8 (arm64, Android 13).
 
 ## Engine reference cases
 

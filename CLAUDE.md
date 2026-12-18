@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-18):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. There is no map, search, GPS, offline data or Rust yet. The next task is 4.3 in the roadmap.
+**Status (2026-12-18):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. There is no map, search, GPS, offline data or Rust yet. The next task is 4.4 in the roadmap, spikes S1 to S6, starting with S1 and S2.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -26,7 +26,7 @@ PowerShell, from the project root. All verified on 2026-12-16.
 .\gradlew.bat testDebugUnitTest --tests "com.maritime.app.ExampleUnitTest"
 
 # Need a running emulator or device
-& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_8   # blocks; run in the background
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_8   # blocks; run in the background. API_26 is the oldest supported Android
 .\gradlew.bat installDebug
 .\gradlew.bat connectedDebugAndroidTest
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.maritime.app.ExampleInstrumentedTest"
@@ -36,7 +36,10 @@ PowerShell, from the project root. All verified on 2026-12-16.
 - `Pixel_8` runs API 37.2 with 16 KB memory pages, so any native library must support 16 KB alignment.
 - Test phone: realme 8 (RMX3085), Android 13 (API 33), arm64, 4 KB pages, connected by USB. With both connected, pick one by setting `$env:ANDROID_SERIAL`.
 - This PC has 16 GB of RAM. The emulator takes about 4 GB, and with Android Studio open, Gradle has crashed for lack of memory. If that happens, rerun once the emulator has finished starting.
-- `connectedDebugAndroidTest` uninstalls the app when it finishes. Run `installDebug` afterwards to keep the app on the device.
+- `connectedDebugAndroidTest` uninstalls the app when it finishes. Run `installDebug` afterwards, as a separate command, to keep the app on the device. In one command together they clash, and API 26 refuses the second install.
+- Emulators: `Pixel_8` (API 37.2) and `API_26` (Android 8.0, x86_64, Google APIs). Run one at a time, because of memory.
+- Rust 1.100.1 with the `aarch64-linux-android` and `x86_64-linux-android` targets, and `cargo-ndk` 4.1.2, are installed. The NDK is 30.0.16248370 (`ANDROID_NDK_HOME`).
+- `pmtiles` 1.31.2 is at `$env:LOCALAPPDATA\Programs\pmtiles\pmtiles.exe`, not on PATH.
 - Lint report: `app/build/reports/lint-results-debug.html`. The baseline is 1 warning (`RedundantLabel`) and 0 errors. Don't add new ones.
 
 ## Working rules
