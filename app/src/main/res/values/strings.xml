@@ -1,8 +1,5 @@
 <resources>
     <string name="app_name">MariTime</string>
-    <string name="map_not_built">The map isn\'t built yet.</string>
-    <string name="device_time">Device time</string>
-    <string name="utc_time">UTC %1$s, %2$s</string>
     <string name="tab_map">Map</string>
     <string name="tab_places">Places</string>
     <string name="tab_position">Position</string>
@@ -10,4 +7,20 @@
     <string name="position_not_built">The position panel isn\'t built yet.</string>
     <string name="engine_failed_title">MariTime can\'t start</string>
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
+    <string name="map_crosshair">Selected point, at the centre of the map</string>
+    <string name="point_coordinates">%1$s, %2$s</string>
+    <string name="point_panel_collapse">Collapse point details</string>
+    <string name="point_panel_expand">Expand point details</string>
+    <string name="point_nautical">Nautical zone (estimate)</string>
+    <string name="point_overlapping">Several time zones apply here</string>
+    <plurals name="point_overlapping_count">
+        <item quantity="one">%1$d time zone applies here</item>
+        <item quantity="other">%1$d time zones apply here</item>
+    </plurals>
+    <string name="point_unresolved">No time zone data here</string>
+    <string name="point_looking">Looking up the time zone</string>
+    <string name="point_dst">Daylight saving time</string>
+    <string name="point_difference_same">Same time as this device</string>
+    <string name="point_difference_ahead">%1$s ahead of this device</string>
+    <string name="point_difference_behind">%1$s behind this device</string>
 </resources>

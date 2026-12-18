@@ -2,14 +2,17 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app loads at launch but does not show yet. The app shell has the three destinations, with placeholders for Places and Position. There is no map, search, GPS or offline data. Phase 4 and milestone M1 are done. The next task is Phase 5 in the roadmap, the interactive world map, starting with 5.1.
+**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows a real offline MapLibre map from bundled data, with a centre crosshair and a panel that gives the time, offset, zone and coordinates for the point under it (5.2 to 5.5). Places and Position are placeholders. There is no online map, search or GPS yet. The next task is 5.6 in the roadmap, the offline chip and network handling.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
 ## Project facts
 
 - Modules: `:app` and `:engine` (ADR 0001 adds `:designsystem` later). The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
-- `StartScreen.kt` stands in until the map exists. Replace it in Phase 5.
+- The map lives in `map/`. `MapHost.kt` wraps `MapView`, `MapViewModel.kt` throttles zone lookups to ten a second and keeps the camera in `SavedStateHandle`, and `PointPanel.kt` shows the point. The map stays composed under the other tabs so the camera survives.
+- MapLibre (`android-sdk-opengl` 13.8.0) needs OpenGL ES 3, so the manifest requires it. Its 11 MB native library loads off the main thread before the map is created. Loading it on the main thread doubled cold start, from about 300 ms to about 620 ms on `API_26`.
+- MapLibre's manifest adds network and location permissions. `AndroidManifest.xml` removes all but `ACCESS_NETWORK_STATE`, so the app has no `INTERNET` permission until online tiles arrive. Its lint rule `LogNotTimber` is disabled because the project uses `android.util.Log`.
+- Map data, label glyphs and both styles are in `app/src/main/assets/map/`. `tools/overview/` rebuilds them from OpenFreeMap's planet file, and a rebuild gives the same bytes. Never edit them by hand.
 - `shell/AppShell.kt` holds the three destinations in a `NavigationSuiteScaffold`: a bottom bar, or a side rail from 600 dp wide. Back from Places or Position returns to Map. The selected tab is `rememberSaveable`. Navigation 3 is not added yet, because there are no sub-screens. Add it with the first one.
 - `shell/AppViewModel.kt` loads the engine off the main thread. If it fails, `MariTimeApp` shows a blocking error screen with the reason.
 - Logging uses `android.util.Log` with the tag `MariTime`. Never log coordinates, place names or zones derived from the user's position in release builds (`docs/privacy.md`). Guard such logs with `BuildConfig.DEBUG`, and turn on `buildFeatures.buildConfig` the first time one is needed.
@@ -37,7 +40,8 @@ PowerShell, from the project root. Verified on 2026-12-16; `scripts/check.ps1` o
 cargo test --manifest-path rust/Cargo.toml                 # Rust unit tests on this PC
 
 # Need a running emulator or device
-& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_8   # blocks; run in the background. API_26 is the oldest supported Android
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_8   # blocks; run in the background
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd API_26 -feature GLESDynamicVersion -gpu host   # oldest supported Android. Without these flags it offers only OpenGL ES 2 and the map crashes
 .\gradlew.bat installDebug
 .\gradlew.bat connectedDebugAndroidTest                  # runs :app and :engine tests
 .\gradlew.bat :engine:connectedDebugAndroidTest          # engine only; leaves the app and its data alone

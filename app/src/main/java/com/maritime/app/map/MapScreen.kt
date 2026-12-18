@@ -1,0 +1,141 @@
+package com.maritime.app.map
+
+import android.os.Process
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.maritime.app.R
+import com.maritime.app.ui.theme.mapColors
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.background
+import java.time.Clock
+import java.time.Instant
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
+
+/** The map with the crosshair at its centre, and the panel for the point under it below. */
+@Composable
+fun MapScreen(
+    modifier: Modifier = Modifier,
+    clock: Clock = Clock.systemDefaultZone(),
+    viewModel: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
+) {
+    val point by viewModel.point.collectAsStateWithLifecycle()
+    val now by rememberNow(clock)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    // Loading MapLibre's 11 MB native library on the main thread doubled cold start, so it loads here
+    // in the background and the map appears a moment after the first frame, over the sea colour.
+    var mapLibraryLoaded by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.Default) { System.loadLibrary("maplibre") }
+        mapLibraryLoaded = true
+    }
+
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val map = @Composable { mapModifier: Modifier ->
+            Box(mapModifier.background(MaterialTheme.mapColors.sea)) {
+                if (mapLibraryLoaded) MapHost(
+                    initialCamera = viewModel.camera,
+                    onCameraMove = { viewModel.crosshairMoved(it.latitude, it.longitude) },
+                    onCameraIdle = viewModel::cameraSettled,
+                    modifier = Modifier.fillMaxSize(),
+                    dark = dark,
+                    onStyleLoaded = {
+                        val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
+                        Log.i("MariTime", "map style loaded $sinceStart ms after process start")
+                    },
+                )
+                Crosshair(Modifier.align(Alignment.Center))
+            }
+        }
+        val panelMax = maxHeight * 0.6f
+        val deviceOffsetSeconds = clock.zone.rules.getOffset(now).totalSeconds
+        // A landscape phone has too little height for a panel below the map, so it moves to the side.
+        if (maxWidth > maxHeight && maxWidth >= 600.dp) {
+            Row(Modifier.fillMaxSize()) {
+                map(Modifier.weight(1f).fillMaxHeight())
+                PointPanel(
+                    point = point,
+                    now = now,
+                    deviceOffsetSeconds = deviceOffsetSeconds,
+                    modifier = Modifier.width(320.dp).fillMaxHeight().statusBarsPadding(),
+                    shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
+                )
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                map(Modifier.weight(1f).fillMaxWidth())
+                PointPanel(
+                    point = point,
+                    now = now,
+                    deviceOffsetSeconds = deviceOffsetSeconds,
+                    modifier = Modifier.heightIn(max = panelMax),
+                )
+            }
+        }
+    }
+}
+
+/** Thin ticks around an empty centre. A halo in the surface colour keeps them visible on both sea and land. */
+@Composable
+fun Crosshair(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.map_crosshair)
+    val line = MaterialTheme.colorScheme.primary
+    val halo = MaterialTheme.colorScheme.background
+    Canvas(modifier.size(56.dp).semantics { contentDescription = description }) {
+        val inner = 9.dp.toPx()
+        val outer = 24.dp.toPx()
+        for ((dx, dy) in listOf(1f to 0f, -1f to 0f, 0f to 1f, 0f to -1f)) {
+            val from = center + Offset(dx * inner, dy * inner)
+            val to = center + Offset(dx * outer, dy * outer)
+            drawLine(halo, from, to, 5.dp.toPx(), StrokeCap.Round)
+            drawLine(line, from, to, 2.dp.toPx(), StrokeCap.Round)
+        }
+    }
+}
+
+/** The current instant, refreshed on each whole second so every clock on screen ticks together. */
+@Composable
+fun rememberNow(clock: Clock): State<Instant> {
+    val now = remember(clock) { mutableStateOf(clock.instant()) }
+    LaunchedEffect(clock) {
+        while (true) {
+            now.value = clock.instant()
+            delay(1000 - clock.millis().mod(1000L))
+        }
+    }
+    return now
+}

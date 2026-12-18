@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
@@ -21,13 +22,15 @@ class AppShellTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
+    private val crosshair = "Selected point, at the centre of the map"
+
     private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine) } }
 
     @Test
     fun opensOnTheMap() {
         show()
         compose.onNodeWithText("Map").assertIsSelected()
-        compose.onNodeWithText("The map isn't built yet.").assertIsDisplayed()
+        compose.onNodeWithContentDescription(crosshair).assertIsDisplayed()
     }
 
     @Test
@@ -36,7 +39,7 @@ class AppShellTest {
         compose.onNodeWithText("Places").performClick()
         compose.onNodeWithText("Places").assertIsSelected()
         compose.onNodeWithText("Saved places aren't built yet.").assertIsDisplayed()
-        compose.onNodeWithText("The map isn't built yet.").assertDoesNotExist()
+        compose.onNodeWithContentDescription(crosshair).assertDoesNotExist()
 
         compose.onNodeWithText("Position").performClick()
         compose.onNodeWithText("Position").assertIsSelected()
@@ -50,7 +53,7 @@ class AppShellTest {
         compose.waitForIdle()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Map").assertIsSelected()
-        compose.onNodeWithText("The map isn't built yet.").assertIsDisplayed()
+        compose.onNodeWithContentDescription(crosshair).assertIsDisplayed()
     }
 
     @Test

@@ -1,0 +1,128 @@
+package com.maritime.app.map
+
+import androidx.lifecycle.SavedStateHandle
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MapViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val start = Instant.parse("2026-03-29T00:00:00Z")
+
+    private val clock = object : Clock() {
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId): Clock = this
+        override fun instant(): Instant = start.plusMillis(dispatcher.scheduler.currentTime)
+    }
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private class CountingLookup : ZoneLookup {
+        val calls = mutableListOf<Pair<Double, Double>>()
+        override fun at(latitude: Double, longitude: Double, now: Instant): PointZone {
+            calls += latitude to longitude
+            return PointZone.Land(ZoneTime("Test/Zone", latitude.toInt(), null, false, null))
+        }
+    }
+
+    @Test
+    fun fiftyMovesInOneSecond_makeAtMostTenLookups_andTheLastPositionWins() = runTest(dispatcher) {
+        val lookup = CountingLookup()
+        val model = MapViewModel(SavedStateHandle(), lookup, clock, dispatcher)
+        runCurrent()
+        val initial = lookup.calls.size
+
+        repeat(50) { i ->
+            model.crosshairMoved(i.toDouble(), i.toDouble())
+            advanceTimeBy(20)
+        }
+        val whileMoving = lookup.calls.size - initial
+        advanceTimeBy(300)
+
+        assertTrue("lookups while moving: $whileMoving", whileMoving in 5..10)
+        assertEquals(49.0 to 49.0, lookup.calls.last())
+        assertEquals(PointState(49.0, 49.0, PointZone.Land(ZoneTime("Test/Zone", 49, null, false, null))), model.point.value)
+    }
+
+    @Test
+    fun coordinatesFollowTheCrosshairBeforeTheLookupFinishes() = runTest(dispatcher) {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        runCurrent()
+
+        model.crosshairMoved(12.5, -45.0)
+
+        assertEquals(12.5, model.point.value.latitude, 0.0)
+        assertEquals(-45.0, model.point.value.longitude, 0.0)
+    }
+
+    @Test
+    fun beforeTheFirstLookup_theZoneIsLooking() {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+
+        assertEquals(PointState(20.0, 0.0, PointZone.Looking), model.point.value)
+    }
+
+    @Test
+    fun whenTheOffsetExpires_theSamePointIsLookedUpAgain() = runTest(dispatcher) {
+        val transition = start.plusSeconds(3600)
+        val lookup = ZoneLookup { _, _, now ->
+            val after = !now.isBefore(transition)
+            PointZone.Land(ZoneTime("Europe/Lisbon", if (after) 3600 else 0, null, after, if (after) null else transition))
+        }
+        val model = MapViewModel(SavedStateHandle(), lookup, clock, dispatcher)
+        runCurrent()
+        assertEquals(0, (model.point.value.zone as PointZone.Land).time.offsetSeconds)
+
+        advanceTimeBy(3_599_000)
+        assertEquals(0, (model.point.value.zone as PointZone.Land).time.offsetSeconds)
+
+        advanceTimeBy(2_000)
+        assertEquals(3600, (model.point.value.zone as PointZone.Land).time.offsetSeconds)
+    }
+
+    @Test
+    fun withoutASavedCamera_theMapStartsOverTheAtlantic() {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+
+        assertEquals(MapCamera(20.0, 0.0, 1.0, 0.0), model.camera)
+    }
+
+    @Test
+    fun aSettledCamera_isRestoredByTheNextViewModel() {
+        val handle = SavedStateHandle()
+        MapViewModel(handle, CountingLookup(), clock, dispatcher).cameraSettled(MapCamera(10.3, 123.9, 5.0, 30.0))
+
+        val restored = MapViewModel(handle, CountingLookup(), clock, dispatcher)
+
+        assertEquals(MapCamera(10.3, 123.9, 5.0, 30.0), restored.camera)
+        assertEquals(10.3, restored.point.value.latitude, 0.0)
+    }
+
+    @Test
+    fun aSettledCamera_isWhereTheNextMapStarts_whenTheViewModelSurvivesRotation() {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+
+        model.cameraSettled(MapCamera(41.2, -136.3, 3.0, 0.0))
+
+        assertEquals(MapCamera(41.2, -136.3, 3.0, 0.0), model.camera)
+    }
+}

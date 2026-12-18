@@ -3,8 +3,6 @@ package com.maritime.app.shell
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,14 +25,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.maritime.app.R
-import com.maritime.app.StartScreen
-import com.maritime.app.rememberDeviceTime
+import com.maritime.app.map.MapScreen
 
 enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Map(R.string.tab_map, R.drawable.ic_tab_map),
@@ -95,11 +93,17 @@ fun MariTimeApp(engine: EngineState, modifier: Modifier = Modifier) {
             navigationRailContainerColor = colors.surface,
         ),
     ) {
-        Crossfade(targetState = current, animationSpec = tween(150), label = "tab") { destination ->
-            when (destination) {
-                Destination.Map -> StartScreen(rememberDeviceTime())
-                Destination.Places -> NotBuiltScreen(R.string.places_not_built)
-                Destination.Position -> NotBuiltScreen(R.string.position_not_built)
+        // The map stays composed under the other tabs so its camera and tiles survive.
+        Box(Modifier.fillMaxSize()) {
+            val onMap = current == Destination.Map
+            MapScreen(if (onMap) Modifier else Modifier.clearAndSetSemantics {})
+            if (!onMap) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    when (current) {
+                        Destination.Places -> NotBuiltScreen(R.string.places_not_built)
+                        else -> NotBuiltScreen(R.string.position_not_built)
+                    }
+                }
             }
         }
     }
