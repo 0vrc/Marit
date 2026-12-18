@@ -10,3 +10,7 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# Android 8 rejects a class whose package-private superclass is in another package.
+# R8 moved parts of Kotlin's multifile classes (CollectionsKt__*) out of kotlin.collections
+# while their package-private parents stayed, so release builds crashed at launch on API 26.
+-keeppackagenames kotlin.**

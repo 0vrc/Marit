@@ -1,6 +1,6 @@
 # 0002: UniFFI with JNA, built by cargo-ndk
 
-**Status.** Accepted, 2026-12-16. Depends on spike S3.
+**Status.** Accepted, 2026-12-16. Spike S3 confirmed it on 2026-12-18, see [the result](../spikes/s3-rust-bridge.md).
 
 **Context.** The engine needs a typed, safe bridge. UniFFI offers stable JNA bindings and an experimental JNI generator.
 

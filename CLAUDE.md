@@ -15,6 +15,8 @@ Native Android app for exploring time and place on a world map, built for use at
 - The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`).
 - Configuration cache, build cache and parallel builds are on. Build logic must stay compatible with the configuration cache.
 - Release builds use R8, limited to `androidx`, `kotlin` and `kotlinx` by `packageScope` in `app/build.gradle.kts`. Keep rules go in `app/src/main/keepRules/`. No release signing is configured.
+- Launch every release build on the `API_26` emulator as well as `Pixel_8`. R8 once produced a release that crashed only on Android 8 (`docs/spikes/s3-rust-bridge.md`). To install an unsigned release for testing, sign a copy with the debug key using `apksigner`.
+- Spike code lives on local branches (`spike/s1-offline`, `spike/s3-uniffi`), never on `main`.
 
 ## Commands
 
@@ -94,7 +96,7 @@ PowerShell, from the project root. All verified on 2026-12-16.
 
 - The application ID can still change until the first upload to Google Play. The project does not own the domain `maritime.app`.
 - Google Play account type and testers (D4 in the roadmap). The user will pay for the developer account once the app is finished.
-- Spikes S1, S2 and S6 passed on 2026-12-18 (results in `docs/spikes/`). S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. S3, S4 and S5 are unanswered. Don't treat what they cover as proven.
+- Spikes S1, S2 and S6 passed on 2026-12-18 (results in `docs/spikes/`). S3 passed too. S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. A byte copy of its database is in the session scratchpad, but don't rely on it. S4 and S5 are unanswered. Don't treat what they cover as proven.
 
 ## Known issues
 
