@@ -1,0 +1,94 @@
+# UI specification
+
+## Navigation
+
+Three destinations sit in a bottom bar: **Map**, **Places** and **Position**. Map opens first. Settings opens from a gear icon on Places and Position, and from the layers sheet on Map. On wide windows, the bar becomes a side rail and panels sit beside the map.
+
+The first plan had five destinations. Clock and Saved are now one screen, because a clock is a saved place and both read the same table. Settings is opened rarely, so it does not need a permanent tab.
+
+No screen is more than two steps from a main destination.
+
+## Screens
+
+| Screen | Reached from | Purpose |
+|---|---|---|
+| Map | Bottom bar | Explore and select |
+| Search | Map, Places | Find a place or enter coordinates |
+| Point details | Map panel | Full time, sun and zone information |
+| Layers | Map control | Turn overlays on and off |
+| Places | Bottom bar | Saved places with their local time, in groups |
+| Compare | Places | Zones on one 24-hour scale |
+| Position | Bottom bar | Live GPS panel |
+| Operational time | Position, Settings | Choose a zone or a fixed offset |
+| Edit place | Places, Point details | Name, group, zone |
+| Offline maps | Settings, Map offline chip | Regions and storage |
+| New region | Offline maps, Map | Choose area and detail |
+| Settings | Gear icon, layers sheet | Preferences |
+| Data and licences | Settings | Sources, versions, "not for navigation" |
+| Onboarding | First launch | One screen, skippable |
+
+## Map
+
+```text
++--------------------------------+
+| [ Search places          ] (L) |   L = layers
+| ( Offline )                    |   chip only when offline
+|                                |
+|               +                |   fixed crosshair
+|                                |
+|                           (N)  |   N = compass, only when rotated
+|                           (o)  |   o = locate me
+| 06  07  08  09  10  11  12  13 |   hour scale
++--------------------------------+
+| Near Cebu City, Philippines    |
+| 14:32   Wed 16 Dec    UTC+8    |   collapsed panel
++--------------------------------+
+|   Map      Places    Position  |
++--------------------------------+
+```
+
+- The collapsed panel covers at most 15% of the screen height. Dragging it up opens it to at most 55%.
+- Opening the panel shifts the crosshair to the centre of the visible map, without changing the selected point.
+- The open panel adds coordinates, zone name, difference from device time, the daylight bar, **Save** and **Download area**.
+- Map credits stay visible in a corner above the panel.
+
+## States
+
+| Screen | Loading | Empty | Error | Offline |
+|---|---|---|---|---|
+| Map | Overview shows at once | Not applicable | "Map can't be drawn on this device." Times still work | Chip. "Overview only here" outside saved areas |
+| Point panel | Last values, dimmed | Not applicable | "No time zone found. Showing UTC" with **Choose zone** | No change |
+| Search | Results appear as you type | "No match. Try a nearby town, or enter coordinates" | "Search data is missing. Reinstall the app" | No change |
+| Places | None. Data is local | "Add a place to see its time here" with **Add place** | Row shows UTC and a warning | No change |
+| Position | "Searching for GPS" with elapsed time | Permission request with a reason | "Location is off" with **Open settings** | No change |
+| Offline maps | Size is calculated | "Download an area before you lose signal" with **Choose area** | Card shows the reason and the fix | New downloads wait |
+
+## Position screen
+
+Order from top to bottom: coordinates with copy, local time with its basis, UTC, operational time if set, speed and course, accuracy and fix age, zone.
+
+- Speed and course carry the label "Estimated from phone GPS".
+- While stationary, course shows a dash.
+- A fix older than 30 seconds turns to the warning colour and shows its age.
+- One line at the bottom reads "Not for navigation".
+
+## Time wording
+
+| Situation | Text |
+|---|---|
+| On land | `Asia/Manila`, "UTC+8" |
+| At sea | "Estimated zone, UTC+8" and "Ship's time may differ" |
+| Overlapping claims | "2 zones are used here" and a list |
+| Other day | "Tomorrow" or "Yesterday" beside the time |
+| Difference | "3 h 30 min ahead of your device" |
+
+## Onboarding
+
+One screen names the three things the app does, states "Not for navigation", and offers **Start**. It asks for no permission. The app requests location only when the user opens Position or taps **Locate me**.
+
+## Accessibility
+
+- TalkBack users cannot pan precisely, so every selection can also be made by search or coordinate entry.
+- The point panel announces changes once the map settles, not during a drag.
+- Reordering has "Move up" and "Move down" actions.
+- At 200% text size, rows wrap and never cut off a time or an offset.

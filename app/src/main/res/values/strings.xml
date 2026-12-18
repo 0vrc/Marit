@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">MariTime</string>
+    <string name="map_not_built">The map isn\'t built yet.</string>
+    <string name="device_time">Device time</string>
+    <string name="utc_time">UTC %1$s, %2$s</string>
 </resources>

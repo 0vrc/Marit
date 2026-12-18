@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.maritime.app", appContext.packageName)
+        assertEquals("app.maritime.worldtime", appContext.packageName)
     }
 }

@@ -1,0 +1,55 @@
+# Dependency decisions
+
+Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. Only AndroidX JUnit, Espresso and the typeface are installed so far. Phase 4 adds each of the others when it is first needed and records the version that passed.
+
+## Android
+
+| Dependency | Version | Why | Licence |
+|---|---|---|---|
+| Kotlin and Compose compiler plugin | 2.5.0, from 2.2.10 | Current libraries build against newer Kotlin | Apache 2.0 |
+| Compose BOM | 2026.12.00, from 2026.02.01 | Current release | Apache 2.0 |
+| core-ktx, lifecycle, activity-compose | 1.19.1, 2.11.1, 1.13.0 | Template versions are years old | Apache 2.0 |
+| AndroidX JUnit, Espresso | 1.3.0, 3.7.0 | Needed for UI tests on recent Android | Apache 2.0 |
+| `org.maplibre.gl:android-sdk-opengl` | 13.8.0 | Map rendering. Widest device support | BSD 2-Clause |
+| OkHttp | 4.12.0 | MapLibre already ships it. We configure its request limit | Apache 2.0 |
+| Navigation 3 | 1.2.2 | Compose-first navigation, stable | Apache 2.0 |
+| Room 3 | 3.0.3 | Stable. A new project avoids a later migration from Room 2 | Apache 2.0 |
+| KSP | 2.3.15 | Room requires it | Apache 2.0 |
+| DataStore Preferences | 1.3.0 | Settings | Apache 2.0 |
+| Coroutines | 1.11.0 | Async work | Apache 2.0 |
+| `androidx.core.locationbutton` | 1.0.0-alpha01 | Play policy. The only alpha dependency | Apache 2.0 |
+| IBM Plex Sans | Variable font, 537 KB | The app typeface, bundled so that it works offline. Licence text is in `app/src/main/assets/licenses/` | SIL OFL 1.1 |
+| JNA | 5.19.1 | UniFFI's Kotlin bindings call Rust through it | Apache 2.0 or LGPL 2.1 |
+
+## Rust
+
+| Crate | Version | Why | Licence |
+|---|---|---|---|
+| `uniffi` | 0.33.0 | Kotlin bindings | MPL 2.0 |
+| `tzf-rs` | 2.3.1, without default features, with `bundled` | Coordinates to zone | MIT. Data is ODbL |
+| `jiff` | 1.1.1 | Time zone rules and calendar arithmetic | MIT or Unlicense |
+| `solar-positioning` | 0.8.0 | Sun and twilight times | MIT |
+| `geographiclib-rs` | 0.2.7 | Distance and bearing on the ellipsoid | MIT |
+| `thiserror` | 2.0.21 | Error types | MIT or Apache 2.0 |
+
+`cargo-ndk` 4.1.2 is a build tool and does not ship in the app.
+
+## Considered and rejected
+
+| Dependency | Reason |
+|---|---|
+| `chrono` and `chrono-tz` | The specification lists both. `chrono-tz` embeds rules from mid 2025 or earlier and has no current release. `jiff` does the work of both. See ADR 0003 |
+| `serde` | UniFFI passes typed records, so nothing needs serialising. Add it if that changes |
+| `maplibre-compose` 0.21.0 | Pre-1.0. The app wraps the official `MapView` in one composable |
+| Hilt or Koin | One hand-written container is enough for an app this size |
+| Play services location | `LocationManager` gives GPS speed, course and accuracy without a proprietary library |
+| WorkManager | MVP downloads run while the app is open. See ADR 0004 |
+| `sunrise`, `spa`, `astro` | Fewer twilight features, or no release since 2024 and 2016 |
+| Analytics, crash reporting and advertising SDKs | Privacy. Play Console reports crashes without an SDK |
+
+## Licence duties
+
+- Show OpenFreeMap, OpenMapTiles and OpenStreetMap credit on the map, reachable when collapsed.
+- Credit GeoNames and timezone-boundary-builder on the licences screen.
+- Include licence texts for every bundled library and font.
+- The licence entries for JNA and the AndroidX libraries come from general knowledge. Phase 4 generates the real list from the build and checks it.

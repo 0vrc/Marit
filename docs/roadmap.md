@@ -1,0 +1,209 @@
+# MariTime roadmap
+
+**Status on 2026-12-16.** Phases 0 to 2 are documented. In Phase 3, the colours and typeface are chosen and in the app. In Phase 4, only task 4.1 is done. The app shows a start screen with the device time and UTC. **There is no map, search, GPS or offline feature yet.**
+
+Phases 0 to 5 follow the numbering in your specification. Phases 6 to 12 order the remaining sections. Sizes are relative: S, M, L.
+
+## Decisions
+
+On 2026-12-16 you handed over the app ID, the colours and anything else that could be improved. D1 to D3 were settled on that basis. You can still change them.
+
+| # | Decision | Outcome | Blocks |
+|---|---|---|---|
+| D1 | App name and application ID | Settled. `app.maritime.worldtime`, name MariTime. Permanent only after the first upload to Play | Nothing |
+| D2 | Colours and typeface | Settled. New palette and IBM Plex Sans, in [design-system.md](design-system.md) | Nothing |
+| D3 | Launch with free map downloads limited to 3,000 tiles and 50 MB each | Settled. Accept, and add hosted country packs if users ask | Nothing |
+| D4 | Play account type, testers and a physical phone | **Open. Needs you** | Phases 7, 11 and 12 |
+
+## Dependency graph
+
+```mermaid
+flowchart LR
+  P0["0 to 2 Documents"] --> G1{"Your review"}
+  G1 --> P3["3 Design prototypes"]
+  G1 --> P4["4 Foundation and spikes"]
+  P3 --> P5["5 World map"]
+  P4 --> P5
+  P5 --> P6["6 Search and places"]
+  P5 --> P7["7 Position"]
+  P5 --> P8["8 Sun"]
+  P5 --> P9["9 Offline regions"]
+  P6 --> P10["10 Settings and polish"]
+  P7 --> P10
+  P8 --> P10
+  P9 --> P10
+  P10 --> P11["11 Hardening"]
+  P11 --> P12["12 Release"]
+```
+
+Phases 6 to 9 do not depend on each other. Do them in the order shown unless a spike changes the risk.
+
+## Phase 0: Product discovery. Documented
+
+[Vision](product-vision.md), [requirements](product-requirements.md), [scope](scope.md), [risks](risks.md).
+
+## Phase 1: Research and feasibility. Documented, spikes open
+
+[Research](technical-research.md), [dependencies](dependency-decisions.md), [map providers](map-provider-evaluation.md), [API limits](api-limitations.md). The spikes run in Phase 4 because they need code.
+
+## Phase 2: Architecture. Documented
+
+[Architecture](architecture.md), [data flow](data-flow.md), [database](database-schema.md), [offline maps](offline-architecture.md), [decision records](architecture-decisions/README.md).
+
+**Gate 1.** Passed on 2026-12-16, when you handed over D1 to D3.
+
+## Phase 3: Design. Colours and typeface done, layouts open
+
+[Design system](design-system.md), [screens](ui-specification.md), [interaction](interaction-guidelines.md).
+
+| Task | Size | Done when |
+|---|---|---|
+| 3.1 Compare three typefaces with real clock and coordinate samples | S | Done. Compared in a browser, then checked on the emulator. Not yet checked on a phone |
+| 3.2 Prototype the map screen, panel and hour scale, in two or three layouts. One layout is drawn so far | M | One is chosen. The hour scale is kept or dropped |
+| 3.3 Build tokens, type and the first components in `:designsystem` | M | Screenshots exist for both themes and 200% text. Tokens and type are done, in `:app` for now |
+
+Task 3.3 needs task 4.2.
+
+**Gate 2.** You approve the look before the full interface is built.
+
+## Phase 4: Foundation and spikes
+
+| Task | Size | Depends on | Done when |
+|---|---|---|---|
+| 4.1 Set the application ID and name in one place | S | D1 | Done. Installed and tested under the new ID |
+| 4.2 Upgrade Kotlin, Compose and AndroidX. Nothing else in the change | S | None | Existing checks pass on API 37 |
+| 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | All three run |
+| 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer |
+| 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release |
+| 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass |
+| 4.7 One command that runs every check. CI if you want a private remote | S | 4.5 | It fails when a test fails |
+
+### Spikes
+
+Spike code is thrown away. The answer goes into the matching decision record.
+
+| ID | Question | Pass | If it fails |
+|---|---|---|---|
+| S1 | Can `OfflineManager` save an area from the stable address with our bundled style, inside the provider's limits? | Renders in airplane mode after a restart, and again a week later. At most 4 connections. Deleting frees space | Write our own small tile downloader into an MBTiles file |
+| S2 | Does the overview show through where detail is missing? | No blank area and no flicker at region edges, online and offline | Switch layers by camera position and saved bounds |
+| S3 | Do UniFFI, cargo-ndk and AGP 9.5 build together on Windows? | Clean and incremental builds work. Runs on API 26, API 37 and in release. 16 KB aligned | Try the Gobley plugin, then hand-written JNI |
+| S4 | Are zone results right on Android? | Ocean zones appear. Every zone name resolves. The newer rules are chosen | Build boundary data with oceans ourselves, or compute nautical zones from longitude |
+| S5 | Does the location button work and suit the design? | Grants a fix on API 37 and falls back on API 26 | Target API 36 |
+| S6 | How large are the overview, label fonts, place index and typical regions? | The app fits 60 MB, and the overview fits 15 MB | Lower the zoom, or trim languages |
+
+S1 and S2 matter most, because the offline design rests on them. Run them first. The week-long check in S1 can finish during Phase 5.
+
+**Milestone M1.** An installable app that runs real Rust code on both emulators.
+
+## Phase 5: Interactive world map
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 5.1 Time zone engine with all reference cases | M | TIME-1, 2, 4, 5 | `cargo test` passes with published values |
+| 5.2 Map host, gestures, compass, lifecycle | M | MAP-1 | Camera survives rotation, tab changes and theme changes |
+| 5.3 Overview data, dark and light styles | L | MAP-6, OFF-1 | A clean install in airplane mode shows a labelled map |
+| 5.4 Crosshair, tap, long press | M | MAP-2, 3 | The crosshair and the panel always agree |
+| 5.5 Point panel with every zone state | M | MAP-4, 5, TIME-3 | A test covers each state |
+| 5.6 Offline chip and network handling | S | OFF-5, 6 | Scenarios 2, 4 and 15 pass |
+| 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | The outline matches a published reference at both solstices |
+
+**Milestone M2.** Anyone can point at a place and read its time, online or offline.
+
+## Phase 6: Search and places
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 6.1 Build the place index and its script | M | SRCH-1 | The script rebuilds the same file |
+| 6.2 Search screen and coordinate entry | M | SRCH-1, 2, POS-4 | Accents, partial names and three formats work |
+| 6.3 Database, saved places, groups, map markers | M | CLK-3, MAP-8 | Data survives a restart |
+| 6.4 Local times on the Places screen, with one ticker | M | CLK-1 | 50 clocks update from one timer |
+| 6.5 Compare view | S | CLK-2 | Half-hour and quarter-hour zones line up |
+
+**Milestone M3.** A complete offline world clock.
+
+## Phase 7: Position
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 7.1 Permission flow and location button | M | POS-1, 5 | Scenarios 5 and 6 pass. Updates stop when the screen closes |
+| 7.2 Position screen and operational time | M | POS-1, 4, TIME-6 | Every state has a test |
+| 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest |
+| 7.4 Continuous tracking service | M | POS-6 | Starts and stops only by the user. Droppable |
+
+Needs a physical phone for 7.3 and 7.4.
+
+**Milestone M4.** The Position screen is verified on a real device.
+
+## Phase 8: Sun
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 8.1 Sun engine | M | SUN-1, 2 | Within 1 minute of almanac times. Polar cases pass |
+| 8.2 Daylight bar and details | M | SUN-1, 2 | Clear for normal, polar day and polar night |
+
+## Phase 9: Offline regions
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 9.1 Tile counter, size estimate, provider limits | S | OFF-3 | Counts match a reference, also across 180° |
+| 9.2 Region picker for rectangles, ports and islands | L | OFF-2 | Limits are explained before the user hits them |
+| 9.3 Download states, pause, resume, repair at launch | L | OFF-4 | Scenarios 13, 14 and 16 pass |
+| 9.4 Storage screen and cache limit | S | OFF-4, SET-3 | Reported sizes match the files |
+
+**Milestone M5.** A saved port works in airplane mode after a restart.
+
+## Phase 10: Settings, onboarding and polish
+
+| Task | Size | Requirements | Done when |
+|---|---|---|---|
+| 10.1 Settings and data deletion | M | SET-1 to 5 | Deletion leaves nothing behind |
+| 10.2 Onboarding and empty states | S | Screens | Scenario 2 makes sense to a new user |
+| 10.3 Motion, haptics, reduced motion | M | Interaction | Nothing moves when animation is off |
+| 10.4 Large screens and landscape | M | NFR-7 | Usable from 320 dp to 1,280 dp wide |
+| 10.5 Accessibility pass | M | NFR-5 | Every task works with TalkBack |
+
+**Gate 3.** You use the app and approve it as feature complete.
+
+## Phase 11: Hardening
+
+| Task | Size | Done when |
+|---|---|---|
+| 11.1 Run all 16 manual scenarios on a real phone | M | Results are recorded |
+| 11.2 Measure NFR-1 to NFR-4 and fix what fails | M | Numbers are recorded with device and spread |
+| 11.3 Battery check with the Position screen open | S | Use is recorded |
+| 11.4 Licences, privacy text, data refresh | S | Generated licence list is complete |
+| 11.5 Read every provider and Play policy again | S | Changes are recorded |
+
+## Phase 12: Release
+
+Follow [release.md](release.md). Closed testing can take 14 days or more of calendar time, so recruit testers during Phase 9.
+
+**Milestone M6.** Available on Google Play, after your explicit approval.
+
+## After launch
+
+1. Hosted country packs, if users ask for large areas.
+2. Airports and a larger place index.
+3. Home screen widgets.
+4. AIS, once there is a provider, a budget and a server.
+
+## Definition of done, traced
+
+| Specification condition | Phase |
+|---|---|
+| Builds and launches as a native app | 4 |
+| Interactive map with geographic information | 5 |
+| Time zones and world clock work offline | 5, 6 |
+| GPS with proper permissions | 7 |
+| Manual coordinate entry | 6 |
+| Sunrise and sunset | 8 |
+| Saved locations | 6 |
+| Both themes | 3, 5, 10 |
+| Offline overview | 5 |
+| Regions download and survive a restart | 9 |
+| Network loss does not crash the app | 5, 11 |
+| Critical tests pass, limits documented | 11 |
+
+## How each task is delivered
+
+One task is one small change with its own tests. Run the checks before starting the next one. Report progress with the status words in [testing.md](testing.md).
