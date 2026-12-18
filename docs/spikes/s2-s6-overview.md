@@ -2,7 +2,7 @@
 
 **S2 answer.** Yes. The bundled overview shows wherever detail is missing, online and offline, with no blank area or flicker at the edge of a saved region.
 
-**S6 answer.** Yes, once the overview is cut down. The app is estimated at about 31 MB installed, against a budget of 60 MB. The overview is 6.4 MB, against a budget of 15 MB.
+**S6 answer.** Yes, once the overview is cut down. The app is estimated at about 31 MB installed, against a budget of 60 MB. Spike S4 later added about 4.4 MB of zone boundaries, so about 36 MB. The overview is 6.4 MB, against a budget of 15 MB.
 
 Run on 2026-12-18, on the `Pixel_8` emulator (API 37.2). The throwaway code and the two scripts are on the local branch `spike/s1-offline`, in `spike-tools/`.
 
