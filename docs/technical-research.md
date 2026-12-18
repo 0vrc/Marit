@@ -42,7 +42,7 @@ The specified architecture is feasible. Kotlin, Compose, Rust through UniFFI, an
 - **Verified.** PMTiles sources cannot be used with MapLibre's offline region downloads. The same page says so.
 - **Verified.** The default HTTP client allows 20 requests per host. `HttpRequestUtil.setOkHttpClient` accepts a replacement. The default User-Agent starts with the app's package name and version.
 - **Verified.** `OfflineManager` has a default limit of 6,000 tiles, changed with `setOfflineMapboxTileCountLimit`.
-- **Unproven.** Whether that limit applies to non-Mapbox tiles, and whether a region definition accepts a bundled style. Spike S1.
+- **Tested.** That limit does not apply to OpenFreeMap tiles. A region cannot use a style from `asset://` or `file://`, but one stored in the database with `putResourceWithUrl` works. See [spike S1](spikes/s1-offline-regions.md).
 
 ## Offline map data
 

@@ -84,12 +84,12 @@ Spike code is thrown away. The answer goes into the matching decision record.
 
 | ID | Question | Pass | If it fails |
 |---|---|---|---|
-| S1 | Can `OfflineManager` save an area from the stable address with our bundled style, inside the provider's limits? | Renders in airplane mode after a restart, and again a week later. At most 4 connections. Deleting frees space | Write our own small tile downloader into an MBTiles file |
-| S2 | Does the overview show through where detail is missing? | No blank area and no flicker at region edges, online and offline | Switch layers by camera position and saved bounds |
+| S1 | Can `OfflineManager` save an area from the stable address with our bundled style, inside the provider's limits? | Renders in airplane mode after a restart, and again a week later. At most 4 connections. Deleting frees space | Write our own small tile downloader into an MBTiles file. **Passed 2026-12-18 with one workaround, week check due 2026-12-25.** [Result](spikes/s1-offline-regions.md) |
+| S2 | Does the overview show through where detail is missing? | No blank area and no flicker at region edges, online and offline | Switch layers by camera position and saved bounds. **Passed 2026-12-18.** [Result](spikes/s2-s6-overview.md) |
 | S3 | Do UniFFI, cargo-ndk and AGP 9.5 build together on Windows? | Clean and incremental builds work. Runs on API 26, API 37 and in release. 16 KB aligned | Try the Gobley plugin, then hand-written JNI |
 | S4 | Are zone results right on Android? | Ocean zones appear. Every zone name resolves. The newer rules are chosen | Build boundary data with oceans ourselves, or compute nautical zones from longitude |
 | S5 | Does the location button work and suit the design? | Grants a fix on API 37 and falls back on API 26 | Target API 36 |
-| S6 | How large are the overview, label fonts, place index and typical regions? | The app fits 60 MB, and the overview fits 15 MB | Lower the zoom, or trim languages |
+| S6 | How large are the overview, label fonts, place index and typical regions? | The app fits 60 MB, and the overview fits 15 MB | Lower the zoom, or trim languages. **Passed 2026-12-18. About 31 MB, overview 6.4 MB at zoom 0 to 5.** [Result](spikes/s2-s6-overview.md) |
 
 S1 and S2 matter most, because the offline design rests on them. Run them first. The week-long check in S1 can finish during Phase 5.
 

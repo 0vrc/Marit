@@ -94,7 +94,7 @@ PowerShell, from the project root. All verified on 2026-12-16.
 
 - The application ID can still change until the first upload to Google Play. The project does not own the domain `maritime.app`.
 - Google Play account type and testers (D4 in the roadmap). The user will pay for the developer account once the app is finished.
-- Spikes S1 to S6 in the roadmap are unanswered. Don't treat what they cover as proven.
+- Spikes S1, S2 and S6 passed on 2026-12-18 (results in `docs/spikes/`). S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. S3, S4 and S5 are unanswered. Don't treat what they cover as proven.
 
 ## Known issues
 

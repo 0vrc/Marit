@@ -21,13 +21,13 @@ flowchart TB
 | Offline, recently viewed area | Detail where tiles remain in the cache |
 | Offline, anywhere else | The overview map, with the note "Overview only here" |
 
-The stacking behaviour is unproven. MapLibre must show the overview when a detail tile is missing. Spike S2 tests that before any feature depends on it.
+Spike S2 confirmed the stacking on 2026-12-18, online and offline. See [the result](spikes/s2-s6-overview.md).
 
 ## Layer 1: the world overview
 
 - One PMTiles file inside the app, read through `pmtiles://asset://`.
 - Cut from a published OpenFreeMap planet file, so that it uses the same schema as the detail tiles.
-- Starts at zoom 0 to 5. Spike S6 measures the real size. The budget is 15 MB. If zoom 6 fits, use it.
+- Zoom 0 to 5, 6.4 MB, keeping only the layers and fields the overview draws. Zoom 6 would be 19.7 MB, over the 15 MB budget.
 - Bundled rather than downloaded, because the first launch may happen at sea.
 - Label fonts are bundled too. Without them the offline map would have no names.
 
