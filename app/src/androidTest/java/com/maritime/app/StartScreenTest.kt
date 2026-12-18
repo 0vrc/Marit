@@ -1,8 +1,10 @@
 package com.maritime.app
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -15,6 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.maritime.app.ui.theme.MariTimeTheme
 import java.io.File
 import java.time.ZonedDateTime
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,14 +40,19 @@ class StartScreenTest {
 
     private fun check(name: String, darkTheme: Boolean, fontScale: Float) {
         compose.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-                MariTimeTheme(darkTheme) { StartScreen(nepal) }
+            // Pin language and clock format so the expected text does not depend on the phone's settings.
+            val us = Configuration(LocalConfiguration.current).apply { setLocale(Locale.US) }
+            CompositionLocalProvider(
+                LocalConfiguration provides us,
+                LocalDensity provides Density(LocalDensity.current.density, fontScale),
+            ) {
+                MariTimeTheme(darkTheme) { StartScreen(nepal, is24Hour = true) }
             }
         }
-        compose.onNodeWithText("2:15", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("02:15").assertIsDisplayed()
+        compose.onNodeWithText("Thu, Dec 17").assertIsDisplayed()
         compose.onNodeWithText("Asia/Kathmandu").assertIsDisplayed()
-        compose.onNodeWithText("8:30", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Dec 16", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("UTC 20:30, Wed, Dec 16").assertIsDisplayed()
 
         val folder = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
         File(folder, "$name.png").outputStream().use {

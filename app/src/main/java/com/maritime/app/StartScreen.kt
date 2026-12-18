@@ -66,9 +66,12 @@ fun rememberDeviceTime(now: () -> ZonedDateTime = ZonedDateTime::now): ZonedDate
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StartScreen(time: ZonedDateTime, modifier: Modifier = Modifier) {
+fun StartScreen(
+    time: ZonedDateTime,
+    modifier: Modifier = Modifier,
+    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+) {
     val locale = LocalConfiguration.current.locales[0]
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val timeFormat = remember(locale, is24Hour) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hma"), locale)
     }
