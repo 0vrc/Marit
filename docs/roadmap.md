@@ -1,6 +1,6 @@
 # MariTime roadmap
 
-**Status on 2026-12-16.** Phases 0 to 2 are documented. In Phase 3, the colours and typeface are chosen and in the app. In Phase 4, only task 4.1 is done. The app shows a start screen with the device time and UTC. **There is no map, search, GPS or offline feature yet.**
+**Status on 2026-12-16.** Phases 0 to 2 are documented. In Phase 3, the colours and typeface are chosen and in the app. In Phase 4, tasks 4.1 and 4.2 are done. The app shows a start screen with the device time and UTC. **There is no map, search, GPS or offline feature yet.**
 
 Phases 0 to 5 follow the numbering in your specification. Phases 6 to 12 order the remaining sections. Sizes are relative: S, M, L.
 
@@ -13,7 +13,7 @@ On 2026-12-16 you handed over the app ID, the colours and anything else that cou
 | D1 | App name and application ID | Settled. `app.maritime.worldtime`, name MariTime. Permanent only after the first upload to Play | Nothing |
 | D2 | Colours and typeface | Settled. New palette and IBM Plex Sans, in [design-system.md](design-system.md) | Nothing |
 | D3 | Launch with free map downloads limited to 3,000 tiles and 50 MB each | Settled. Accept, and add hosted country packs if users ask | Nothing |
-| D4 | Play account type, testers and a physical phone | **Open. Needs you** | Phases 7, 11 and 12 |
+| D4 | Play account type and testers. The phone is settled: a realme 8 on Android 13 | **Open. Needs you** | Phases 7, 11 and 12 |
 
 ## Dependency graph
 
@@ -71,7 +71,7 @@ Task 3.3 needs task 4.2.
 | Task | Size | Depends on | Done when |
 |---|---|---|---|
 | 4.1 Set the application ID and name in one place | S | D1 | Done. Installed and tested under the new ID |
-| 4.2 Upgrade Kotlin, Compose and AndroidX. Nothing else in the change | S | None | Existing checks pass on API 37 |
+| 4.2 Upgrade Kotlin, Compose and AndroidX. Nothing else in the change | S | None | Done 2026-12-18. Tests pass on API 37.2 and on a phone with API 33 |
 | 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | All three run |
 | 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer |
 | 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release |

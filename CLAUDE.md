@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-16):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. There is no map, search, GPS, offline data or Rust yet. The next task is 4.2 in the roadmap.
+**Status (2026-12-18):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. There is no map, search, GPS, offline data or Rust yet. The next task is 4.3 in the roadmap.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -10,8 +10,8 @@ Native Android app for exploring time and place on a world map, built for use at
 
 - One module, `:app`. The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
 - `StartScreen.kt` stands in until the map exists. Replace it in Phase 5.
-- Kotlin, Jetpack Compose and Material 3. Min SDK 26, target and compile SDK 37, Java 11 bytecode.
-- Kotlin support is built into AGP, so there is no `kotlin-android` plugin. Don't add one.
+- Kotlin, Jetpack Compose and Material 3. Min SDK 26, target SDK 37, compile SDK 37.2, Java 11 bytecode. Compose 1.13 needs compile SDK 37.1 or later.
+- Kotlin support is built into AGP, so there is no `kotlin-android` plugin. Don't add one. The Kotlin version comes from the `kotlin` entry in the version catalog, through the Compose compiler plugin.
 - The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`).
 - Configuration cache, build cache and parallel builds are on. Build logic must stay compatible with the configuration cache.
 - Release builds use R8, limited to `androidx`, `kotlin` and `kotlinx` by `packageScope` in `app/build.gradle.kts`. Keep rules go in `app/src/main/keepRules/`. No release signing is configured.
@@ -34,7 +34,10 @@ PowerShell, from the project root. All verified on 2026-12-16.
 
 - `adb` is not assumed to be on PATH; it is in `$env:LOCALAPPDATA\Android\Sdk\platform-tools`.
 - `Pixel_8` runs API 37.2 with 16 KB memory pages, so any native library must support 16 KB alignment.
-- Lint report: `app/build/reports/lint-results-debug.html`. The baseline is 7 warnings and 0 errors. Don't add new ones.
+- Test phone: realme 8 (RMX3085), Android 13 (API 33), arm64, 4 KB pages, connected by USB. With both connected, pick one by setting `$env:ANDROID_SERIAL`.
+- This PC has 16 GB of RAM. The emulator takes about 4 GB, and with Android Studio open, Gradle has crashed for lack of memory. If that happens, rerun once the emulator has finished starting.
+- `connectedDebugAndroidTest` uninstalls the app when it finishes. Run `installDebug` afterwards to keep the app on the device.
+- Lint report: `app/build/reports/lint-results-debug.html`. The baseline is 1 warning (`RedundantLabel`) and 0 errors. Don't add new ones.
 
 ## Working rules
 
@@ -87,13 +90,12 @@ PowerShell, from the project root. All verified on 2026-12-16.
 ## Open decisions
 
 - The application ID can still change until the first upload to Google Play. The project does not own the domain `maritime.app`.
-- Google Play account type, testers and a physical test phone (D4 in the roadmap).
+- Google Play account type and testers (D4 in the roadmap). The user will pay for the developer account once the app is finished.
 - Spikes S1 to S6 in the roadmap are unanswered. Don't treat what they cover as proven.
 
 ## Known issues
 
 Recorded during setup and deliberately not fixed yet.
 
-- Several libraries are well behind the Compose BOM, notably `core-ktx`, `lifecycle` and `activity-compose`. Lint lists the available updates. The old `lifecycle` version also makes lint skip some of its lifecycle checks.
 - `MainActivity` always uses light status bar icons. Make them follow the theme when users can switch to the light theme.
 - `gradlew` is committed without its executable bit, so it needs `git update-index --chmod=+x gradlew` before any Linux or macOS CI.
