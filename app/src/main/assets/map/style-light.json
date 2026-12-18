@@ -1,0 +1,455 @@
+{
+  "version": 8,
+  "name": "MariTime light",
+  "sources": {
+    "overview": {
+      "type": "vector",
+      "url": "pmtiles://asset://map/overview.pmtiles",
+      "attribution": "© OpenMapTiles © OpenStreetMap contributors"
+    }
+  },
+  "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#FCFBF6"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "overview",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#A5D3E2",
+        "fill-antialias": false
+      }
+    },
+    {
+      "id": "coastline",
+      "type": "line",
+      "source": "overview",
+      "source-layer": "water",
+      "paint": {
+        "line-color": "#3F7085",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.6,
+          6,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "border",
+      "type": "line",
+      "source": "overview",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "<=",
+          [
+            "get",
+            "admin_level"
+          ],
+          2
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "maritime"
+          ],
+          1
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "disputed"
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#6F7F86",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.5,
+          6,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "border-disputed",
+      "type": "line",
+      "source": "overview",
+      "source-layer": "boundary",
+      "filter": [
+        "all",
+        [
+          "<=",
+          [
+            "get",
+            "admin_level"
+          ],
+          2
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "maritime"
+          ],
+          1
+        ],
+        [
+          "==",
+          [
+            "get",
+            "disputed"
+          ],
+          1
+        ]
+      ],
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#6F7F86",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.5,
+          6,
+          1.2
+        ],
+        "line-dasharray": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "place-town",
+      "type": "symbol",
+      "source": "overview",
+      "source-layer": "place",
+      "minzoom": 4.5,
+      "filter": [
+        "all",
+        [
+          "in",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "literal",
+            [
+              "city",
+              "town"
+            ]
+          ]
+        ],
+        [
+          ">",
+          [
+            "get",
+            "rank"
+          ],
+          2
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "capital"
+          ],
+          2
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "IBM Plex Sans Regular"
+        ],
+        "text-size": 11,
+        "text-max-width": 7,
+        "symbol-sort-key": [
+          "get",
+          "rank"
+        ]
+      },
+      "paint": {
+        "text-color": "#0C2230",
+        "text-halo-color": "#FCFBF6",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-city",
+      "type": "symbol",
+      "source": "overview",
+      "source-layer": "place",
+      "minzoom": 3,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          2
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "capital"
+          ],
+          2
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "IBM Plex Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          12,
+          8,
+          14
+        ],
+        "text-max-width": 7,
+        "symbol-sort-key": [
+          "get",
+          "rank"
+        ]
+      },
+      "paint": {
+        "text-color": "#0C2230",
+        "text-halo-color": "#FCFBF6",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-capital",
+      "type": "symbol",
+      "source": "overview",
+      "source-layer": "place",
+      "minzoom": 2,
+      "filter": [
+        "==",
+        [
+          "get",
+          "capital"
+        ],
+        2
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "IBM Plex Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          12,
+          8,
+          15
+        ],
+        "text-max-width": 7,
+        "symbol-sort-key": [
+          "get",
+          "rank"
+        ]
+      },
+      "paint": {
+        "text-color": "#0C2230",
+        "text-halo-color": "#FCFBF6",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "place-country",
+      "type": "symbol",
+      "source": "overview",
+      "source-layer": "place",
+      "minzoom": 0,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "country"
+      ],
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "IBM Plex Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          1,
+          11,
+          4,
+          13,
+          8,
+          16
+        ],
+        "text-max-width": 7,
+        "symbol-sort-key": [
+          "get",
+          "rank"
+        ],
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.12
+      },
+      "paint": {
+        "text-color": "#0C2230",
+        "text-halo-color": "#FCFBF6",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "water-label",
+      "type": "symbol",
+      "source": "overview",
+      "source-layer": "water_name",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "IBM Plex Sans Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          1,
+          11,
+          6,
+          13
+        ],
+        "text-letter-spacing": 0.15,
+        "text-max-width": 6
+      },
+      "paint": {
+        "text-color": "#1C5068",
+        "text-halo-color": "#A5D3E2",
+        "text-halo-width": 1.2
+      }
+    }
+  ]
+}

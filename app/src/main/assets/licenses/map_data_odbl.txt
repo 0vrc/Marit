@@ -1,0 +1,12 @@
+Map data in map/overview.pmtiles
+
+Source: OpenFreeMap (https://openfreemap.org), weekly planet tiles 20261214_190122_pt,
+cut to zoom 0 to 5 and slimmed by tools/overview/build_overview.py.
+
+(c) OpenMapTiles https://openmaptiles.org/
+(c) OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+The data comes from OpenStreetMap and is available under the Open Database License (ODbL) 1.0,
+https://opendatacommons.org/licenses/odbl/1-0/. The OpenMapTiles schema is licensed under CC-BY 4.0.
+
+The label glyphs in map/glyphs are generated from IBM Plex Sans. Its licence is in ibm_plex_sans_ofl.txt.
