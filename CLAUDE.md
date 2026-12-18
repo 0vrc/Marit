@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app loads at launch but does not show yet. The app shell has the three destinations, with placeholders for Places and Position. There is no map, search, GPS or offline data. The next task is 4.7 in the roadmap, one command that runs every check.
+**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app loads at launch but does not show yet. The app shell has the three destinations, with placeholders for Places and Position. There is no map, search, GPS or offline data. Phase 4 and milestone M1 are done. The next task is Phase 5 in the roadmap, the interactive world map, starting with 5.1.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -26,10 +26,12 @@ Native Android app for exploring time and place on a world map, built for use at
 
 ## Commands
 
-PowerShell, from the project root. All verified on 2026-12-16.
+PowerShell, from the project root. Verified on 2026-12-16; `scripts/check.ps1` on 2026-12-19.
 
 ```powershell
-.\gradlew.bat assembleDebug testDebugUnitTest lintDebug   # standard check before calling work done
+.\scripts\check.ps1                                        # every check; fails when any test fails. Uninstalls the app from the connected device
+.\scripts\check.ps1 -NoDevice                              # without instrumented tests and the release launch
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug   # quick check while working
 .\gradlew.bat assembleRelease                             # R8 build, unsigned APK
 .\gradlew.bat testDebugUnitTest --tests "com.maritime.app.ExampleUnitTest"
 cargo test --manifest-path rust/Cargo.toml                 # Rust unit tests on this PC
@@ -105,7 +107,7 @@ cargo test --manifest-path rust/Cargo.toml                 # Rust unit tests on 
 
 - The application ID can still change until the first upload to Google Play. The project does not own the domain `maritime.app`.
 - Google Play account type and testers (D4 in the roadmap). The user will pay for the developer account once the app is finished.
-- Spikes S1 to S6 have all passed (results in `docs/spikes/`). S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. A byte copy of its database is in the session scratchpad, but don't rely on it.
+- Spikes S1 to S6 have all passed (results in `docs/spikes/`). S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. Until then, don't run `scripts/check.ps1` or `connectedDebugAndroidTest` on `Pixel_8`, because they uninstall the app and delete that region. Use `API_26`, or `:engine:connectedDebugAndroidTest`. A byte copy of its database is in the session scratchpad, but don't rely on it.
 
 ## Known issues
 

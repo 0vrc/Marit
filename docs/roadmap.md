@@ -76,7 +76,7 @@ Task 3.3 needs task 4.2.
 | 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer. **Done 2026-12-19,** [results](spikes/) |
 | 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release. **Done 2026-12-19.** `resolve_zone`, 5 tests on each API level, release warm-up checked on both |
 | 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass. **Done 2026-12-19.** 6 shell tests on API 26 and API 37. Navigation 3 waits for the first sub-screen |
-| 4.7 One command that runs every check. CI if you want a private remote | S | 4.5 | It fails when a test fails |
+| 4.7 One command that runs every check. CI if you want a private remote | S | 4.5 | It fails when a test fails. **Done 2026-12-19.** `scripts/check.ps1`, shown to fail on a broken Rust test and a broken UI test. No CI yet: GitHub Actions minutes on a private repository are your decision |
 
 ### Spikes
 
@@ -93,7 +93,7 @@ Spike code is thrown away. The answer goes into the matching decision record.
 
 S1 and S2 matter most, because the offline design rests on them. Run them first. The week-long check in S1 can finish during Phase 5.
 
-**Milestone M1.** An installable app that runs real Rust code on both emulators.
+**Milestone M1.** An installable app that runs real Rust code on both emulators. **Reached 2026-12-19.**
 
 ## Phase 5: Interactive world map
 
