@@ -5,7 +5,7 @@
 | OpenFreeMap tiles | 3,000 tiles, 50 MB and 4 parallel requests per offline download. No service guarantee | Region picker enforces all three. The overview map covers outages |
 | MapLibre `OfflineManager` | Works with tile URLs, not PMTiles. Reads the style only over HTTP. Its tile limit ignores non-Mapbox tiles. Deleting a region keeps its tiles as cache | Store the style with `putResourceWithUrl`. Count tiles in the app. Trim the cache after deleting. Country packs need a separate download path |
 | MapLibre label fonts | Needs font glyph files. Chinese, Japanese and Korean can use device fonts | Bundle glyphs for the scripts shown at launch |
-| Android location button | API 37 system feature. Alpha Jetpack library. Icon is fixed and labels come from a set list | Style colours and shape only. Keep a fallback |
+| Android location button | API 37 system feature. Alpha Jetpack library. Icon is fixed and labels come from a set list | Style colours and shape only. Keep a fallback. Needs `USE_LOCATION_BUTTON` in the manifest, and a fixed size ([S5](spikes/s5-location-button.md)) |
 | Precise location on Play | Declaration required. Enforced from 27 January 2027 | File it before release |
 | Foreground services | Each type needs a declaration and a video. Data sync services stop after 6 hours in 24 | The MVP uses none for downloads |
 | Nominatim geocoding | No autocomplete. One request per second | Not used |

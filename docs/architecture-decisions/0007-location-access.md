@@ -1,6 +1,6 @@
 # 0007: Location button, declared precise access, separable tracking
 
-**Status.** Accepted, 2026-12-16. Depends on spike S5.
+**Status.** Accepted, 2026-12-16. Spike S5 confirmed the button on 2026-12-19, see [the result](../spikes/s5-location-button.md). The Position screen's ordinary precise request is not tested yet.
 
 **Context.** From 27 January 2027, Play requires a declaration for precise location, and requires the system location button for one-time use in apps that target API 37.
 

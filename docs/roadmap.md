@@ -73,7 +73,7 @@ Task 3.3 needs task 4.2.
 | 4.1 Set the application ID and name in one place | S | D1 | Done. Installed and tested under the new ID |
 | 4.2 Upgrade Kotlin, Compose and AndroidX. Nothing else in the change | S | None | Done 2026-12-18. Tests pass on API 37.2 and on a phone with API 33 |
 | 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | Done 2026-12-18. All three run. The app passes its tests on API 26 |
-| 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer |
+| 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer. **Done 2026-12-19,** [results](spikes/) |
 | 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release |
 | 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass |
 | 4.7 One command that runs every check. CI if you want a private remote | S | 4.5 | It fails when a test fails |
@@ -88,7 +88,7 @@ Spike code is thrown away. The answer goes into the matching decision record.
 | S2 | Does the overview show through where detail is missing? | No blank area and no flicker at region edges, online and offline | Switch layers by camera position and saved bounds. **Passed 2026-12-18.** [Result](spikes/s2-s6-overview.md) |
 | S3 | Do UniFFI, cargo-ndk and AGP 9.5 build together on Windows? | Clean and incremental builds work. Runs on API 26, API 37 and in release. 16 KB aligned | Try the Gobley plugin, then hand-written JNI. **Passed 2026-12-18.** [Result](spikes/s3-rust-bridge.md) |
 | S4 | Are zone results right on Android? | Ocean zones appear. Every zone name resolves. The newer rules are chosen | Build boundary data with oceans ourselves, or compute nautical zones from longitude. **Passed 2026-12-19.** [Result](spikes/s4-time-zones.md) |
-| S5 | Does the location button work and suit the design? | Grants a fix on API 37 and falls back on API 26 | Target API 36 |
+| S5 | Does the location button work and suit the design? | Grants a fix on API 37 and falls back on API 26 | Target API 36. **Passed 2026-12-19.** [Result](spikes/s5-location-button.md) |
 | S6 | How large are the overview, label fonts, place index and typical regions? | The app fits 60 MB, and the overview fits 15 MB | Lower the zoom, or trim languages. **Passed 2026-12-18. About 31 MB, overview 6.4 MB at zoom 0 to 5.** [Result](spikes/s2-s6-overview.md) |
 
 S1 and S2 matter most, because the offline design rests on them. Run them first. The week-long check in S1 can finish during Phase 5.

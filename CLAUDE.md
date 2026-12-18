@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-18):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. There is no map, search, GPS, offline data or Rust yet. The next task is 4.4 in the roadmap, spikes S1 to S6, starting with S1 and S2.
+**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions, but their code lives only on spike branches. `main` has no map, search, GPS, offline data or Rust yet. The next task is 4.5 in the roadmap, the Rust workspace and `:engine`.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -16,7 +16,7 @@ Native Android app for exploring time and place on a world map, built for use at
 - Configuration cache, build cache and parallel builds are on. Build logic must stay compatible with the configuration cache.
 - Release builds use R8, limited to `androidx`, `kotlin` and `kotlinx` by `packageScope` in `app/build.gradle.kts`. Keep rules go in `app/src/main/keepRules/`. No release signing is configured.
 - Launch every release build on the `API_26` emulator as well as `Pixel_8`. R8 once produced a release that crashed only on Android 8 (`docs/spikes/s3-rust-bridge.md`). To install an unsigned release for testing, sign a copy with the debug key using `apksigner`.
-- Spike code lives on local branches (`spike/s1-offline`, `spike/s3-s4-engine`), never on `main`.
+- Spike code lives on local branches (`spike/s1-offline`, `spike/s3-s4-engine`, `spike/s5-location`), never on `main`.
 
 ## Commands
 
@@ -96,7 +96,7 @@ PowerShell, from the project root. All verified on 2026-12-16.
 
 - The application ID can still change until the first upload to Google Play. The project does not own the domain `maritime.app`.
 - Google Play account type and testers (D4 in the roadmap). The user will pay for the developer account once the app is finished.
-- Spikes S1, S2 and S6 passed on 2026-12-18 (results in `docs/spikes/`). S3 and S4 passed too. S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. A byte copy of its database is in the session scratchpad, but don't rely on it. S5 is unanswered. Don't treat what they cover as proven.
+- Spikes S1 to S6 have all passed (results in `docs/spikes/`). S1's one-week check is due on 2026-12-25, using the region saved on the `Pixel_8` emulator. A byte copy of its database is in the session scratchpad, but don't rely on it.
 
 ## Known issues
 
