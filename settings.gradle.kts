@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MariTime"
 include(":app")
+include(":engine")

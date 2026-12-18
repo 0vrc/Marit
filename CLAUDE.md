@@ -2,14 +2,17 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions, but their code lives only on spike branches. `main` has no map, search, GPS, offline data or Rust yet. The next task is 4.5 in the roadmap, the Rust workspace and `:engine`.
+**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app warms up at launch but does not show yet. There is no map, search, GPS or offline data. The next task is 4.6 in the roadmap, the app shell with three destinations.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
 ## Project facts
 
-- One module, `:app`. The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
+- Modules: `:app` and `:engine` (ADR 0001 adds `:designsystem` later). The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
 - `StartScreen.kt` stands in until the map exists. Replace it in Phase 5.
+- Rust lives in `rust/`: `maritime-core` holds the logic and has no UniFFI types, and `maritime-ffi` only exports it. `:engine`'s `cargoBuild` task runs cargo-ndk and UniFFI, and the generated Kotlin (package `com.maritime.engine`) and `.so` files go to `engine/build/rust/`. Never commit or edit generated code. Gradle needs `cargo` on PATH. A clean build compiles Rust for about 7 minutes; later builds skip it unless `rust/` changed.
+- The first zone lookup loads about 4 MB of boundary data, which takes 0.1 to 0.2 s. Never call the engine on the main thread.
+- `abiFilters` in `app/build.gradle.kts` keeps `arm64-v8a` and `x86_64`, because JNA ships eight CPU types.
 - Kotlin, Jetpack Compose and Material 3. Min SDK 26, target SDK 37, compile SDK 37.2, Java 11 bytecode. Compose 1.13 needs compile SDK 37.1 or later.
 - Kotlin support is built into AGP, so there is no `kotlin-android` plugin. Don't add one. The Kotlin version comes from the `kotlin` entry in the version catalog, through the Compose compiler plugin.
 - The Gradle daemon runs on JDK 25 (`gradle/gradle-daemon-jvm.properties`).
@@ -26,11 +29,13 @@ PowerShell, from the project root. All verified on 2026-12-16.
 .\gradlew.bat assembleDebug testDebugUnitTest lintDebug   # standard check before calling work done
 .\gradlew.bat assembleRelease                             # R8 build, unsigned APK
 .\gradlew.bat testDebugUnitTest --tests "com.maritime.app.ExampleUnitTest"
+cargo test --manifest-path rust/Cargo.toml                 # Rust unit tests on this PC
 
 # Need a running emulator or device
 & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Pixel_8   # blocks; run in the background. API_26 is the oldest supported Android
 .\gradlew.bat installDebug
-.\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat connectedDebugAndroidTest                  # runs :app and :engine tests
+.\gradlew.bat :engine:connectedDebugAndroidTest          # engine only; leaves the app and its data alone
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.maritime.app.ExampleInstrumentedTest"
 ```
 
@@ -38,11 +43,12 @@ PowerShell, from the project root. All verified on 2026-12-16.
 - `Pixel_8` runs API 37.2 with 16 KB memory pages, so any native library must support 16 KB alignment.
 - Test phone: realme 8 (RMX3085), Android 13 (API 33), arm64, 4 KB pages, connected by USB. With both connected, pick one by setting `$env:ANDROID_SERIAL`.
 - This PC has 16 GB of RAM. The emulator takes about 4 GB, and with Android Studio open, Gradle has crashed for lack of memory. If that happens, rerun once the emulator has finished starting.
+- Read the test results in `*/build/outputs/androidTest-results/`, not only Gradle's exit code. Once, when the engine's test process crashed before any test ran, `connectedDebugAndroidTest` still exited 0.
 - `connectedDebugAndroidTest` uninstalls the app when it finishes. Run `installDebug` afterwards, as a separate command, to keep the app on the device. In one command together they clash, and API 26 refuses the second install.
 - Emulators: `Pixel_8` (API 37.2) and `API_26` (Android 8.0, x86_64, Google APIs). Run one at a time, because of memory.
 - Rust 1.100.1 with the `aarch64-linux-android` and `x86_64-linux-android` targets, and `cargo-ndk` 4.1.2, are installed. The NDK is 30.0.16248370 (`ANDROID_NDK_HOME`).
 - `pmtiles` 1.31.2 is at `$env:LOCALAPPDATA\Programs\pmtiles\pmtiles.exe`, not on PATH.
-- Lint report: `app/build/reports/lint-results-debug.html`. The baseline is 1 warning (`RedundantLabel`) and 0 errors. Don't add new ones.
+- Lint reports: `app/build/reports/lint-results-debug.html` and `engine/build/reports/lint-results-debug.html`. The baseline is 1 warning (`RedundantLabel`) in `:app`, none in `:engine`, and 0 errors. Don't add new ones.
 
 ## Working rules
 

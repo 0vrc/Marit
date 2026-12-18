@@ -1,0 +1,17 @@
+[package]
+name = "maritime-ffi"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "maritime_ffi"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+[dependencies]
+maritime-core = { path = "../maritime-core" }
+uniffi = { version = "=0.33.0", features = ["cli"] }
