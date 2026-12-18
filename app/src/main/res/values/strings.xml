@@ -3,4 +3,11 @@
     <string name="map_not_built">The map isn\'t built yet.</string>
     <string name="device_time">Device time</string>
     <string name="utc_time">UTC %1$s, %2$s</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_places">Places</string>
+    <string name="tab_position">Position</string>
+    <string name="places_not_built">Saved places aren\'t built yet.</string>
+    <string name="position_not_built">The position panel isn\'t built yet.</string>
+    <string name="engine_failed_title">MariTime can\'t start</string>
+    <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
 </resources>

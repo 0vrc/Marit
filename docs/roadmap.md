@@ -75,7 +75,7 @@ Task 3.3 needs task 4.2.
 | 4.3 Install `cargo-ndk`, the `pmtiles` tool and an API 26 emulator | S | Your go-ahead | Done 2026-12-18. All three run. The app passes its tests on API 26 |
 | 4.4 Spikes S1 to S6 | L | 4.2, 4.3 | Each has a written answer. **Done 2026-12-19,** [results](spikes/) |
 | 4.5 Rust workspace and `:engine` with one real function | M | S3 | A test calls Rust from Kotlin on API 26 and API 37, also in release. **Done 2026-12-19.** `resolve_zone`, 5 tests on each API level, release warm-up checked on both |
-| 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass |
+| 4.6 App shell with three destinations, logging and an error screen | M | 4.2 | Navigation tests pass. **Done 2026-12-19.** 6 shell tests on API 26 and API 37. Navigation 3 waits for the first sub-screen |
 | 4.7 One command that runs every check. CI if you want a private remote | S | 4.5 | It fails when a test fails |
 
 ### Spikes

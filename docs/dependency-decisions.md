@@ -8,18 +8,21 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 |---|---|---|---|
 | Kotlin and Compose compiler plugin | 2.5.0, from 2.2.10. Installed | Current libraries build against newer Kotlin | Apache 2.0 |
 | Compose BOM | 2026.12.00, from 2026.02.01. Installed | Current release. Needs compile SDK 37.1 or later, so the project compiles against 37.2 | Apache 2.0 |
-| core-ktx, lifecycle, activity-compose | 1.20.0, 2.11.1, 1.13.0. Installed | Template versions are years old | Apache 2.0 |
+| core-ktx, lifecycle, activity-compose | 1.20.0, 2.11.1, 1.13.1. Installed | Template versions are years old | Apache 2.0 |
 | AndroidX JUnit, Espresso | 1.3.0, 3.7.0 | Needed for UI tests on recent Android | Apache 2.0 |
 | `org.maplibre.gl:android-sdk-opengl` | 13.8.0 | Map rendering. Widest device support | BSD 2-Clause |
 | OkHttp | 4.12.0 | MapLibre already ships it. We configure its request limit | Apache 2.0 |
-| Navigation 3 | 1.2.2 | Compose-first navigation, stable | Apache 2.0 |
+| Navigation 3 | 1.2.2 | Compose-first navigation, stable. Not needed until the first sub-screen, because the three tabs need no back stack | Apache 2.0 |
+| Material 3 adaptive navigation suite | 1.5.0, from the Compose BOM. Installed | Bottom bar on narrow windows, side rail on wide ones | Apache 2.0 |
+| lifecycle-viewmodel, lifecycle-runtime-compose | 2.11.1. Installed | `AppViewModel` and `collectAsStateWithLifecycle` | Apache 2.0 |
 | Room 3 | 3.0.3 | Stable. A new project avoids a later migration from Room 2 | Apache 2.0 |
 | KSP | 2.3.15 | Room requires it | Apache 2.0 |
 | DataStore Preferences | 1.3.0 | Settings | Apache 2.0 |
 | Coroutines | 1.11.0 | Async work | Apache 2.0 |
 | `androidx.core.locationbutton` | 1.0.0-alpha01 | Play policy. The only alpha dependency | Apache 2.0 |
 | IBM Plex Sans | Variable font, 537 KB | The app typeface, bundled so that it works offline. Licence text is in `app/src/main/assets/licenses/` | SIL OFL 1.1 |
-| JNA | 5.19.1 | UniFFI's Kotlin bindings call Rust through it | Apache 2.0 or LGPL 2.1 |
+| JNA | 5.19.1. Installed | UniFFI's Kotlin bindings call Rust through it | Apache 2.0 or LGPL 2.1 |
+| Material Icons shapes: map, bookmark, gps_fixed | Copied as vector drawables. Installed | Tab icons, without the large icons library | Apache 2.0 |
 
 ## Rust
 

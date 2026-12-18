@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app warms up at launch but does not show yet. There is no map, search, GPS or offline data. The next task is 4.6 in the roadmap, the app shell with three destinations.
+**Status (2026-12-19):** the theme, typeface and app ID are in place, with a start screen that shows device time and UTC. Libraries are current. Spikes S1 to S6 have answered the open technical questions. The Rust engine is in place with one real function, zone lookup, which the app loads at launch but does not show yet. The app shell has the three destinations, with placeholders for Places and Position. There is no map, search, GPS or offline data. The next task is 4.7 in the roadmap, one command that runs every check.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -10,6 +10,9 @@ Native Android app for exploring time and place on a world map, built for use at
 
 - Modules: `:app` and `:engine` (ADR 0001 adds `:designsystem` later). The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
 - `StartScreen.kt` stands in until the map exists. Replace it in Phase 5.
+- `shell/AppShell.kt` holds the three destinations in a `NavigationSuiteScaffold`: a bottom bar, or a side rail from 600 dp wide. Back from Places or Position returns to Map. The selected tab is `rememberSaveable`. Navigation 3 is not added yet, because there are no sub-screens. Add it with the first one.
+- `shell/AppViewModel.kt` loads the engine off the main thread. If it fails, `MariTimeApp` shows a blocking error screen with the reason.
+- Logging uses `android.util.Log` with the tag `MariTime`. Never log coordinates, place names or zones derived from the user's position in release builds (`docs/privacy.md`). Guard such logs with `BuildConfig.DEBUG`, and turn on `buildFeatures.buildConfig` the first time one is needed.
 - Rust lives in `rust/`: `maritime-core` holds the logic and has no UniFFI types, and `maritime-ffi` only exports it. `:engine`'s `cargoBuild` task runs cargo-ndk and UniFFI, and the generated Kotlin (package `com.maritime.engine`) and `.so` files go to `engine/build/rust/`. Never commit or edit generated code. Gradle needs `cargo` on PATH. A clean build compiles Rust for about 7 minutes; later builds skip it unless `rust/` changed.
 - The first zone lookup loads about 4 MB of boundary data, which takes 0.1 to 0.2 s. Never call the engine on the main thread.
 - `abiFilters` in `app/build.gradle.kts` keeps `arm64-v8a` and `x86_64`, because JNA ships eight CPU types.
