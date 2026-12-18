@@ -3,6 +3,7 @@ package com.maritime.engine
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -19,8 +20,9 @@ class ResolveZoneTest {
     }
 
     @Test
-    fun longitudePastTheAntimeridianWraps() {
-        assertEquals(resolveZone(-43.95, -176.56), resolveZone(-43.95, 183.44))
+    fun longitudePastTheAntimeridianIsATypedError() {
+        val error = assertThrows(CoordinateException.LongitudeOutOfRange::class.java) { resolveZone(-43.95, 183.44) }
+        assertEquals(183.44, error.value, 0.0)
     }
 
     @Test
@@ -31,7 +33,20 @@ class ResolveZoneTest {
     }
 
     @Test
-    fun dataVersionIsTheBundledRelease() {
-        assertEquals("2026f", boundaryDataVersion())
+    fun kathmanduIsUtcPlus545() {
+        assertEquals(20700, zoneSnapshot("Asia/Kathmandu", 1_781_524_800L).offsetSeconds)
+    }
+
+    @Test
+    fun springForwardSkipsALocalTime() {
+        val skipped = LocalDateTime(2026.toShort(), 3.toByte(), 8.toByte(), 2.toByte(), 30.toByte(), 0.toByte())
+        assertEquals(LocalTimeResolution.Skipped, localToUtc("America/New_York", skipped))
+    }
+
+    @Test
+    fun dataVersionsNameTheBundledRelease() {
+        val versions = dataVersions()
+        assertEquals("2026f", versions.boundaries)
+        assertTrue(versions.rules >= "2026f")
     }
 }

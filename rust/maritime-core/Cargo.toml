@@ -6,3 +6,5 @@ publish = false
 
 [dependencies]
 tzf-rs = { version = "=2.3.1", default-features = false, features = ["bundled"] }
+jiff = { version = "=1.1.1", default-features = false, features = ["std", "alloc", "tzdb-bundle-always", "tzdb-concatenated"] }
+jiff-tzdb = "=1.0.0"

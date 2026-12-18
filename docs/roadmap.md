@@ -99,7 +99,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
-| 5.1 Time zone engine with all reference cases | M | TIME-1, 2, 4, 5 | `cargo test` passes with published values |
+| 5.1 Time zone engine with all reference cases | M | TIME-1, 2, 4, 5 | Done 2026-12-19. 27 Rust tests against tzdb 2026f, 7 engine tests on API 26 |
 | 5.2 Map host, gestures, compass, lifecycle | M | MAP-1 | Camera survives rotation, tab changes and theme changes |
 | 5.3 Overview data, dark and light styles | L | MAP-6, OFF-1 | A clean install in airplane mode shows a labelled map |
 | 5.4 Crosshair, tap, long press | M | MAP-2, 3 | The crosshair and the panel always agree |

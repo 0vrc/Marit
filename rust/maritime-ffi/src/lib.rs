@@ -1,5 +1,8 @@
 //! UniFFI exports only. Logic lives in `maritime-core`.
 
+use std::path::Path;
+use std::sync::LazyLock;
+
 use maritime_core as core;
 
 uniffi::setup_scaffolding!();
@@ -8,6 +11,7 @@ uniffi::setup_scaffolding!();
 pub enum CoordinateError {
     NotFinite,
     LatitudeOutOfRange { value: f64 },
+    LongitudeOutOfRange { value: f64 },
 }
 
 impl std::fmt::Display for CoordinateError {
@@ -15,6 +19,7 @@ impl std::fmt::Display for CoordinateError {
         match self {
             Self::NotFinite => write!(f, "coordinate is not a finite number"),
             Self::LatitudeOutOfRange { value } => write!(f, "latitude {value} is outside -90 to 90"),
+            Self::LongitudeOutOfRange { value } => write!(f, "longitude {value} is outside -180 to 180"),
         }
     }
 }
@@ -26,6 +31,7 @@ impl From<core::CoordinateError> for CoordinateError {
         match e {
             core::CoordinateError::NotFinite => Self::NotFinite,
             core::CoordinateError::LatitudeOutOfRange { value } => Self::LatitudeOutOfRange { value },
+            core::CoordinateError::LongitudeOutOfRange { value } => Self::LongitudeOutOfRange { value },
         }
     }
 }
@@ -55,7 +61,120 @@ pub fn resolve_zone(latitude: f64, longitude: f64) -> Result<ZoneResolution, Coo
     Ok(core::resolve_zone(core::Coordinate::new(latitude, longitude)?).into())
 }
 
+/// Android keeps its tzdata in different places by version. `Rules::newest` picks the newest of these and the bundled rules.
+const ANDROID_TZDATA: [&str; 3] = [
+    "/apex/com.android.tzdata/etc/tz/tzdata",
+    "/data/misc/zoneinfo/current/tzdata",
+    "/system/usr/share/zoneinfo/tzdata",
+];
+
+static RULES: LazyLock<core::Rules> = LazyLock::new(|| core::Rules::newest(&ANDROID_TZDATA.map(Path::new)));
+
+#[derive(Debug, PartialEq, uniffi::Record)]
+pub struct ZoneSnapshot {
+    pub offset_seconds: i32,
+    pub abbreviation: String,
+    pub is_dst: bool,
+    pub valid_until_unix_seconds: Option<i64>,
+}
+
+impl From<core::ZoneSnapshot> for ZoneSnapshot {
+    fn from(s: core::ZoneSnapshot) -> Self {
+        Self {
+            offset_seconds: s.offset_seconds,
+            abbreviation: s.abbreviation,
+            is_dst: s.is_dst,
+            valid_until_unix_seconds: s.valid_until_unix_seconds,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, uniffi::Record)]
+pub struct LocalDateTime {
+    pub year: i16,
+    pub month: i8,
+    pub day: i8,
+    pub hour: i8,
+    pub minute: i8,
+    pub second: i8,
+}
+
+impl From<LocalDateTime> for core::LocalDateTime {
+    fn from(l: LocalDateTime) -> Self {
+        Self { year: l.year, month: l.month, day: l.day, hour: l.hour, minute: l.minute, second: l.second }
+    }
+}
+
+#[derive(Debug, PartialEq, uniffi::Enum)]
+pub enum LocalTimeResolution {
+    Unique { unix_seconds: i64 },
+    Repeated { earlier_unix_seconds: i64, later_unix_seconds: i64 },
+    Skipped,
+}
+
+impl From<core::LocalTimeResolution> for LocalTimeResolution {
+    fn from(r: core::LocalTimeResolution) -> Self {
+        match r {
+            core::LocalTimeResolution::Unique { unix_seconds } => Self::Unique { unix_seconds },
+            core::LocalTimeResolution::Repeated { earlier_unix_seconds, later_unix_seconds } => {
+                Self::Repeated { earlier_unix_seconds, later_unix_seconds }
+            }
+            core::LocalTimeResolution::Skipped => Self::Skipped,
+        }
+    }
+}
+
+#[derive(Debug, uniffi::Error)]
+pub enum ZoneError {
+    UnknownZone { name: String },
+    InvalidLocalDateTime,
+    TimestampOutOfRange,
+}
+
+impl std::fmt::Display for ZoneError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownZone { name } => write!(f, "unknown time zone {name}"),
+            Self::InvalidLocalDateTime => write!(f, "not a valid calendar date and time"),
+            Self::TimestampOutOfRange => write!(f, "time is outside the supported range"),
+        }
+    }
+}
+
+impl std::error::Error for ZoneError {}
+
+impl From<core::ZoneError> for ZoneError {
+    fn from(e: core::ZoneError) -> Self {
+        match e {
+            core::ZoneError::UnknownZone { name } => Self::UnknownZone { name },
+            core::ZoneError::InvalidLocalDateTime => Self::InvalidLocalDateTime,
+            core::ZoneError::TimestampOutOfRange => Self::TimestampOutOfRange,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, uniffi::Record)]
+pub struct DataVersions {
+    pub boundaries: String,
+    pub rules: String,
+    pub rules_from_device: bool,
+}
+
+/// Offset, abbreviation and next change for a zone at an instant. The first call loads the rules, so never call it on the main thread.
 #[uniffi::export]
-pub fn boundary_data_version() -> String {
-    core::boundary_data_version()
+pub fn zone_snapshot(zone: String, at_unix_seconds: i64) -> Result<ZoneSnapshot, ZoneError> {
+    Ok(RULES.snapshot(&zone, at_unix_seconds)?.into())
+}
+
+/// The instants a wall-clock time in a zone can mean. The first call loads the rules, so never call it on the main thread.
+#[uniffi::export]
+pub fn local_to_utc(zone: String, local: LocalDateTime) -> Result<LocalTimeResolution, ZoneError> {
+    Ok(RULES.local_to_utc(&zone, local.into())?.into())
+}
+
+/// Versions of the boundary data and of the rules in use. The first call loads the rules, so never call it on the main thread.
+#[uniffi::export]
+pub fn data_versions() -> DataVersions {
+    let v = core::data_versions(&RULES);
+    DataVersions { boundaries: v.boundaries, rules: v.rules, rules_from_device: v.rules_from_device }
 }
