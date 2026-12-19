@@ -32,3 +32,9 @@ fun normalizeLongitude(longitude: Double): Double {
     val shifted = ((longitude + 180.0) % 360.0 + 360.0) % 360.0
     return (if (shifted >= 360.0) 0.0 else shifted) - 180.0
 }
+
+sealed interface CameraCommand {
+    data object ZoomIn : CameraCommand
+    data object ZoomOut : CameraCommand
+    data class MoveTo(val latitude: Double, val longitude: Double, val zoom: Double?) : CameraCommand
+}

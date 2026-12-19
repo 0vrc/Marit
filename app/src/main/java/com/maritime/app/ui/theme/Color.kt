@@ -18,6 +18,7 @@ data class MapColors(
     val day: Color,
     val twilight: Color,
     val night: Color,
+    val nightOverlay: Color,
 )
 
 internal val DarkMapColors = MapColors(
@@ -30,6 +31,7 @@ internal val DarkMapColors = MapColors(
     day = Color(0xFF8FD0E6),
     twilight = Color(0xFF2F6C8A),
     night = Color(0xFF2F4A59),
+    nightOverlay = Color(0x59000000),
 )
 
 internal val LightMapColors = MapColors(
@@ -42,6 +44,7 @@ internal val LightMapColors = MapColors(
     day = Color(0xFFA5D3E2),
     twilight = Color(0xFF4C8BA5),
     night = Color(0xFF16384B),
+    nightOverlay = Color(0x2E16384B),
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(

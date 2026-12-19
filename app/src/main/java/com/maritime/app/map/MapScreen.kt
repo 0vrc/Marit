@@ -5,6 +5,15 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.width
@@ -55,6 +64,8 @@ fun MapScreen(
     val point by viewModel.point.collectAsStateWithLifecycle()
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val context = LocalContext.current
+    val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
 
     // Loading MapLibre's 11 MB native library on the main thread doubled cold start, so it loads here
     // in the background and the map appears a moment after the first frame, over the sea colour.
@@ -73,12 +84,20 @@ fun MapScreen(
                     onCameraIdle = viewModel::cameraSettled,
                     modifier = Modifier.fillMaxSize(),
                     dark = dark,
+                    now = now,
+                    commands = viewModel.cameraCommands,
+                    onCommand = viewModel::send,
                     onStyleLoaded = {
                         val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
                         Log.i("MariTime", "map style loaded $sinceStart ms after process start")
                     },
                 )
                 Crosshair(Modifier.align(Alignment.Center))
+                if (!online) OfflineChip(
+                    Modifier.align(Alignment.TopStart)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
+                        .padding(12.dp),
+                )
             }
         }
         val panelMax = maxHeight * 0.6f
@@ -138,4 +157,16 @@ fun rememberNow(clock: Clock): State<Instant> {
         }
     }
     return now
+}
+
+@Composable
+fun OfflineChip(modifier: Modifier = Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+        Text(
+            stringResource(R.string.map_offline_chip),
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

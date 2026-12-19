@@ -6,6 +6,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -124,5 +126,19 @@ class MapViewModelTest {
         model.cameraSettled(MapCamera(41.2, -136.3, 3.0, 0.0))
 
         assertEquals(MapCamera(41.2, -136.3, 3.0, 0.0), model.camera)
+    }
+
+    @Test
+    fun cameraCommands_reachTheMapInTheOrderSent() = runTest(dispatcher) {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+
+        model.send(CameraCommand.MoveTo(14.6, 121.0, 8.0))
+        model.send(CameraCommand.ZoomIn)
+        model.send(CameraCommand.MoveTo(-33.9, 18.4, null))
+
+        assertEquals(
+            listOf(CameraCommand.MoveTo(14.6, 121.0, 8.0), CameraCommand.ZoomIn, CameraCommand.MoveTo(-33.9, 18.4, null)),
+            model.cameraCommands.take(3).toList(),
+        )
     }
 }

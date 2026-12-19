@@ -7,6 +7,9 @@
     <string name="position_not_built">The position panel isn\'t built yet.</string>
     <string name="engine_failed_title">MariTime can\'t start</string>
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_offline_chip">Offline · world overview map</string>
     <string name="map_crosshair">Selected point, at the centre of the map</string>
     <string name="point_coordinates">%1$s, %2$s</string>
     <string name="point_panel_collapse">Collapse point details</string>

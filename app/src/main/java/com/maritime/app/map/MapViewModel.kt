@@ -12,6 +12,9 @@ import java.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +38,13 @@ class MapViewModel(
 
     // `generation` makes a repeat request for the same position a new value, so a refresh is not dropped as equal.
     private data class Request(val latitude: Double, val longitude: Double, val generation: Int)
+
+    private val commands = Channel<CameraCommand>(Channel.BUFFERED)
+    val cameraCommands: Flow<CameraCommand> = commands.receiveAsFlow()
+
+    fun send(command: CameraCommand) {
+        commands.trySend(command)
+    }
 
     private val requests = MutableStateFlow(Request(camera.latitude, camera.longitude, 0))
     private var refresh: Job? = null

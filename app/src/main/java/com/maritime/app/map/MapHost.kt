@@ -1,6 +1,33 @@
 package com.maritime.app.map
 
 import android.view.Gravity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.maritime.app.R
+import com.maritime.app.ui.theme.mapColors
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.Flow
+import org.maplibre.android.camera.CameraUpdate
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.Point
+import org.maplibre.geojson.Polygon
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -35,6 +62,9 @@ import org.maplibre.android.maps.Style
 private const val STYLE_DARK = "asset://map/style-dark.json"
 private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
+private const val COMMAND_MS = 300
+private const val NIGHT_ID = "night"
+private const val ZOOM_EPSILON = 0.01
 
 /**
  * One MapView for the lifetime of the composition. Moves are reported on every camera frame, and the settled
@@ -47,6 +77,9 @@ fun MapHost(
     onCameraIdle: (MapCamera) -> Unit,
     modifier: Modifier = Modifier,
     dark: Boolean = true,
+    now: Instant,
+    commands: Flow<CameraCommand>,
+    onCommand: (CameraCommand) -> Unit,
     onStyleLoaded: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -58,6 +91,9 @@ fun MapHost(
     val move by rememberUpdatedState(onCameraMove)
     val idle by rememberUpdatedState(onCameraIdle)
     val styleLoaded by rememberUpdatedState(onStyleLoaded)
+    val latestNow by rememberUpdatedState(now)
+    val nightColor = MaterialTheme.mapColors.nightOverlay.toArgb()
+    var zoom by remember { mutableDoubleStateOf(initialCamera.zoom) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, mapView) {
@@ -85,7 +121,10 @@ fun MapHost(
             ready.uiSettings.isTiltGesturesEnabled = false
             ready.uiSettings.isLogoEnabled = false
             ready.addOnCameraMoveListener { move(ready.cameraPosition.toCamera()) }
-            ready.addOnCameraIdleListener { idle(ready.cameraPosition.toCamera()) }
+            ready.addOnCameraIdleListener {
+                zoom = ready.cameraPosition.zoom
+                idle(ready.cameraPosition.toCamera())
+            }
             val recentre = { point: LatLng ->
                 ready.animateCamera(CameraUpdateFactory.newLatLng(point), RECENTRE_MS)
                 true
@@ -98,7 +137,23 @@ fun MapHost(
     }
 
     LaunchedEffect(map, dark) {
-        map?.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { styleLoaded() }
+        map?.setStyle(Style.Builder().fromUri(if (dark) STYLE_DARK else STYLE_LIGHT)) { style ->
+            style.addSource(GeoJsonSource(NIGHT_ID, nightFeature(latestNow)))
+            val layer = FillLayer(NIGHT_ID, NIGHT_ID).withProperties(PropertyFactory.fillColor(nightColor))
+            val firstSymbol = style.layers.firstOrNull { it is SymbolLayer }?.id
+            if (firstSymbol != null) style.addLayerBelow(layer, firstSymbol) else style.addLayer(layer)
+            styleLoaded()
+        }
+    }
+
+    val minute = now.truncatedTo(ChronoUnit.MINUTES)
+    LaunchedEffect(map, minute) {
+        map?.style?.getSourceAs<GeoJsonSource>(NIGHT_ID)?.setGeoJson(nightFeature(minute))
+    }
+
+    LaunchedEffect(map, commands) {
+        val ready = map ?: return@LaunchedEffect
+        commands.collect { ready.animateCamera(it.toUpdate(), COMMAND_MS) }
     }
 
     val density = LocalDensity.current
@@ -115,7 +170,53 @@ fun MapHost(
         }
     }
 
-    AndroidView(factory = { mapView }, modifier = modifier)
+    Box(modifier) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        map?.let { ready ->
+            ZoomButtons(
+                canZoomIn = zoom < ready.maxZoomLevel - ZOOM_EPSILON,
+                canZoomOut = zoom > ready.minZoomLevel + ZOOM_EPSILON,
+                onZoomIn = { onCommand(CameraCommand.ZoomIn) },
+                onZoomOut = { onCommand(CameraCommand.ZoomOut) },
+                modifier = Modifier.align(Alignment.CenterEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                    .padding(12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ZoomButtons(
+    canZoomIn: Boolean,
+    canZoomOut: Boolean,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+        Column {
+            IconButton(onZoomIn, Modifier.size(48.dp), enabled = canZoomIn) {
+                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.map_zoom_in))
+            }
+            IconButton(onZoomOut, Modifier.size(48.dp), enabled = canZoomOut) {
+                Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.map_zoom_out))
+            }
+        }
+    }
+}
+
+private fun CameraCommand.toUpdate(): CameraUpdate = when (this) {
+    CameraCommand.ZoomIn -> CameraUpdateFactory.zoomIn()
+    CameraCommand.ZoomOut -> CameraUpdateFactory.zoomOut()
+    is CameraCommand.MoveTo ->
+        if (zoom == null) CameraUpdateFactory.newLatLng(LatLng(latitude, longitude))
+        else CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom)
+}
+
+private fun nightFeature(at: Instant): Feature {
+    val ring = nightPolygon(at).map { (lon, lat) -> Point.fromLngLat(lon, lat) }
+    return Feature.fromGeometry(Polygon.fromLngLats(listOf(ring)))
 }
 
 private fun CameraPosition.toCamera() = MapCamera(target?.latitude ?: 0.0, target?.longitude ?: 0.0, zoom, bearing)

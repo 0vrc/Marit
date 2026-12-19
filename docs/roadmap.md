@@ -104,7 +104,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 | 5.3 Overview data, dark and light styles | L | MAP-6, OFF-1 | Done 2026-12-19. The app has no INTERNET permission and shows a labelled dark map on API 26. The light style loads in a test but has not been looked at |
 | 5.4 Crosshair, tap, long press | M | MAP-2, 3 | Done 2026-12-19. Unit tests cover the lookup rate and the last position. Tap seen on API 26 |
 | 5.5 Point panel with every zone state | M | MAP-4, 5, TIME-3 | Done 2026-12-19. Seven panel tests on API 26, including double text size |
-| 5.6 Offline chip and network handling | S | OFF-5, 6 | Scenarios 2, 4 and 15 pass |
+| 5.6 Offline chip and network handling | S | OFF-5, 6 | Done 2026-12-19. On API 26 the chip appeared with wifi and data off and went away when they returned, and the camera did not move |
 | 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | The outline matches a published reference at both solstices |
 
 **Milestone M2.** Anyone can point at a place and read its time, online or offline.
