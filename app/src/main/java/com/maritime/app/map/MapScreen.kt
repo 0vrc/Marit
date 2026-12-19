@@ -61,6 +61,9 @@ import java.time.Instant
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
 
+// Belongs to the process, not to saved state: Android can restore the screen in a new process that has not loaded it.
+private var mapLibraryLoaded by mutableStateOf(false)
+
 /** The map with the crosshair at its centre, and the panel for the point under it below. */
 @Composable
 fun MapScreen(
@@ -83,7 +86,6 @@ fun MapScreen(
 
     // Loading MapLibre's 11 MB native library on the main thread doubled cold start, so it loads here
     // in the background and the map appears a moment after the first frame, over the sea colour.
-    var mapLibraryLoaded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         withContext(Dispatchers.Default) { System.loadLibrary("maplibre") }
         mapLibraryLoaded = true
