@@ -222,12 +222,17 @@ fun MapHost(
     val margin = with(density) { 12.dp.roundToPx() }
     val top = insets.getTop(density) + margin
     val end = insets.getRight(density, LayoutDirection.Ltr) + margin
+    // The map ends above the point panel in portrait, so a bottom inset would lift the button off the edge.
+    val attributionMargin = with(density) { 8.dp.roundToPx() }
+    val attributionLeft = WindowInsets.safeDrawing.only(WindowInsetsSides.Start).getLeft(density, LayoutDirection.Ltr) + attributionMargin
     val attributionTint = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
-    LaunchedEffect(map, top, end, attributionTint) {
+    LaunchedEffect(map, top, end, attributionTint, attributionLeft) {
         map?.uiSettings?.apply {
             compassGravity = Gravity.TOP or Gravity.END
             setCompassMargins(margin, top, end, margin)
             setAttributionTintColor(attributionTint)
+            attributionGravity = Gravity.BOTTOM or Gravity.START
+            setAttributionMargins(attributionLeft, 0, 0, attributionMargin)
         }
     }
 

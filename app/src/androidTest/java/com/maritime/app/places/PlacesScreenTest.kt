@@ -68,8 +68,7 @@ class PlacesScreenTest {
         compose.onNodeWithText("Places").assertIsDisplayed()
         compose.onNodeWithText("20:00").assertIsDisplayed()
         compose.onNodeWithText("8 h ahead of your device").assertIsDisplayed()
-        compose.onNodeWithText("UTC+8 · PST").assertIsDisplayed()
-        compose.onNodeWithText("Asia/Manila").assertIsDisplayed()
+        compose.onNodeWithText("UTC+8 · PST · Asia/Manila").assertIsDisplayed()
         compose.onAllNodesWithText("Tomorrow").assertCountEquals(1)
     }
 

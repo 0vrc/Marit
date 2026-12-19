@@ -21,6 +21,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,6 +65,7 @@ import com.maritime.app.places.draftFor
 import com.maritime.app.position.PositionTab
 import com.maritime.app.position.PositionViewModel
 import java.time.Clock
+import java.time.Instant
 import kotlinx.coroutines.launch
 
 enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -116,7 +118,7 @@ fun MariTimeApp(
         map.locationUnavailable.collect { launch { snackbar.showSnackbar(resources.getString(R.string.map_location_unavailable)) } }
     }
 
-    var editing by remember { mutableStateOf<Editing?>(null) }
+    var editing by rememberSaveable(stateSaver = EditingSaver) { mutableStateOf<Editing?>(null) }
     val savedPlaces by places.places.collectAsStateWithLifecycle()
     val groups by places.groups.collectAsStateWithLifecycle()
     val actions = remember(places) {
@@ -244,6 +246,32 @@ private sealed interface Editing {
         override val name get() = place.name
     }
 }
+
+/** The dialog is recreated with the activity, so what it edits must survive a rotation. */
+private val EditingSaver = Saver<Editing?, List<Any?>>(
+    save = { editing ->
+        when (editing) {
+            null -> emptyList()
+            is Editing.New -> editing.draft.let { listOf("new", it.name, it.latitude, it.longitude, it.zoneId) }
+            is Editing.Existing -> editing.place.let {
+                listOf("existing", it.id, it.name, it.latitude, it.longitude, it.zoneId, it.groupId, it.sortOrder, it.createdAt.toEpochMilli(), editing.groupName)
+            }
+        }
+    },
+    restore = { v ->
+        when (v.firstOrNull()) {
+            "new" -> Editing.New(PlaceDraft(v[1] as String, v[2] as Double, v[3] as Double, v[4] as String))
+            "existing" -> Editing.Existing(
+                SavedPlace(
+                    v[1] as Long, v[2] as String, v[3] as Double, v[4] as Double, v[5] as String,
+                    v[6] as Long?, v[7] as Int, Instant.ofEpochMilli(v[8] as Long),
+                ),
+                v[9] as String?,
+            )
+            else -> null
+        }
+    },
+)
 
 private fun groupNameOf(place: SavedPlace, groups: List<PlaceGroup>): String? = groups.firstOrNull { it.id == place.groupId }?.name
 

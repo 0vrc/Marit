@@ -26,7 +26,6 @@
     <string name="point_difference_behind">%1$s behind this device</string>
 
     <string name="point_save">Save place</string>
-    <string name="places_header_ungrouped">Places</string>
     <string name="places_empty">Add a place to see its time here</string>
     <string name="places_add">Add place</string>
     <string name="place_tomorrow">Tomorrow</string>
@@ -65,7 +64,6 @@
     <string name="position_off_body">Turn on location in your phone\'s settings to see the time where you are.</string>
     <string name="position_searching">Searching for GPS</string>
     <string name="position_searching_elapsed">%1$d s so far</string>
-    <string name="position_copy">Copy</string>
     <string name="position_copy_description">Copy coordinates</string>
     <string name="position_copied">Coordinates copied</string>
     <string name="position_here">Here · %1$s</string>
@@ -75,7 +73,8 @@
     <string name="position_device_time">Device time</string>
     <string name="position_ship_title">Ship\'s time</string>
     <string name="position_ship_not_set">Not set</string>
-    <string name="position_ship_set">Set ship\'s time</string>
+    <string name="position_ship_set">Set</string>
+    <string name="position_ship_set_description">Set ship\'s time</string>
     <string name="position_ship_change">Change</string>
     <string name="position_ship_fixed">%1$s, fixed</string>
     <string name="position_ship_zone_unreadable">%1$s has no time zone data in this app</string>

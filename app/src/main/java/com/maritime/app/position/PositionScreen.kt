@@ -3,7 +3,9 @@ package com.maritime.app.position
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +46,7 @@ import com.maritime.app.map.formatLongitude
 import com.maritime.app.map.formatOffset
 import com.maritime.app.map.normalizeLongitude
 import com.maritime.app.map.withSmallDayPeriod
+import com.maritime.app.ui.ScreenTitle
 import com.maritime.app.ui.theme.mapColors
 import java.time.Duration
 import java.time.Instant
@@ -68,10 +75,12 @@ fun PositionScreen(
     modifier: Modifier = Modifier,
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(modifier.fillMaxSize()) {
+        ScreenTitle(R.string.tab_position)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
         when (val position = state.position) {
             PositionState.NeedsPermission -> MessageCard(
                 title = null,
@@ -100,6 +109,7 @@ fun PositionScreen(
             )
             is PositionState.Located -> LocatedContent(position, state.ship, now, deviceOffsetSeconds, actions, is24Hour)
         }
+        }
     }
 }
 
@@ -114,12 +124,9 @@ private fun LocatedContent(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val fix = position.fix
-    CoordinatesCard(fix, actions.onCopy)
+    CoordinatesCard(fix, now, actions.onCopy)
     LocalTimeCard(position.zone, now, deviceOffsetSeconds, is24Hour, locale)
-    TimeCard(stringResource(R.string.position_utc), formatLocalTime(now, 0, is24Hour, locale), null)
-    ShipTimeCard(ship, now, is24Hour, locale, startOffset = zoneOffset(position.zone), actions.onSetShipTime)
-    FixCard(fix, now)
-    TimeCard(stringResource(R.string.position_device_time), formatLocalTime(now, deviceOffsetSeconds, is24Hour, locale), formatOffset(deviceOffsetSeconds))
+    ClocksCard(ship, now, deviceOffsetSeconds, is24Hour, locale, startOffset = zoneOffset(position.zone), actions.onSetShipTime)
     Text(
         stringResource(R.string.position_not_for_navigation),
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -130,25 +137,40 @@ private fun LocatedContent(
 }
 
 @Composable
-private fun CoordinatesCard(fix: Fix, onCopy: (String) -> Unit) {
-    val copyDescription = stringResource(R.string.position_copy_description)
+private fun CoordinatesCard(fix: Fix, now: Instant, onCopy: (String) -> Unit) {
+    val stale = fix.isStale(now)
+    val seconds = elapsedSeconds(fix.time, now)
+    val status = listOfNotNull(
+        fix.accuracyMeters?.let { stringResource(R.string.position_accuracy, Math.round(it)) }
+            ?: stringResource(R.string.position_accuracy_unknown),
+        when {
+            seconds < 60 -> stringResource(R.string.position_age_seconds, seconds)
+            seconds < 3600 -> stringResource(R.string.position_age_minutes, seconds / 60)
+            else -> stringResource(R.string.position_age_hours, seconds / 3600)
+        },
+        if (stale) stringResource(R.string.position_old_fix) else null,
+    ).joinToString(" · ")
     Panel {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.point_coordinates, formatLatitude(fix.latitude), formatLongitude(fix.longitude)),
+                Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleLarge,
             )
-            OutlinedButton(
-                onClick = { onCopy(decimalDegrees(fix.latitude, fix.longitude)) },
-                modifier = Modifier.minTarget().semantics { contentDescription = copyDescription },
-            ) { Text(stringResource(R.string.position_copy)) }
+            IconButton({ onCopy(decimalDegrees(fix.latitude, fix.longitude)) }, Modifier.size(48.dp)) {
+                Icon(
+                    painterResource(R.drawable.ic_content_copy),
+                    stringResource(R.string.position_copy_description),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        Text(
+            status,
+            color = if (stale) MaterialTheme.mapColors.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -186,20 +208,10 @@ private fun LocalTimeCard(zone: PointZone, now: Instant, deviceOffsetSeconds: In
 }
 
 @Composable
-private fun TimeCard(label: String, time: String, detail: String?) {
-    Panel {
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(withSmallDayPeriod(time), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineMedium)
-            if (detail != null) Text(detail, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-}
-
-@Composable
-private fun ShipTimeCard(
+private fun ClocksCard(
     ship: ShipTime,
     now: Instant,
+    deviceOffsetSeconds: Int,
     is24Hour: Boolean,
     locale: Locale,
     startOffset: Int,
@@ -207,31 +219,29 @@ private fun ShipTimeCard(
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val offset = ship.offsetSeconds
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val onSurface = MaterialTheme.colorScheme.onSurface
     Panel {
-        Text(stringResource(R.string.position_ship_title), color = muted, style = MaterialTheme.typography.labelLarge)
-        when {
-            ship.setting == OperationalTime.NotSet ->
-                Text(stringResource(R.string.position_ship_not_set), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
-            offset == null -> Text(
-                stringResource(R.string.position_ship_zone_unreadable, (ship.setting as OperationalTime.Zone).id),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            else -> {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        withSmallDayPeriod(formatLocalTime(now, offset, is24Hour, locale)),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(formatOffset(offset), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
-                }
-                Text(shipBasis(ship.setting), color = muted, style = MaterialTheme.typography.bodyMedium)
+        ClockRow(stringResource(R.string.position_utc), null) { ClockTime(formatLocalTime(now, 0, is24Hour, locale)) }
+        ClockRow(stringResource(R.string.position_ship_title), if (offset != null) shipBasis(ship.setting) else null) {
+            when {
+                ship.setting == OperationalTime.NotSet ->
+                    Text(stringResource(R.string.position_ship_not_set), color = onSurface, style = MaterialTheme.typography.titleMedium)
+                offset == null -> Text(
+                    stringResource(R.string.position_ship_zone_unreadable, (ship.setting as OperationalTime.Zone).id),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                else -> ClockTime(formatLocalTime(now, offset, is24Hour, locale))
             }
+            val set = ship.setting == OperationalTime.NotSet
+            val description = stringResource(R.string.position_ship_set_description)
+            TextButton(
+                { editing = true },
+                Modifier.minTarget().semantics { if (set) contentDescription = description },
+            ) { Text(stringResource(if (set) R.string.position_ship_set else R.string.position_ship_change)) }
         }
-        OutlinedButton(onClick = { editing = true }, Modifier.minTarget()) {
-            Text(stringResource(if (ship.setting == OperationalTime.NotSet) R.string.position_ship_set else R.string.position_ship_change))
+        ClockRow(stringResource(R.string.position_device_time), formatOffset(deviceOffsetSeconds)) {
+            ClockTime(formatLocalTime(now, deviceOffsetSeconds, is24Hour, locale))
         }
     }
     if (editing) {
@@ -240,41 +250,26 @@ private fun ShipTimeCard(
 }
 
 @Composable
+private fun ClockRow(label: String, basis: String?, trailing: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            if (basis != null) Text(basis, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+        trailing()
+    }
+}
+
+@Composable
+private fun ClockTime(time: String) {
+    Text(withSmallDayPeriod(time), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+}
+
+@Composable
 private fun shipBasis(setting: OperationalTime): String = when (setting) {
     is OperationalTime.FixedOffset -> stringResource(R.string.position_ship_fixed, formatOffset(setting.seconds))
     is OperationalTime.Zone -> setting.id
     OperationalTime.NotSet -> ""
-}
-
-@Composable
-private fun FixCard(fix: Fix, now: Instant) {
-    val stale = fix.isStale(now)
-    val ageColor = if (stale) MaterialTheme.mapColors.warning else MaterialTheme.colorScheme.onSurfaceVariant
-    val seconds = elapsedSeconds(fix.time, now)
-    Panel {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                fix.accuracyMeters?.let { stringResource(R.string.position_accuracy, Math.round(it)) }
-                    ?: stringResource(R.string.position_accuracy_unknown),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                when {
-                    seconds < 60 -> stringResource(R.string.position_age_seconds, seconds)
-                    seconds < 3600 -> stringResource(R.string.position_age_minutes, seconds / 60)
-                    else -> stringResource(R.string.position_age_hours, seconds / 3600)
-                },
-                color = ageColor,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            if (stale) Text(stringResource(R.string.position_old_fix), color = ageColor, style = MaterialTheme.typography.titleMedium)
-        }
-    }
 }
 
 @Composable

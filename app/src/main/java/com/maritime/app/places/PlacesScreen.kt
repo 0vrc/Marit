@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -46,6 +47,7 @@ import com.maritime.app.map.formatDifference
 import com.maritime.app.map.formatLocalTime
 import com.maritime.app.map.formatOffset
 import com.maritime.app.map.withSmallDayPeriod
+import com.maritime.app.ui.ScreenTitle
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -70,27 +72,32 @@ fun PlacesScreen(
     modifier: Modifier = Modifier,
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
-    when (state) {
-        PlacesUiState.Loading -> LoadingState(modifier)
-        PlacesUiState.Empty -> EmptyState(onAddPlace, modifier)
-        is PlacesUiState.Content -> {
-            val locale = LocalConfiguration.current.locales[0]
-            LazyColumn(
-                modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                state.sections.forEach { section ->
-                    item(key = "header-${section.groupId}") {
-                        Text(
-                            section.name ?: stringResource(R.string.places_header_ungrouped),
-                            Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    }
-                    items(section.rows, key = { it.place.id }) { row ->
-                        PlaceCard(row, now, deviceOffsetSeconds, is24Hour, locale, actions)
+    Column(modifier.fillMaxSize()) {
+        if (state != PlacesUiState.Loading) ScreenTitle(R.string.tab_places)
+        when (state) {
+            PlacesUiState.Loading -> LoadingState(Modifier.weight(1f))
+            PlacesUiState.Empty -> EmptyState(onAddPlace, Modifier.weight(1f))
+            is PlacesUiState.Content -> {
+                val locale = LocalConfiguration.current.locales[0]
+                LazyColumn(
+                    Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    state.sections.forEach { section ->
+                        if (section.name != null) {
+                            item(key = "header-${section.groupId}") {
+                                Text(
+                                    section.name,
+                                    Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                        }
+                        items(section.rows, key = { it.place.id }) { row ->
+                            PlaceCard(row, now, deviceOffsetSeconds, is24Hour, locale, actions)
+                        }
                     }
                 }
             }
@@ -147,6 +154,61 @@ private fun PlaceCard(
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val nautical = isNauticalZone(place.zoneId)
     val relation = dayRelation(now, offsetSeconds, deviceOffsetSeconds)
+    // Beside each other the time column would squeeze the text, so large type stacks them.
+    val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
+
+    val name = @Composable { Text(place.name, color = onSurface, style = MaterialTheme.typography.titleMedium) }
+    val time = @Composable {
+        Text(
+            withSmallDayPeriod(formatLocalTime(now, offsetSeconds, is24Hour, locale)),
+            color = onSurface,
+            style = MaterialTheme.typography.headlineMedium,
+        )
+    }
+    val date = @Composable {
+        val dateText = @Composable { Text(shortDate(now, offsetSeconds, locale), color = muted, style = MaterialTheme.typography.bodySmall) }
+        val badge = @Composable { if (relation != DayRelation.Same) DayBadge(relation) }
+        if (stacked) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                dateText()
+                badge()
+            }
+        } else {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                dateText()
+                badge()
+            }
+        }
+    }
+    val details = @Composable {
+        val zoneLine = listOfNotNull(
+            formatOffset(offsetSeconds),
+            zone?.abbreviation?.takeUnless { nautical },
+            if (nautical) stringResource(R.string.point_nautical) else place.zoneId,
+        ).joinToString(" · ")
+        Text(zoneLine, color = muted, style = MaterialTheme.typography.bodySmall)
+        Text(
+            formatDifference(
+                offsetSeconds,
+                deviceOffsetSeconds,
+                same = stringResource(R.string.place_difference_same),
+                ahead = stringResource(R.string.place_difference_ahead),
+                behind = stringResource(R.string.place_difference_behind),
+            ),
+            color = muted,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (zone?.isDst == true) {
+            Text(stringResource(R.string.point_dst), color = muted, style = MaterialTheme.typography.bodySmall)
+        }
+        if (zone == null) {
+            Text(
+                stringResource(R.string.place_no_zone_data),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
 
     Surface(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) {
@@ -158,51 +220,22 @@ private fun PlaceCard(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
     ) {
-        Row(Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)) {
-            Column(Modifier.weight(1f).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(place.name, color = onSurface, style = MaterialTheme.typography.titleMedium)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        withSmallDayPeriod(formatLocalTime(now, offsetSeconds, is24Hour, locale)),
-                        color = onSurface,
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    if (relation != DayRelation.Same) DayBadge(relation)
+        Row(Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 10.dp)) {
+            if (stacked) {
+                Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    name()
+                    time()
+                    date()
+                    details()
                 }
-                Text(shortDate(now, offsetSeconds, locale), color = onSurface, style = MaterialTheme.typography.bodyLarge)
-                val offset = listOfNotNull(
-                    formatOffset(offsetSeconds),
-                    zone?.abbreviation?.takeUnless { nautical },
-                ).joinToString(" · ")
-                Text(offset, color = onSurface, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    if (nautical) stringResource(R.string.point_nautical) else place.zoneId,
-                    color = muted,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (zone?.isDst == true) {
-                    Text(stringResource(R.string.point_dst), color = muted, style = MaterialTheme.typography.labelMedium)
+            } else {
+                Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    name()
+                    details()
                 }
-                Text(
-                    formatDifference(
-                        offsetSeconds,
-                        deviceOffsetSeconds,
-                        same = stringResource(R.string.place_difference_same),
-                        ahead = stringResource(R.string.place_difference_ahead),
-                        behind = stringResource(R.string.place_difference_behind),
-                    ),
-                    color = muted,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (zone == null) {
-                    Text(
-                        stringResource(R.string.place_no_zone_data),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+                Column(Modifier.padding(top = 4.dp, start = 8.dp), horizontalAlignment = Alignment.End) {
+                    time()
+                    date()
                 }
             }
             RowMenu(row, actions)
@@ -216,9 +249,9 @@ private fun DayBadge(relation: DayRelation) {
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
             stringResource(if (relation == DayRelation.Tomorrow) R.string.place_tomorrow else R.string.place_yesterday),
-            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
             color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }
@@ -256,3 +289,4 @@ private fun shortDate(instant: Instant, offsetSeconds: Int, locale: Locale): Str
         .format(instant.atOffset(ZoneOffset.ofTotalSeconds(offsetSeconds)))
 
 private const val SPINNER_DELAY_MS = 400L
+private const val STACK_FONT_SCALE = 1.3f

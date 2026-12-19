@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -69,22 +70,20 @@ class PositionScreenTest {
         compose.onNodeWithText("Here · Asia/Manila").assertIsDisplayed()
         compose.onNodeWithText("04:30").assertIsDisplayed()
         compose.onNodeWithText("UTC").assertIsDisplayed()
-        compose.onNodeWithText("± 12 m").assertIsDisplayed()
-        compose.onNodeWithText("Updated 4 s ago").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Old fix").assertDoesNotExist()
+        compose.onNodeWithText("± 12 m · Updated 4 s ago").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Old fix", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Not for navigation").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Speed", substring = true, ignoreCase = true).assertDoesNotExist()
         compose.onNodeWithText("Course", substring = true, ignoreCase = true).assertDoesNotExist()
 
-        compose.onNodeWithText("Copy").performClick()
+        compose.onNodeWithContentDescription("Copy coordinates").performClick()
         assertEquals(listOf("10.31570, 123.88540"), copied)
     }
 
     @Test
     fun staleFix_isLabelledInWords() {
         show(located(ageSeconds = 45))
-        compose.onNodeWithText("Old fix").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Updated 45 s ago").assertIsDisplayed()
+        compose.onNodeWithText("± 12 m · Updated 45 s ago · Old fix").performScrollTo().assertIsDisplayed()
     }
 
     @Test

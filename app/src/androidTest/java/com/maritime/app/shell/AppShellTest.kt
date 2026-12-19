@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
@@ -53,6 +55,9 @@ class AppShellTest {
         Clock.systemDefaultZone(),
     )
 
+    // The screen titles repeat the tab names, so a tab is the clickable one.
+    private fun tab(name: String) = compose.onNode(hasText(name) and hasClickAction())
+
     private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine, places = places, position = position) } }
 
     @Test
@@ -65,20 +70,20 @@ class AppShellTest {
     @Test
     fun eachTabShowsItsScreen() {
         show()
-        compose.onNodeWithText("Places").performClick()
-        compose.onNodeWithText("Places").assertIsSelected()
+        tab("Places").performClick()
+        tab("Places").assertIsSelected()
         compose.onNodeWithText("Add a place to see its time here").assertIsDisplayed()
         compose.onNodeWithContentDescription(crosshair).assertDoesNotExist()
 
-        compose.onNodeWithText("Position").performClick()
-        compose.onNodeWithText("Position").assertIsSelected()
+        tab("Position").performClick()
+        tab("Position").assertIsSelected()
         compose.onNodeWithText("Position shows the time where you are. Your location never leaves this phone.").assertIsDisplayed()
     }
 
     @Test
     fun backFromAnotherTabReturnsToTheMap() {
         show()
-        compose.onNodeWithText("Position").performClick()
+        tab("Position").performClick()
         compose.waitForIdle()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Map").assertIsSelected()
@@ -89,9 +94,9 @@ class AppShellTest {
     fun selectedTabSurvivesRecreation() {
         val restore = StateRestorationTester(compose)
         restore.setContent { MariTimeTheme { MariTimeApp(EngineState.Ready, places = places, position = position) } }
-        compose.onNodeWithText("Places").performClick()
+        tab("Places").performClick()
         restore.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("Places").assertIsSelected()
+        tab("Places").assertIsSelected()
         compose.onNodeWithText("Add a place to see its time here").assertIsDisplayed()
     }
 
@@ -102,8 +107,8 @@ class AppShellTest {
                 MariTimeTheme { MariTimeApp(EngineState.Ready, places = places, position = position) }
             }
         }
-        compose.onNodeWithText("Position").performClick()
-        compose.onNodeWithText("Position").assertIsSelected()
+        tab("Position").performClick()
+        tab("Position").assertIsSelected()
     }
 
     @Test
