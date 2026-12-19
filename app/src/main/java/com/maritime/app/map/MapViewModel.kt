@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.createSavedStateHandle
+import com.maritime.app.MariTimeApplication
+import com.maritime.app.position.Fix
+import com.maritime.app.position.LocationSource
 import java.time.Clock
 import java.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
@@ -27,6 +30,7 @@ class MapViewModel(
     private val savedState: SavedStateHandle,
     private val lookup: ZoneLookup,
     private val clock: Clock,
+    private val location: LocationSource,
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     /** Where the map starts. It is the last camera the map settled on, also after process death. */
@@ -44,6 +48,24 @@ class MapViewModel(
 
     fun send(command: CameraCommand) {
         commands.trySend(command)
+    }
+
+    /** The newest fix from the locate button or the Position screen. */
+    val gps: StateFlow<Fix?> = location.lastFix
+
+    private val unavailableEvents = Channel<Unit>(Channel.BUFFERED)
+    val locationUnavailable: Flow<Unit> = unavailableEvents.receiveAsFlow()
+
+    fun locationFailed() {
+        unavailableEvents.trySend(Unit)
+    }
+
+    /** Call once the permission is granted. Moves the camera to the phone's position without zooming out. */
+    fun locate() {
+        viewModelScope.launch {
+            val fix = withContext(worker) { location.currentFix() }
+            if (fix == null) locationFailed() else send(CameraCommand.MoveTo(fix.latitude, fix.longitude, maxOf(camera.zoom, LOCATE_MIN_ZOOM)))
+        }
     }
 
     private val requests = MutableStateFlow(Request(camera.latitude, camera.longitude, 0))
@@ -91,9 +113,14 @@ class MapViewModel(
         private const val CAMERA_KEY = "camera"
         private const val LOOKUP_PAUSE_MS = 100L
         private const val MIN_REFRESH_MS = 1_000L
+        // The bundled overview ends at zoom 5 and draws nothing beyond it. Raise to 6 once detailed regions exist.
+        private const val LOCATE_MIN_ZOOM = 5.0
 
         fun factory(clock: Clock): ViewModelProvider.Factory = viewModelFactory {
-            initializer { MapViewModel(createSavedStateHandle(), EngineZoneLookup, clock) }
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MariTimeApplication
+                MapViewModel(createSavedStateHandle(), EngineZoneLookup, clock, app.location)
+            }
         }
     }
 }

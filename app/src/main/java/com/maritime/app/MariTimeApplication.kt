@@ -1,10 +1,18 @@
 package com.maritime.app
 
 import android.app.Application
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.maritime.app.places.PlacesDatabase
 import com.maritime.app.places.PlacesRepository
+import com.maritime.app.position.DataStoreOperationalTime
+import com.maritime.app.position.LocationSource
+import com.maritime.app.position.OperationalTimeStore
+import com.maritime.app.position.PlatformLocationSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /** Holds the one object that must outlive every activity. The database opens on first use. */
 class MariTimeApplication : Application() {
@@ -13,5 +21,16 @@ class MariTimeApplication : Application() {
             .setDriver(AndroidSQLiteDriver())
             .build()
         PlacesRepository(database)
+    }
+
+    /** One instance, so the map and the Position screen share the last fix. */
+    val location: LocationSource by lazy { PlatformLocationSource(this) }
+
+    val operationalTime: OperationalTimeStore by lazy {
+        DataStoreOperationalTime(
+            PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
+                filesDir.resolve("settings.preferences_pb")
+            },
+        )
     }
 }

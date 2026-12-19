@@ -45,6 +45,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,6 +61,8 @@ import com.maritime.app.places.PlacesScreen
 import com.maritime.app.places.PlacesViewModel
 import com.maritime.app.places.SavedPlace
 import com.maritime.app.places.draftFor
+import com.maritime.app.position.PositionTab
+import com.maritime.app.position.PositionViewModel
 import java.time.Clock
 import kotlinx.coroutines.launch
 
@@ -77,6 +80,7 @@ fun MariTimeApp(
     clock: Clock = Clock.systemDefaultZone(),
     map: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
     places: PlacesViewModel = viewModel(factory = PlacesViewModel.factory(clock)),
+    position: PositionViewModel = viewModel(factory = PositionViewModel.factory(clock)),
 ) {
     if (engine is EngineState.Failed) {
         EngineErrorScreen(engine.reason, modifier)
@@ -88,6 +92,7 @@ fun MariTimeApp(
 
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    val scope = rememberCoroutineScope()
     LaunchedEffect(places) {
         places.events.collect { event ->
             launch {
@@ -105,6 +110,10 @@ fun MariTimeApp(
                 }
             }
         }
+    }
+
+    LaunchedEffect(map) {
+        map.locationUnavailable.collect { launch { snackbar.showSnackbar(resources.getString(R.string.map_location_unavailable)) } }
     }
 
     var editing by remember { mutableStateOf<Editing?>(null) }
@@ -178,7 +187,13 @@ fun MariTimeApp(
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     when (current) {
                         Destination.Places -> PlacesTab(places, clock, actions, onAddPlace = { current = Destination.Map })
-                        else -> NotBuiltScreen(R.string.position_not_built)
+                        else -> PositionTab(
+                            position,
+                            clock,
+                            onPickOnMap = { current = Destination.Map },
+                            onCopied = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.position_copied)) } },
+                            modifier = Modifier.safeDrawingPadding(),
+                        )
                     }
                 }
             }
@@ -245,17 +260,6 @@ private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActio
         modifier = Modifier.safeDrawingPadding(),
     )
 }
-@Composable
-private fun NotBuiltScreen(@StringRes message: Int, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(message),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
-}
-
 @Composable
 private fun EngineErrorScreen(reason: String, modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

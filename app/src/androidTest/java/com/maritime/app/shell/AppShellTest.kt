@@ -19,6 +19,9 @@ import com.maritime.app.map.EngineZoneLookup
 import com.maritime.app.places.PlacesDatabase
 import com.maritime.app.places.PlacesRepository
 import com.maritime.app.places.PlacesViewModel
+import com.maritime.app.position.FakeLocationSource
+import com.maritime.app.position.FakeOperationalTimeStore
+import com.maritime.app.position.PositionViewModel
 import com.maritime.app.ui.theme.MariTimeTheme
 import java.time.Clock
 import org.junit.Rule
@@ -42,7 +45,15 @@ class AppShellTest {
         Clock.systemDefaultZone(),
     )
 
-    private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine, places = places) } }
+    private val position = PositionViewModel(
+        FakeLocationSource(),
+        FakeOperationalTimeStore(),
+        EngineZoneLookup,
+        EngineZoneLookup,
+        Clock.systemDefaultZone(),
+    )
+
+    private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine, places = places, position = position) } }
 
     @Test
     fun opensOnTheMap() {
@@ -61,7 +72,7 @@ class AppShellTest {
 
         compose.onNodeWithText("Position").performClick()
         compose.onNodeWithText("Position").assertIsSelected()
-        compose.onNodeWithText("The position panel isn't built yet.").assertIsDisplayed()
+        compose.onNodeWithText("Position shows the time where you are. Your location never leaves this phone.").assertIsDisplayed()
     }
 
     @Test
@@ -77,7 +88,7 @@ class AppShellTest {
     @Test
     fun selectedTabSurvivesRecreation() {
         val restore = StateRestorationTester(compose)
-        restore.setContent { MariTimeTheme { MariTimeApp(EngineState.Ready, places = places) } }
+        restore.setContent { MariTimeTheme { MariTimeApp(EngineState.Ready, places = places, position = position) } }
         compose.onNodeWithText("Places").performClick()
         restore.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Places").assertIsSelected()
@@ -88,7 +99,7 @@ class AppShellTest {
     fun tabsWorkAtDoubleTextSize() {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                MariTimeTheme { MariTimeApp(EngineState.Ready, places = places) }
+                MariTimeTheme { MariTimeApp(EngineState.Ready, places = places, position = position) }
             }
         }
         compose.onNodeWithText("Position").performClick()

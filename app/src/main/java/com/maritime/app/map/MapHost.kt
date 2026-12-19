@@ -21,7 +21,10 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import org.maplibre.android.camera.CameraUpdate
+import androidx.core.locationbutton.compose.LocationButton
+import androidx.core.locationbutton.compose.LocationButtonTextType
 import com.maritime.app.places.SavedPlace
+import com.maritime.app.position.Fix
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
@@ -70,6 +73,7 @@ private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
 private const val NIGHT_ID = "night"
 private const val PLACES_ID = "saved-places"
+private const val GPS_ID = "gps"
 private const val ZOOM_EPSILON = 0.01
 
 /**
@@ -87,6 +91,9 @@ fun MapHost(
     commands: Flow<CameraCommand>,
     onCommand: (CameraCommand) -> Unit,
     savedPlaces: List<SavedPlace> = emptyList(),
+    gps: Fix? = null,
+    onLocate: () -> Unit = {},
+    onLocateError: () -> Unit = {},
     onStyleLoaded: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -100,9 +107,12 @@ fun MapHost(
     val styleLoaded by rememberUpdatedState(onStyleLoaded)
     val latestNow by rememberUpdatedState(now)
     val latestPlaces by rememberUpdatedState(savedPlaces)
+    val latestGps by rememberUpdatedState(gps)
     val nightColor = MaterialTheme.mapColors.nightOverlay.toArgb()
     val markerColor = MaterialTheme.mapColors.marker.toArgb()
     val markerStrokeColor = MaterialTheme.mapColors.markerStroke.toArgb()
+    val gpsColor = MaterialTheme.mapColors.gps.toArgb()
+    val gpsStrokeColor = MaterialTheme.mapColors.gpsStroke.toArgb()
     var zoom by remember { mutableDoubleStateOf(initialCamera.zoom) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -173,6 +183,15 @@ fun MapHost(
                     PropertyFactory.textHaloWidth(1.5f),
                 ),
             )
+            style.addSource(GeoJsonSource(GPS_ID, gpsFeatures(latestGps)))
+            style.addLayer(
+                CircleLayer("$GPS_ID-dot", GPS_ID).withProperties(
+                    PropertyFactory.circleRadius(7f),
+                    PropertyFactory.circleColor(gpsColor),
+                    PropertyFactory.circleStrokeWidth(2.5f),
+                    PropertyFactory.circleStrokeColor(gpsStrokeColor),
+                ),
+            )
             styleLoaded()
         }
     }
@@ -184,6 +203,10 @@ fun MapHost(
 
     LaunchedEffect(map, savedPlaces) {
         map?.style?.getSourceAs<GeoJsonSource>(PLACES_ID)?.setGeoJson(placesFeatures(savedPlaces))
+    }
+
+    LaunchedEffect(map, gps) {
+        map?.style?.getSourceAs<GeoJsonSource>(GPS_ID)?.setGeoJson(gpsFeatures(gps))
     }
 
     LaunchedEffect(map, commands) {
@@ -216,6 +239,16 @@ fun MapHost(
                 modifier = Modifier.align(Alignment.CenterEnd)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
                     .padding(12.dp),
+            )
+            // A fixed size is required: on API 37 the system draws the button in a SurfaceView that fills its parent.
+            LocationButton(
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                    .padding(12.dp)
+                    .size(56.dp),
+                textType = LocationButtonTextType.None,
+                onError = { onLocateError() },
+                onPermissionResult = { granted -> if (granted) onLocate() },
             )
         }
     }
@@ -264,3 +297,6 @@ private fun placesFeatures(places: List<SavedPlace>): FeatureCollection =
             Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).also { it.addStringProperty("name", place.name) }
         },
     )
+
+private fun gpsFeatures(fix: Fix?): FeatureCollection =
+    FeatureCollection.fromFeatures(listOfNotNull(fix?.let { Feature.fromGeometry(Point.fromLngLat(it.longitude, it.latitude)) }))

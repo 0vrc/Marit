@@ -157,7 +157,7 @@ private fun ExpandedContent(
 
 /** [zoneLabel] replaces the IANA name, which for a nautical zone has its sign inverted (`Etc/GMT-8` is UTC+8). */
 @Composable
-private fun ZoneBlock(
+internal fun ZoneBlock(
     time: ZoneTime,
     zoneLabel: String?,
     now: Instant,

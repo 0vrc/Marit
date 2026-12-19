@@ -65,6 +65,7 @@ fun MapScreen(
     onSavePoint: ((PointState) -> Unit)? = null,
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
+    val gps by viewModel.gps.collectAsStateWithLifecycle()
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val context = LocalContext.current
@@ -91,6 +92,9 @@ fun MapScreen(
                     commands = viewModel.cameraCommands,
                     onCommand = viewModel::send,
                     savedPlaces = savedPlaces,
+                    gps = gps,
+                    onLocate = viewModel::locate,
+                    onLocateError = viewModel::locationFailed,
                     onStyleLoaded = {
                         val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
                         Log.i("MariTime", "map style loaded $sinceStart ms after process start")

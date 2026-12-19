@@ -1,6 +1,8 @@
 package com.maritime.app.map
 
 import androidx.lifecycle.SavedStateHandle
+import com.maritime.app.position.FakeLocationSource
+import com.maritime.app.position.Fix
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -49,7 +51,7 @@ class MapViewModelTest {
     @Test
     fun fiftyMovesInOneSecond_makeAtMostTenLookups_andTheLastPositionWins() = runTest(dispatcher) {
         val lookup = CountingLookup()
-        val model = MapViewModel(SavedStateHandle(), lookup, clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), lookup, clock, FakeLocationSource(), dispatcher)
         runCurrent()
         val initial = lookup.calls.size
 
@@ -67,7 +69,7 @@ class MapViewModelTest {
 
     @Test
     fun coordinatesFollowTheCrosshairBeforeTheLookupFinishes() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
         runCurrent()
 
         model.crosshairMoved(12.5, -45.0)
@@ -78,7 +80,7 @@ class MapViewModelTest {
 
     @Test
     fun beforeTheFirstLookup_theZoneIsLooking() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
 
         assertEquals(PointState(20.0, 0.0, PointZone.Looking), model.point.value)
     }
@@ -90,7 +92,7 @@ class MapViewModelTest {
             val after = !now.isBefore(transition)
             PointZone.Land(ZoneTime("Europe/Lisbon", if (after) 3600 else 0, null, after, if (after) null else transition))
         }
-        val model = MapViewModel(SavedStateHandle(), lookup, clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), lookup, clock, FakeLocationSource(), dispatcher)
         runCurrent()
         assertEquals(0, (model.point.value.zone as PointZone.Land).time.offsetSeconds)
 
@@ -103,7 +105,7 @@ class MapViewModelTest {
 
     @Test
     fun withoutASavedCamera_theMapStartsOverTheAtlantic() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
 
         assertEquals(MapCamera(20.0, 0.0, 1.0, 0.0), model.camera)
     }
@@ -111,9 +113,9 @@ class MapViewModelTest {
     @Test
     fun aSettledCamera_isRestoredByTheNextViewModel() {
         val handle = SavedStateHandle()
-        MapViewModel(handle, CountingLookup(), clock, dispatcher).cameraSettled(MapCamera(10.3, 123.9, 5.0, 30.0))
+        MapViewModel(handle, CountingLookup(), clock, FakeLocationSource(), dispatcher).cameraSettled(MapCamera(10.3, 123.9, 5.0, 30.0))
 
-        val restored = MapViewModel(handle, CountingLookup(), clock, dispatcher)
+        val restored = MapViewModel(handle, CountingLookup(), clock, FakeLocationSource(), dispatcher)
 
         assertEquals(MapCamera(10.3, 123.9, 5.0, 30.0), restored.camera)
         assertEquals(10.3, restored.point.value.latitude, 0.0)
@@ -121,7 +123,7 @@ class MapViewModelTest {
 
     @Test
     fun aSettledCamera_isWhereTheNextMapStarts_whenTheViewModelSurvivesRotation() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
 
         model.cameraSettled(MapCamera(41.2, -136.3, 3.0, 0.0))
 
@@ -130,7 +132,7 @@ class MapViewModelTest {
 
     @Test
     fun cameraCommands_reachTheMapInTheOrderSent() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
 
         model.send(CameraCommand.MoveTo(14.6, 121.0, 8.0))
         model.send(CameraCommand.ZoomIn)
@@ -140,5 +142,33 @@ class MapViewModelTest {
             listOf(CameraCommand.MoveTo(14.6, 121.0, 8.0), CameraCommand.ZoomIn, CameraCommand.MoveTo(-33.9, 18.4, null)),
             model.cameraCommands.take(3).toList(),
         )
+    }
+
+    @Test
+    fun locate_movesToTheFixWithoutZoomingOut() = runTest(dispatcher) {
+        val location = FakeLocationSource().apply { current = Fix(35.6895, 139.6917, 5f, start) }
+        val handle = SavedStateHandle()
+        val model = MapViewModel(handle, CountingLookup(), clock, location, dispatcher)
+
+        model.locate()
+        runCurrent()
+        model.cameraSettled(MapCamera(0.0, 0.0, 8.0, 0.0))
+        model.locate()
+        runCurrent()
+
+        assertEquals(
+            listOf(CameraCommand.MoveTo(35.6895, 139.6917, 5.0), CameraCommand.MoveTo(35.6895, 139.6917, 8.0)),
+            model.cameraCommands.take(2).toList(),
+        )
+    }
+
+    @Test
+    fun locate_withoutAFix_reportsUnavailable() = runTest(dispatcher) {
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), dispatcher)
+
+        model.locate()
+        runCurrent()
+
+        assertEquals(listOf(Unit), model.locationUnavailable.take(1).toList())
     }
 }
