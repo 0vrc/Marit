@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows a real offline MapLibre map from bundled data, with a centre crosshair and a panel that gives the time, offset, zone and coordinates for the point under it (5.2 to 5.5). Saved places work: the panel's Save button stores a place in Room, the Places tab lists them with live local times, and the map draws them as markers (6.3, 6.4). Position is a placeholder. There is no online map, search or GPS yet. The next task is 5.6 in the roadmap, the offline chip and network handling.
+**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows an offline MapLibre map with a centre crosshair, a point panel, zoom buttons, a night overlay, an offline chip and a locate button (5.2 to 5.6, half of 5.7). Places saves points from the map and lists them with live local times in groups (6.3, 6.4). Position shows the GPS fix, its zone, UTC, device time and an optional ship's time (7.1, 7.2). There is no search, online map, zone boundary overlay, speed or course yet. The next tasks are 5.7's zone boundaries, then 6.1 and 6.2 search.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -11,7 +11,7 @@ Native Android app for exploring time and place on a world map, built for use at
 - Modules: `:app` and `:engine` (ADR 0001 adds `:designsystem` later). The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
 - The map lives in `map/`. `MapHost.kt` wraps `MapView`, `MapViewModel.kt` throttles zone lookups to ten a second and keeps the camera in `SavedStateHandle`, and `PointPanel.kt` shows the point. The map stays composed under the other tabs so the camera survives.
 - MapLibre (`android-sdk-opengl` 13.8.0) needs OpenGL ES 3, so the manifest requires it. Its 11 MB native library loads off the main thread before the map is created. Loading it on the main thread doubled cold start, from about 300 ms to about 620 ms on `API_26`.
-- MapLibre's manifest adds network and location permissions. `AndroidManifest.xml` removes all but `ACCESS_NETWORK_STATE`, so the app has no `INTERNET` permission until online tiles arrive. Its lint rule `LogNotTimber` is disabled because the project uses `android.util.Log`.
+- MapLibre's manifest adds network and location permissions. `AndroidManifest.xml` removes `INTERNET` and `ACCESS_WIFI_STATE`, so the app has no network access until online tiles arrive. It keeps `ACCESS_NETWORK_STATE` for the offline chip and declares coarse and fine location for Position. It never asks for background location. Its lint rule `LogNotTimber` is disabled because the project uses `android.util.Log`.
 - Map data, label glyphs and both styles are in `app/src/main/assets/map/`. `tools/overview/` rebuilds them from OpenFreeMap's planet file, and a rebuild gives the same bytes. Never edit them by hand.
 - `shell/AppShell.kt` holds the three destinations in a `NavigationSuiteScaffold`: a bottom bar, or a side rail from 600 dp wide. Back from Places or Position returns to Map. The selected tab is `rememberSaveable`. Navigation 3 is not added yet, because there are no sub-screens. Add it with the first one.
 - `shell/AppViewModel.kt` loads the engine off the main thread. If it fails, `MariTimeApp` shows a blocking error screen with the reason.
@@ -26,6 +26,8 @@ Native Android app for exploring time and place on a world map, built for use at
 - Release builds use R8, limited to `androidx`, `kotlin` and `kotlinx` by `packageScope` in `app/build.gradle.kts`. Keep rules go in `app/src/main/keepRules/`. No release signing is configured.
 - Launch every release build on the `API_26` emulator as well as `Pixel_8`. R8 once produced a release that crashed only on Android 8 (`docs/spikes/s3-rust-bridge.md`). To install an unsigned release for testing, sign a copy with the debug key using `apksigner`.
 - Spike code lives on local branches (`spike/s1-offline`, `spike/s3-s4-engine`, `spike/s5-location`), never on `main`.
+- Position lives in `position/`. `PlatformLocationSource` uses `LocationManagerCompat` with the GPS provider, never Play services. Remove updates with `LocationManagerCompat.removeUpdates`: below API 30 the compat library registers a wrapper, so `LocationManager.removeUpdates` leaves the listener running. Ship's time is stored with DataStore Preferences. The map's locate button is `locationbutton-compose`, which needs `USE_LOCATION_BUTTON` in the manifest.
+- The overview tiles stop at zoom 5 and MapLibre overzooms them; `MapHost` caps zoom at 10. The PMTiles metadata must say `maxzoom 5`: with the planet's 14 the map went blank past zoom 5.
 - Saved places live in `places/`. Room 3 (`androidx.room3`, KSP) stores them in `maritime.db`, created lazily by `MariTimeApplication`; the `room3 { schemaDirectory(...) }` block in `app/build.gradle.kts` exports schemas to `app/schemas/`, which are committed. Room 3 needs an explicit driver (`AndroidSQLiteDriver`). `PlacesViewModel` takes a `PlacesStore` so tests can fake storage. Local times on the Places tab come from the engine's `zone_snapshot`, cached until `validUntil`, never from `java.time` zone rules.
 
 ## Commands
@@ -49,6 +51,8 @@ cargo test --manifest-path rust/Cargo.toml                 # Rust unit tests on 
 .\gradlew.bat connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.maritime.app.ExampleInstrumentedTest"
 ```
 
+- To test offline on `API_26`, run `adb root`, then `adb shell svc wifi disable` and `svc data disable`. The shell user cannot. Turn both back on and run `adb unroot` afterwards.
+- Time cold starts only on a freshly started emulator. After hours of use the `API_26` emulator read 1.8 s for a build that reads 0.36 s after a restart, and `adb reboot` alone did not help. `.audit/mapready.sh` is local and not committed.
 - `adb` is not assumed to be on PATH; it is in `$env:LOCALAPPDATA\Android\Sdk\platform-tools`.
 - `Pixel_8` runs API 37.2 with 16 KB memory pages, so any native library must support 16 KB alignment.
 - Test phone: realme 8 (RMX3085), Android 13 (API 33), arm64, 4 KB pages, connected by USB. With both connected, pick one by setting `$env:ANDROID_SERIAL`.

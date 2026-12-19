@@ -105,7 +105,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 | 5.4 Crosshair, tap, long press | M | MAP-2, 3 | Done 2026-12-19. Unit tests cover the lookup rate and the last position. Tap seen on API 26 |
 | 5.5 Point panel with every zone state | M | MAP-4, 5, TIME-3 | Done 2026-12-19. Seven panel tests on API 26, including double text size |
 | 5.6 Offline chip and network handling | S | OFF-5, 6 | Done 2026-12-19. On API 26 the chip appeared with wifi and data off and went away when they returned, and the camera did not move |
-| 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | The outline matches a published reference at both solstices |
+| 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | Half done 2026-12-19. The night overlay draws from a NOAA solar position; unit tests check the subsolar point at both solstices and the equinox within 0.1°. Not compared with a published map image. Zone boundaries not started |
 
 **Milestone M2.** Anyone can point at a place and read its time, online or offline.
 
@@ -115,8 +115,8 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 |---|---|---|---|
 | 6.1 Build the place index and its script | M | SRCH-1 | The script rebuilds the same file |
 | 6.2 Search screen and coordinate entry | M | SRCH-1, 2, POS-4 | Accents, partial names and three formats work |
-| 6.3 Database, saved places, groups, map markers | M | CLK-3, MAP-8 | Data survives a restart |
-| 6.4 Local times on the Places screen, with one ticker | M | CLK-1 | 50 clocks update from one timer |
+| 6.3 Database, saved places, groups, map markers | M | CLK-3, MAP-8 | Done 2026-12-19. Room 3; places and groups survived force-stop on API 26. Places are saved from the map panel, because search (6.1, 6.2) is not built |
+| 6.4 Local times on the Places screen, with one ticker | M | CLK-1 | Done 2026-12-19 with one ticker per screen. Seen with 7 places on API 26; 50 not tried |
 | 6.5 Compare view | S | CLK-2 | Half-hour and quarter-hour zones line up |
 
 **Milestone M3.** A complete offline world clock.
@@ -125,8 +125,8 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
-| 7.1 Permission flow and location button | M | POS-1, 5 | Scenarios 5 and 6 pass. Updates stop when the screen closes |
-| 7.2 Position screen and operational time | M | POS-1, 4, TIME-6 | Every state has a test |
+| 7.1 Permission flow and location button | M | POS-1, 5 | Done 2026-12-19 on API 26. Scenarios 5 and 6 pass, except manual entry, which waits for 6.2. `dumpsys location` showed the GPS listener only while Position was open and in front. The API 37 system button sheet not seen |
+| 7.2 Position screen and operational time | M | POS-1, 4, TIME-6 | Done 2026-12-19. Every state has a unit test; ship's time persisted across a restart on API 26 |
 | 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest |
 | 7.4 Continuous tracking service | M | POS-6 | Starts and stops only by the user. Droppable |
 
