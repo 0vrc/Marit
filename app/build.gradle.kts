@@ -14,6 +14,8 @@ android {
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
+    // Without the installed version here, the plugin looks for its own default and ships native libraries unstripped.
+    ndkVersion = "30.0.16248370"
 
     defaultConfig {
         applicationId = "app.maritime.worldtime"
