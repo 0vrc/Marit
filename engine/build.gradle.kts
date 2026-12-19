@@ -60,11 +60,12 @@ abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) 
             )
         }
         // Both libraries carry the same UniFFI metadata, so one is enough to generate from.
+        // The generator runs on this PC only. With --release, its full link-time optimisation took over a minute on every Rust change.
         exec.exec {
             workingDir = workspace.get().asFile
             environment(env)
             commandLine(
-                "cargo", "run", "--release", "-p", "maritime-ffi", "--bin", "uniffi-bindgen", "--",
+                "cargo", "run", "-p", "maritime-ffi", "--bin", "uniffi-bindgen", "--",
                 "generate", "--library", jniDir.file("arm64-v8a/libmaritime_ffi.so").get().asFile.absolutePath,
                 "--language", "kotlin", "--no-format", "--out-dir", kotlinDir.get().asFile.absolutePath,
             )
