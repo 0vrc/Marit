@@ -15,13 +15,10 @@ erDiagram
   SAVED_PLACE {
     long id PK
     string name
-    string country_code "nullable"
     double latitude
     double longitude
-    string zone_id "IANA, nullable"
-    boolean zone_chosen_by_user
+    string zone_id "IANA, from the engine at save time"
     long group_id FK "nullable"
-    int clock_order "null when not a clock"
     int sort_order
     long created_at
   }
@@ -51,7 +48,11 @@ erDiagram
 | Choice | Reason |
 |---|---|
 | One table for saved places and clocks | A clock is a saved place, and the Places screen shows both. Two tables would duplicate names and coordinates |
-| `zone_id` may be null | A place at sea may have no zone. The app shows UTC |
+| `zone_id` is never null | The engine always gives one: the land zone, the nautical `Etc/GMT±N` zone at sea, or the first candidate where zones overlap |
+| No `country_code` yet | The place index does not exist yet (6.1), so nothing could fill it |
+| No `zone_chosen_by_user` yet | There is no zone chooser yet, so the engine always chooses |
+| No `clock_order` | Every saved place is a clock, so `sort_order` is the clock order |
+| `place_group.name` is unique, and `group_id` is `ON DELETE SET NULL` | Deleting a group keeps its places. A group left empty by a delete or edit is removed in the same transaction |
 | `west` can exceed `east` | Regions may cross the 180° meridian |
 | No position history table | The app does not keep GPS history |
 | `status` records only lasting states | Live progress comes from MapLibre. Startup compares both and repairs differences |

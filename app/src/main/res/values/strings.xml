@@ -3,7 +3,6 @@
     <string name="tab_map">Map</string>
     <string name="tab_places">Places</string>
     <string name="tab_position">Position</string>
-    <string name="places_not_built">Saved places aren\'t built yet.</string>
     <string name="position_not_built">The position panel isn\'t built yet.</string>
     <string name="engine_failed_title">MariTime can\'t start</string>
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
@@ -26,4 +25,34 @@
     <string name="point_difference_same">Same time as this device</string>
     <string name="point_difference_ahead">%1$s ahead of this device</string>
     <string name="point_difference_behind">%1$s behind this device</string>
+
+    <string name="point_save">Save place</string>
+    <string name="places_header_ungrouped">Places</string>
+    <string name="places_empty">Add a place to see its time here</string>
+    <string name="places_add">Add place</string>
+    <string name="place_tomorrow">Tomorrow</string>
+    <string name="place_yesterday">Yesterday</string>
+    <string name="place_difference_same">Same time as your device</string>
+    <string name="place_difference_ahead">%1$s ahead of your device</string>
+    <string name="place_difference_behind">%1$s behind your device</string>
+    <string name="place_no_zone_data">No time zone data for this place. Showing UTC.</string>
+    <string name="place_actions">Actions for %1$s</string>
+    <string name="place_show_on_map">Show on map</string>
+    <string name="place_edit">Edit</string>
+    <string name="place_move_up">Move up</string>
+    <string name="place_move_down">Move down</string>
+    <string name="place_delete">Delete</string>
+    <string name="place_saved">Saved %1$s</string>
+    <string name="place_deleted">Deleted %1$s</string>
+    <string name="place_undo">Undo</string>
+    <string name="place_save_failed">Couldn\'t save the place</string>
+    <string name="place_dialog_title_new">Save place</string>
+    <string name="place_dialog_title_edit">Edit place</string>
+    <string name="place_name_label">Name</string>
+    <string name="place_name_counter">%1$d / %2$d</string>
+    <string name="place_group_label">Group</string>
+    <string name="place_group_hint">Tap a selected group again to remove it.</string>
+    <string name="place_group_new">New group</string>
+    <string name="place_cancel">Cancel</string>
+    <string name="place_save">Save</string>
 </resources>

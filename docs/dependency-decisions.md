@@ -16,7 +16,7 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 | Material 3 adaptive navigation suite | 1.5.0, from the Compose BOM. Installed | Bottom bar on narrow windows, side rail on wide ones | Apache 2.0 |
 | lifecycle-viewmodel, lifecycle-runtime-compose | 2.11.1. Installed | `AppViewModel` and `collectAsStateWithLifecycle` | Apache 2.0 |
 | Room 3 | 3.0.3 | Stable. A new project avoids a later migration from Room 2 | Apache 2.0 |
-| KSP | 2.3.15 | Room requires it | Apache 2.0 |
+| KSP | 2.3.16 | Room requires it | Apache 2.0 |
 | DataStore Preferences | 1.3.0 | Settings | Apache 2.0 |
 | Coroutines | 1.11.0 | Async work | Apache 2.0 |
 | `androidx.core.locationbutton` | 1.0.0-alpha01 | Play policy. The only alpha dependency | Apache 2.0 |

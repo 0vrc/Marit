@@ -21,11 +21,16 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import org.maplibre.android.camera.CameraUpdate
+import com.maritime.app.places.SavedPlace
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import androidx.compose.foundation.layout.WindowInsets
@@ -64,6 +69,7 @@ private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
 private const val NIGHT_ID = "night"
+private const val PLACES_ID = "saved-places"
 private const val ZOOM_EPSILON = 0.01
 
 /**
@@ -80,6 +86,7 @@ fun MapHost(
     now: Instant,
     commands: Flow<CameraCommand>,
     onCommand: (CameraCommand) -> Unit,
+    savedPlaces: List<SavedPlace> = emptyList(),
     onStyleLoaded: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -92,7 +99,10 @@ fun MapHost(
     val idle by rememberUpdatedState(onCameraIdle)
     val styleLoaded by rememberUpdatedState(onStyleLoaded)
     val latestNow by rememberUpdatedState(now)
+    val latestPlaces by rememberUpdatedState(savedPlaces)
     val nightColor = MaterialTheme.mapColors.nightOverlay.toArgb()
+    val markerColor = MaterialTheme.mapColors.marker.toArgb()
+    val markerStrokeColor = MaterialTheme.mapColors.markerStroke.toArgb()
     var zoom by remember { mutableDoubleStateOf(initialCamera.zoom) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -142,6 +152,27 @@ fun MapHost(
             val layer = FillLayer(NIGHT_ID, NIGHT_ID).withProperties(PropertyFactory.fillColor(nightColor))
             val firstSymbol = style.layers.firstOrNull { it is SymbolLayer }?.id
             if (firstSymbol != null) style.addLayerBelow(layer, firstSymbol) else style.addLayer(layer)
+            style.addSource(GeoJsonSource(PLACES_ID, placesFeatures(latestPlaces)))
+            style.addLayer(
+                CircleLayer("$PLACES_ID-dot", PLACES_ID).withProperties(
+                    PropertyFactory.circleRadius(5f),
+                    PropertyFactory.circleColor(markerColor),
+                    PropertyFactory.circleStrokeWidth(2f),
+                    PropertyFactory.circleStrokeColor(markerStrokeColor),
+                ),
+            )
+            style.addLayer(
+                SymbolLayer("$PLACES_ID-label", PLACES_ID).withProperties(
+                    PropertyFactory.textField(Expression.get("name")),
+                    PropertyFactory.textFont(arrayOf("IBM Plex Sans Regular")),
+                    PropertyFactory.textSize(12f),
+                    PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                    PropertyFactory.textOffset(arrayOf(0f, 0.8f)),
+                    PropertyFactory.textColor(markerColor),
+                    PropertyFactory.textHaloColor(markerStrokeColor),
+                    PropertyFactory.textHaloWidth(1.5f),
+                ),
+            )
             styleLoaded()
         }
     }
@@ -149,6 +180,10 @@ fun MapHost(
     val minute = now.truncatedTo(ChronoUnit.MINUTES)
     LaunchedEffect(map, minute) {
         map?.style?.getSourceAs<GeoJsonSource>(NIGHT_ID)?.setGeoJson(nightFeature(minute))
+    }
+
+    LaunchedEffect(map, savedPlaces) {
+        map?.style?.getSourceAs<GeoJsonSource>(PLACES_ID)?.setGeoJson(placesFeatures(savedPlaces))
     }
 
     LaunchedEffect(map, commands) {
@@ -222,3 +257,10 @@ private fun nightFeature(at: Instant): Feature {
 private fun CameraPosition.toCamera() = MapCamera(target?.latitude ?: 0.0, target?.longitude ?: 0.0, zoom, bearing)
 
 private fun MapCamera.toPosition() = CameraPosition.Builder().target(LatLng(latitude, longitude)).zoom(zoom).bearing(bearing).build()
+
+private fun placesFeatures(places: List<SavedPlace>): FeatureCollection =
+    FeatureCollection.fromFeatures(
+        places.map { place ->
+            Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).also { it.addStringProperty("name", place.name) }
+        },
+    )

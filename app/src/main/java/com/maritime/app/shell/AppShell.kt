@@ -33,6 +33,35 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.maritime.app.R
 import com.maritime.app.map.MapScreen
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.maritime.app.map.CameraCommand
+import com.maritime.app.map.MapViewModel
+import com.maritime.app.map.rememberNow
+import com.maritime.app.places.EditPlaceDialog
+import com.maritime.app.places.PlaceActions
+import com.maritime.app.places.PlaceDraft
+import com.maritime.app.places.PlaceGroup
+import com.maritime.app.places.PlacesEvent
+import com.maritime.app.places.PlacesScreen
+import com.maritime.app.places.PlacesViewModel
+import com.maritime.app.places.SavedPlace
+import com.maritime.app.places.draftFor
+import java.time.Clock
+import kotlinx.coroutines.launch
 
 enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Map(R.string.tab_map, R.drawable.ic_tab_map),
@@ -42,7 +71,13 @@ enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
 
 /** The three destinations, or a blocking error when the engine failed to load. */
 @Composable
-fun MariTimeApp(engine: EngineState, modifier: Modifier = Modifier) {
+fun MariTimeApp(
+    engine: EngineState,
+    modifier: Modifier = Modifier,
+    clock: Clock = Clock.systemDefaultZone(),
+    map: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
+    places: PlacesViewModel = viewModel(factory = PlacesViewModel.factory(clock)),
+) {
     if (engine is EngineState.Failed) {
         EngineErrorScreen(engine.reason, modifier)
         return
@@ -50,6 +85,42 @@ fun MariTimeApp(engine: EngineState, modifier: Modifier = Modifier) {
     var current by rememberSaveable { mutableStateOf(Destination.Map) }
     // Back from another tab returns to the map before it leaves the app.
     BackHandler(enabled = current != Destination.Map) { current = Destination.Map }
+
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    LaunchedEffect(places) {
+        places.events.collect { event ->
+            launch {
+                when (event) {
+                    is PlacesEvent.Saved -> snackbar.showSnackbar(resources.getString(R.string.place_saved, event.name))
+                    PlacesEvent.Failed -> snackbar.showSnackbar(resources.getString(R.string.place_save_failed))
+                    is PlacesEvent.Deleted -> {
+                        val result = snackbar.showSnackbar(
+                            resources.getString(R.string.place_deleted, event.place.name),
+                            actionLabel = resources.getString(R.string.place_undo),
+                            duration = SnackbarDuration.Long,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) places.undoDelete(event)
+                    }
+                }
+            }
+        }
+    }
+
+    var editing by remember { mutableStateOf<Editing?>(null) }
+    val savedPlaces by places.places.collectAsStateWithLifecycle()
+    val groups by places.groups.collectAsStateWithLifecycle()
+    val actions = remember(places) {
+        PlaceActions(
+            onShowOnMap = { place ->
+                current = Destination.Map
+                map.send(CameraCommand.MoveTo(place.latitude, place.longitude, SHOW_ON_MAP_ZOOM))
+            },
+            onEdit = { place -> editing = Editing.Existing(place, groupNameOf(place, places.groups.value)) },
+            onMove = places::move,
+            onDelete = { place -> places.delete(place.id) },
+        )
+    }
 
     val colors = MaterialTheme.colorScheme
     val barItem = NavigationBarItemDefaults.colors(
@@ -96,19 +167,84 @@ fun MariTimeApp(engine: EngineState, modifier: Modifier = Modifier) {
         // The map stays composed under the other tabs so its camera and tiles survive.
         Box(Modifier.fillMaxSize()) {
             val onMap = current == Destination.Map
-            MapScreen(if (onMap) Modifier else Modifier.clearAndSetSemantics {})
+            MapScreen(
+                if (onMap) Modifier else Modifier.clearAndSetSemantics {},
+                clock = clock,
+                viewModel = map,
+                savedPlaces = savedPlaces,
+                onSavePoint = { point -> draftFor(point)?.let { editing = Editing.New(it) } },
+            )
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     when (current) {
-                        Destination.Places -> NotBuiltScreen(R.string.places_not_built)
+                        Destination.Places -> PlacesTab(places, clock, actions, onAddPlace = { current = Destination.Map })
                         else -> NotBuiltScreen(R.string.position_not_built)
                     }
                 }
             }
+            SnackbarHost(
+                snackbar,
+                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            ) { data ->
+                Snackbar(
+                    data,
+                    containerColor = colors.surfaceContainerHigh,
+                    contentColor = colors.onSurface,
+                    actionColor = colors.primary,
+                )
+            }
         }
+    }
+
+    editing?.let { target ->
+        EditPlaceDialog(
+            isNew = target is Editing.New,
+            initialName = target.name,
+            initialGroup = target.groupName,
+            groups = groups.map { it.name },
+            onDismiss = { editing = null },
+            onConfirm = { name, group ->
+                when (target) {
+                    is Editing.New -> places.add(target.draft, name, group)
+                    is Editing.Existing -> places.update(target.place.id, name, group)
+                }
+                editing = null
+            },
+        )
     }
 }
 
+private const val SHOW_ON_MAP_ZOOM = 5.0
+
+private sealed interface Editing {
+    val name: String
+    val groupName: String?
+
+    data class New(val draft: PlaceDraft) : Editing {
+        override val name get() = draft.name
+        override val groupName: String? get() = null
+    }
+
+    data class Existing(val place: SavedPlace, override val groupName: String?) : Editing {
+        override val name get() = place.name
+    }
+}
+
+private fun groupNameOf(place: SavedPlace, groups: List<PlaceGroup>): String? = groups.firstOrNull { it.id == place.groupId }?.name
+
+@Composable
+private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActions, onAddPlace: () -> Unit) {
+    val state by places.state.collectAsStateWithLifecycle()
+    val now by rememberNow(clock)
+    PlacesScreen(
+        state = state,
+        now = now,
+        deviceOffsetSeconds = clock.zone.rules.getOffset(now).totalSeconds,
+        actions = actions,
+        onAddPlace = onAddPlace,
+        modifier = Modifier.safeDrawingPadding(),
+    )
+}
 @Composable
 private fun NotBuiltScreen(@StringRes message: Int, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {

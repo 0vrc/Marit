@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows a real offline MapLibre map from bundled data, with a centre crosshair and a panel that gives the time, offset, zone and coordinates for the point under it (5.2 to 5.5). Places and Position are placeholders. There is no online map, search or GPS yet. The next task is 5.6 in the roadmap, the offline chip and network handling.
+**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows a real offline MapLibre map from bundled data, with a centre crosshair and a panel that gives the time, offset, zone and coordinates for the point under it (5.2 to 5.5). Saved places work: the panel's Save button stores a place in Room, the Places tab lists them with live local times, and the map draws them as markers (6.3, 6.4). Position is a placeholder. There is no online map, search or GPS yet. The next task is 5.6 in the roadmap, the offline chip and network handling.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -26,6 +26,7 @@ Native Android app for exploring time and place on a world map, built for use at
 - Release builds use R8, limited to `androidx`, `kotlin` and `kotlinx` by `packageScope` in `app/build.gradle.kts`. Keep rules go in `app/src/main/keepRules/`. No release signing is configured.
 - Launch every release build on the `API_26` emulator as well as `Pixel_8`. R8 once produced a release that crashed only on Android 8 (`docs/spikes/s3-rust-bridge.md`). To install an unsigned release for testing, sign a copy with the debug key using `apksigner`.
 - Spike code lives on local branches (`spike/s1-offline`, `spike/s3-s4-engine`, `spike/s5-location`), never on `main`.
+- Saved places live in `places/`. Room 3 (`androidx.room3`, KSP) stores them in `maritime.db`, created lazily by `MariTimeApplication`; the `room3 { schemaDirectory(...) }` block in `app/build.gradle.kts` exports schemas to `app/schemas/`, which are committed. Room 3 needs an explicit driver (`AndroidSQLiteDriver`). `PlacesViewModel` takes a `PlacesStore` so tests can fake storage. Local times on the Places tab come from the engine's `zone_snapshot`, cached until `validUntil`, never from `java.time` zone rules.
 
 ## Commands
 

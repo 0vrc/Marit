@@ -19,6 +19,8 @@ data class MapColors(
     val twilight: Color,
     val night: Color,
     val nightOverlay: Color,
+    val marker: Color,
+    val markerStroke: Color,
 )
 
 internal val DarkMapColors = MapColors(
@@ -32,6 +34,8 @@ internal val DarkMapColors = MapColors(
     twilight = Color(0xFF2F6C8A),
     night = Color(0xFF2F4A59),
     nightOverlay = Color(0x59000000),
+    marker = Color(0xFF7FE3C4),
+    markerStroke = Color(0xFF071017),
 )
 
 internal val LightMapColors = MapColors(
@@ -45,6 +49,8 @@ internal val LightMapColors = MapColors(
     twilight = Color(0xFF4C8BA5),
     night = Color(0xFF16384B),
     nightOverlay = Color(0x2E16384B),
+    marker = Color(0xFF0E7C66),
+    markerStroke = Color(0xFFFFFFFF),
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(

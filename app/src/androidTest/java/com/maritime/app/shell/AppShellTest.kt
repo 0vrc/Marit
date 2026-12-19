@@ -12,7 +12,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.test.platform.app.InstrumentationRegistry
+import com.maritime.app.map.EngineZoneLookup
+import com.maritime.app.places.PlacesDatabase
+import com.maritime.app.places.PlacesRepository
+import com.maritime.app.places.PlacesViewModel
 import com.maritime.app.ui.theme.MariTimeTheme
+import java.time.Clock
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +32,17 @@ class AppShellTest {
 
     private val crosshair = "Selected point, at the centre of the map"
 
-    private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine) } }
+    private val places = PlacesViewModel(
+        PlacesRepository(
+            Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext, PlacesDatabase::class.java)
+                .setDriver(AndroidSQLiteDriver())
+                .build(),
+        ),
+        EngineZoneLookup,
+        Clock.systemDefaultZone(),
+    )
+
+    private fun show(engine: EngineState = EngineState.Ready) = compose.setContent { MariTimeTheme { MariTimeApp(engine, places = places) } }
 
     @Test
     fun opensOnTheMap() {
@@ -38,7 +56,7 @@ class AppShellTest {
         show()
         compose.onNodeWithText("Places").performClick()
         compose.onNodeWithText("Places").assertIsSelected()
-        compose.onNodeWithText("Saved places aren't built yet.").assertIsDisplayed()
+        compose.onNodeWithText("Add a place to see its time here").assertIsDisplayed()
         compose.onNodeWithContentDescription(crosshair).assertDoesNotExist()
 
         compose.onNodeWithText("Position").performClick()
@@ -59,18 +77,18 @@ class AppShellTest {
     @Test
     fun selectedTabSurvivesRecreation() {
         val restore = StateRestorationTester(compose)
-        restore.setContent { MariTimeTheme { MariTimeApp(EngineState.Ready) } }
+        restore.setContent { MariTimeTheme { MariTimeApp(EngineState.Ready, places = places) } }
         compose.onNodeWithText("Places").performClick()
         restore.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Places").assertIsSelected()
-        compose.onNodeWithText("Saved places aren't built yet.").assertIsDisplayed()
+        compose.onNodeWithText("Add a place to see its time here").assertIsDisplayed()
     }
 
     @Test
     fun tabsWorkAtDoubleTextSize() {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                MariTimeTheme { MariTimeApp(EngineState.Ready) }
+                MariTimeTheme { MariTimeApp(EngineState.Ready, places = places) }
             }
         }
         compose.onNodeWithText("Position").performClick()

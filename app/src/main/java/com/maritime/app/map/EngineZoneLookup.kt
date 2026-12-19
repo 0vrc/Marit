@@ -8,11 +8,11 @@ import com.maritime.engine.resolveZone
 import com.maritime.engine.zoneSnapshot
 import java.time.Instant
 
-object EngineZoneLookup : ZoneLookup {
+object EngineZoneLookup : ZoneLookup, ZoneSnapshotSource {
     override fun at(latitude: Double, longitude: Double, now: Instant): PointZone = try {
         when (val resolved = resolveZone(latitude, normalizeLongitude(longitude))) {
-            is ZoneResolution.Land -> PointZone.Land(snapshot(resolved.zone, now))
-            is ZoneResolution.Overlapping -> PointZone.Overlapping(resolved.zones.map { snapshot(it, now) })
+            is ZoneResolution.Land -> PointZone.Land(snapshotOrThrow(resolved.zone, now))
+            is ZoneResolution.Overlapping -> PointZone.Overlapping(resolved.zones.map { snapshotOrThrow(it, now) })
             is ZoneResolution.Nautical ->
                 PointZone.Nautical(ZoneTime(resolved.zone, resolved.offsetSeconds, null, false, null))
             ZoneResolution.Unresolved -> PointZone.Unresolved
@@ -25,7 +25,14 @@ object EngineZoneLookup : ZoneLookup {
         PointZone.Unresolved
     }
 
-    private fun snapshot(zone: String, now: Instant): ZoneTime {
+    override fun snapshot(zone: String, now: Instant): ZoneTime? = try {
+        snapshotOrThrow(zone, now)
+    } catch (e: ZoneException) {
+        Log.w(TAG, "zone rules lookup failed: ${e.javaClass.simpleName}")
+        null
+    }
+
+    private fun snapshotOrThrow(zone: String, now: Instant): ZoneTime {
         val s = zoneSnapshot(zone, now.epochSecond)
         return ZoneTime(
             zone = zone,

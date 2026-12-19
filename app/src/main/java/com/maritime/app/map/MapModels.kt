@@ -38,3 +38,8 @@ sealed interface CameraCommand {
     data object ZoomOut : CameraCommand
     data class MoveTo(val latitude: Double, val longitude: Double, val zoom: Double?) : CameraCommand
 }
+
+/** Blocking. Null when the engine cannot read the zone's rules. */
+fun interface ZoneSnapshotSource {
+    fun snapshot(zone: String, now: Instant): ZoneTime?
+}

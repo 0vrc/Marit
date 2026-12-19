@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +52,7 @@ fun PointPanel(
     deviceOffsetSeconds: Int,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+    onSave: (() -> Unit)? = null,
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
     var collapsed by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +75,7 @@ fun PointPanel(
                 if (collapsed) {
                     CollapsedLine(point.zone, now, is24Hour, locale)
                 } else {
-                    ExpandedContent(point.zone, coordinates, now, deviceOffsetSeconds, is24Hour, locale)
+                    ExpandedContent(point.zone, coordinates, now, deviceOffsetSeconds, is24Hour, locale, onSave)
                 }
             }
             IconButton(onClick = { collapsed = !collapsed }) {
@@ -118,6 +121,7 @@ private fun ExpandedContent(
     deviceOffsetSeconds: Int,
     is24Hour: Boolean,
     locale: Locale,
+    onSave: (() -> Unit)?,
 ) {
     when (zone) {
         is PointZone.Land -> ZoneBlock(zone.time, null, now, deviceOffsetSeconds, is24Hour, locale, hero = true)
@@ -144,6 +148,11 @@ private fun ExpandedContent(
         }
     }
     Text(coordinates, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    if (onSave != null && (zone is PointZone.Land || zone is PointZone.Nautical || zone is PointZone.Overlapping)) {
+        Button(onClick = onSave, modifier = Modifier.padding(top = 8.dp).defaultMinSize(minHeight = 48.dp)) {
+            Text(stringResource(R.string.point_save))
+        }
+    }
 }
 
 /** [zoneLabel] replaces the IANA name, which for a nautical zone has its sign inverted (`Etc/GMT-8` is UTC+8). */
@@ -196,7 +205,7 @@ private fun Label(text: String) {
 
 /** Shrinks "AM"/"PM" so a 12-hour time is about as wide as a 24-hour one and the offset fits beside it. */
 @Composable
-private fun withSmallDayPeriod(time: String) = buildAnnotatedString {
+fun withSmallDayPeriod(time: String) = buildAnnotatedString {
     val end = time.indexOfLast { it.isDigit() } + 1
     append(time.substring(0, end))
     withStyle(SpanStyle(fontSize = MaterialTheme.typography.titleLarge.fontSize)) { append(time.substring(end)) }

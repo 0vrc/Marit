@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maritime.app.R
+import com.maritime.app.places.SavedPlace
 import com.maritime.app.ui.theme.mapColors
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +61,8 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     clock: Clock = Clock.systemDefaultZone(),
     viewModel: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
+    savedPlaces: List<SavedPlace> = emptyList(),
+    onSavePoint: ((PointState) -> Unit)? = null,
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val now by rememberNow(clock)
@@ -87,6 +90,7 @@ fun MapScreen(
                     now = now,
                     commands = viewModel.cameraCommands,
                     onCommand = viewModel::send,
+                    savedPlaces = savedPlaces,
                     onStyleLoaded = {
                         val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
                         Log.i("MariTime", "map style loaded $sinceStart ms after process start")
@@ -110,6 +114,7 @@ fun MapScreen(
                     point = point,
                     now = now,
                     deviceOffsetSeconds = deviceOffsetSeconds,
+                    onSave = onSavePoint?.let { save -> { save(point) } },
                     modifier = Modifier.width(320.dp).fillMaxHeight().statusBarsPadding(),
                     shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
                 )
@@ -121,6 +126,7 @@ fun MapScreen(
                     point = point,
                     now = now,
                     deviceOffsetSeconds = deviceOffsetSeconds,
+                    onSave = onSavePoint?.let { save -> { save(point) } },
                     modifier = Modifier.heightIn(max = panelMax),
                 )
             }
