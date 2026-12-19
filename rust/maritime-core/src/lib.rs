@@ -1,10 +1,12 @@
 //! Pure time and place logic. No Android or UniFFI types.
 
 mod rules;
+mod sun;
 
 use std::sync::LazyLock;
 
 pub use rules::{LocalDateTime, LocalTimeResolution, Rules, RulesSource, ZoneError, ZoneSnapshot};
+pub use sun::{HorizonDay, SunDay};
 
 static FINDER: LazyLock<tzf_rs::DefaultFinder> = LazyLock::new(tzf_rs::DefaultFinder::new);
 

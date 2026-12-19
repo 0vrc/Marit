@@ -45,7 +45,7 @@ Expected values must come from a published source and not from the engine's own 
 | Latitude 90.1, longitude 181, NaN, infinity | Typed error |
 | Every zone name in the boundary data | Exists in the rules data |
 | Longyearbyen, 21 June and 21 December | Polar day and polar night |
-| Sunrise and twilight for six cities | Within 1 minute of published almanac times |
+| Sunrise, twilight and solar noon for seven cities | Within 1 minute of published almanac times |
 | Distance and bearing for five pairs | Match GeographicLib reference values |
 
 ## Integration tests

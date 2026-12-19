@@ -172,6 +172,73 @@ pub fn local_to_utc(zone: String, local: LocalDateTime) -> Result<LocalTimeResol
     Ok(RULES.local_to_utc(&zone, local.into())?.into())
 }
 
+/// Where the sun is against one horizon during a day. A day can hold no, one or several crossings.
+#[derive(Debug, PartialEq, uniffi::Enum)]
+pub enum HorizonDay {
+    AlwaysAbove,
+    AlwaysBelow,
+    Crosses { rises_unix_seconds: Vec<i64>, sets_unix_seconds: Vec<i64> },
+}
+
+impl From<core::HorizonDay> for HorizonDay {
+    fn from(h: core::HorizonDay) -> Self {
+        match h {
+            core::HorizonDay::AlwaysAbove => Self::AlwaysAbove,
+            core::HorizonDay::AlwaysBelow => Self::AlwaysBelow,
+            core::HorizonDay::Crosses { rises, sets } => Self::Crosses { rises_unix_seconds: rises, sets_unix_seconds: sets },
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, uniffi::Record)]
+pub struct SunDay {
+    pub start_unix_seconds: i64,
+    pub end_unix_seconds: i64,
+    pub solar_noons_unix_seconds: Vec<i64>,
+    pub sunrise_sunset: HorizonDay,
+    pub civil: HorizonDay,
+    pub nautical: HorizonDay,
+    pub astronomical: HorizonDay,
+}
+
+#[derive(Debug, uniffi::Error)]
+pub enum SunError {
+    InvalidCoordinate,
+    UnknownZone { name: String },
+    TimestampOutOfRange,
+}
+
+impl std::fmt::Display for SunError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidCoordinate => write!(f, "not a point on Earth"),
+            Self::UnknownZone { name } => write!(f, "unknown time zone {name}"),
+            Self::TimestampOutOfRange => write!(f, "time is outside the supported range"),
+        }
+    }
+}
+
+impl std::error::Error for SunError {}
+
+/// Sun events for the calendar day that an instant falls on in a zone. The first call loads the rules, so never call it on the main thread.
+#[uniffi::export]
+pub fn sun_day(latitude: f64, longitude: f64, zone: String, at_unix_seconds: i64) -> Result<SunDay, SunError> {
+    let at = core::Coordinate::new(latitude, longitude).map_err(|_| SunError::InvalidCoordinate)?;
+    let day = RULES.sun_day(at, &zone, at_unix_seconds).map_err(|e| match e {
+        core::ZoneError::UnknownZone { name } => SunError::UnknownZone { name },
+        core::ZoneError::InvalidLocalDateTime | core::ZoneError::TimestampOutOfRange => SunError::TimestampOutOfRange,
+    })?;
+    Ok(SunDay {
+        start_unix_seconds: day.start_unix_seconds,
+        end_unix_seconds: day.end_unix_seconds,
+        solar_noons_unix_seconds: day.solar_noons,
+        sunrise_sunset: day.sunrise_sunset.into(),
+        civil: day.civil.into(),
+        nautical: day.nautical.into(),
+        astronomical: day.astronomical.into(),
+    })
+}
+
 /// Versions of the boundary data and of the rules in use. The first call loads the rules, so never call it on the main thread.
 #[uniffi::export]
 pub fn data_versions() -> DataVersions {

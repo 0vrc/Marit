@@ -31,7 +31,7 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 | `uniffi` | 0.33.0 | Kotlin bindings | MPL 2.0 |
 | `tzf-rs` | 2.3.1, without default features, with `bundled` | Coordinates to zone | MIT. Data is ODbL |
 | `jiff` | 1.1.1 | Time zone rules and calendar arithmetic | MIT or Unlicense |
-| `solar-positioning` | 0.8.0 | Sun and twilight times | MIT |
+| `solar-positioning` | 0.8.0, with `std` and `jiff`. Installed. 0.8.1 is only faster and came out the day before | Sun and twilight times | MIT |
 | `geographiclib-rs` | 0.2.7 | Distance and bearing on the ellipsoid | MIT |
 | `thiserror` | 2.0.21 | Error types | MIT or Apache 2.0 |
 

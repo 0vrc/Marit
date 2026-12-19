@@ -64,7 +64,7 @@ The engine exposes a small set of synchronous functions. Kotlin calls them on a 
 | Resolve zone | Coordinate | `ZoneResolution` |
 | Zone snapshot | Zone, instant | Offset, abbreviation, daylight saving flag, and the instant it stops being valid |
 | Local to UTC | Zone, local date and time | One instant, two instants, or "this time does not exist" |
-| Sun day | Coordinate, zone, date | `SunDay` |
+| Sun day | Coordinate, zone, instant | `SunDay` for the local date at that instant |
 | Distance and bearing | Two coordinates | Metres and degrees |
 | Night outline | Instant | Polygon points for the map overlay |
 | Data versions | None | Boundary data and rules versions |
@@ -86,7 +86,7 @@ The engine exposes a small set of synchronous functions. Kotlin calls them on a 
 
 Operational time is either an IANA zone or a fixed offset. Ships set clocks by whole or half hours, so a fixed offset is the true value here and not a shortcut.
 
-`SunDay` holds a list of events and a state for each horizon: normal, always above, or always below. A missing sunrise is a state and never a null time.
+`SunDay` holds the start and end of the local day, the solar noons, and one `HorizonDay` each for sunrise and sunset, civil, nautical and astronomical twilight. A `HorizonDay` is always above, always below, or the lists of rises and sets. A missing sunrise is a state and never a null time. Near the polar circles a day can have two sunsets, or a sunset and no sunrise.
 
 ### Errors
 

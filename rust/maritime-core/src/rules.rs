@@ -5,6 +5,8 @@ use jiff::Timestamp;
 use jiff::civil::DateTime;
 use jiff::tz::{AmbiguousOffset, TimeZoneDatabase};
 
+use crate::{Coordinate, SunDay};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RulesSource {
     Bundled,
@@ -130,6 +132,14 @@ impl Rules {
                 later_unix_seconds: seconds(ambiguous.later())?,
             }),
         }
+    }
+
+    /// Sun events for the calendar day that `at_unix_seconds` falls on in the zone.
+    pub fn sun_day(&self, at: Coordinate, zone: &str, at_unix_seconds: i64) -> Result<SunDay, ZoneError> {
+        let tz = self.db.get(zone).map_err(|_| ZoneError::UnknownZone { name: zone.to_owned() })?;
+        let instant = Timestamp::from_second(at_unix_seconds).map_err(|_| ZoneError::TimestampOutOfRange)?;
+        // The inputs are checked already, so the remaining failures are years the sun model does not cover.
+        crate::sun::sun_day(at, &tz, tz.to_datetime(instant).date()).map_err(|_| ZoneError::TimestampOutOfRange)
     }
 
     /// Boundary zone names that these rules cannot resolve.

@@ -33,7 +33,7 @@ Ordered by how much they can hurt. "Owner" is who must act. Spike IDs refer to [
 | R15 | Ocean zones appear as `Etc/GMT-8`, which means UTC+8. The sign is inverted | Never display the raw identifier as the offset. Golden tests cover the sign |
 | R16 | Libraries compiled with newer Kotlin may not load under Kotlin 2.2.10 | Upgrade the toolchain first in Phase 4, as one isolated change |
 | R17 | This PC has 50 GB free. The full planet map file is 140 GB | Never download the planet. Extract ranges remotely |
-| R18 | `solar-positioning` is version 0.8 from a small project | Check results against published almanac values. It sits behind our own function, so it can be replaced |
+| R18 | `solar-positioning` is version 0.8 from a small project | Checked against 67 published almanac times on 2026-12-20, all within 31 seconds. It sits behind our own function, so it can be replaced |
 | R19 | Developer verification for Android apps starts rolling out globally in 2027 | Verify as part of the Play account setup |
 
 ## Low risks

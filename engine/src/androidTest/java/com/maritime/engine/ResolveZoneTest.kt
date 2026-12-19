@@ -44,6 +44,27 @@ class ResolveZoneTest {
     }
 
     @Test
+    fun manilaSunTimesMatchTheAlmanac() {
+        val day = sunDay(14.6, 120.98, "Asia/Manila", 1_782_014_400L)
+        val sun = day.sunriseSunset as HorizonDay.Crosses
+        assertEquals(24 * 3600L, day.endUnixSeconds - day.startUnixSeconds)
+        // 5:28 and 18:28, from the US Naval Observatory's table for 21 June 2026.
+        assertEquals(5 * 3600 + 28 * 60.0, (sun.risesUnixSeconds.single() - day.startUnixSeconds).toDouble(), 60.0)
+        assertEquals(18 * 3600 + 28 * 60.0, (sun.setsUnixSeconds.single() - day.startUnixSeconds).toDouble(), 60.0)
+    }
+
+    @Test
+    fun polarNightIsAStateAndNotAMissingTime() {
+        assertEquals(HorizonDay.AlwaysBelow, sunDay(78.22, 15.64, "Arctic/Longyearbyen", 1_797_850_800L).sunriseSunset)
+    }
+
+    @Test
+    fun sunDayErrorsAreTyped() {
+        assertThrows(SunException.InvalidCoordinate::class.java) { sunDay(91.0, 0.0, "Etc/UTC", 0L) }
+        assertThrows(SunException.UnknownZone::class.java) { sunDay(0.0, 0.0, "Not/AZone", 0L) }
+    }
+
+    @Test
     fun dataVersionsNameTheBundledRelease() {
         val versions = dataVersions()
         assertEquals("2026f", versions.boundaries)

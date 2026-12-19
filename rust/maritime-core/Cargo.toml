@@ -8,6 +8,7 @@ publish = false
 tzf-rs = { version = "=2.3.1", default-features = false, features = ["bundled"] }
 jiff = { version = "=1.1.1", default-features = false, features = ["std", "alloc", "tzdb-bundle-always", "tzdb-concatenated"] }
 jiff-tzdb = "=1.0.0"
+solar-positioning = { version = "=0.8.0", default-features = false, features = ["std", "jiff"] }
 
 # Only the export_zones example needs this feature; the app's library is built without it.
 [dev-dependencies]
