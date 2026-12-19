@@ -34,7 +34,7 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = true
+                enable = !providers.gradleProperty("unshrunk").isPresent
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }

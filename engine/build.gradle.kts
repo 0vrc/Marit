@@ -60,7 +60,6 @@ abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) 
             )
         }
         // Both libraries carry the same UniFFI metadata, so one is enough to generate from.
-        // The generator runs on this PC only. With --release, its full link-time optimisation took over a minute on every Rust change.
         exec.exec {
             workingDir = workspace.get().asFile
             environment(env)
