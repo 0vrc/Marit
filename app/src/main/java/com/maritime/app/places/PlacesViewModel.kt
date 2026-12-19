@@ -22,11 +22,14 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -56,6 +59,33 @@ class PlacesViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow<PlacesUiState>(PlacesUiState.Loading)
     val state: StateFlow<PlacesUiState> = _state.asStateFlow()
+
+    /** The places on one 24-hour scale. Null until it is worked out. Nothing runs while no screen shows it. */
+    val compare: StateFlow<CompareUiState?> = combine(state, compareStarts()) { places, start -> compareRows(places, start) }
+        .flowOn(worker)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    private fun deviceOffset(at: Instant) = clock.zone.rules.getOffset(at).totalSeconds
+
+    private fun compareStarts(): Flow<Instant> = flow {
+        while (true) {
+            val now = clock.instant()
+            val start = compareStart(now, deviceOffset(now))
+            emit(start)
+            delay(maxOf(Duration.between(now, start.plus(Duration.ofHours(1))).toMillis(), MIN_REFRESH_MS))
+        }
+    }
+
+    private fun compareRows(places: PlacesUiState, start: Instant): CompareUiState {
+        val empty = CompareUiState(start, emptyList())
+        val utc = ZoneTime("UTC", 0, "UTC", false, null)
+        val saved = (places as? PlacesUiState.Content)?.sections.orEmpty().flatMap { it.rows }.map { (place) ->
+            val zones = snapshots.between(place.zoneId, start, empty.end)
+            CompareRow(CompareLabel.Place(place.id, place.name), zones.ifEmpty { listOf(utc) }, hasData = zones.isNotEmpty())
+        }
+        val device = CompareRow(CompareLabel.Device, deviceZoneSnapshots.between(clock.zone.id, start, empty.end))
+        return empty.copy(rows = listOf(device, CompareRow(CompareLabel.Utc, listOf(utc))) + saved)
+    }
 
     private val _places = MutableStateFlow<List<SavedPlace>>(emptyList())
     val places: StateFlow<List<SavedPlace>> = _places.asStateFlow()

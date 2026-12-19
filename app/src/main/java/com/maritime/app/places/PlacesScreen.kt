@@ -70,6 +70,7 @@ fun PlacesScreen(
     actions: PlaceActions,
     onAddPlace: () -> Unit,
     modifier: Modifier = Modifier,
+    onCompare: () -> Unit = {},
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
     Column(modifier.fillMaxSize()) {
@@ -77,6 +78,9 @@ fun PlacesScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ScreenTitle(R.string.tab_places, Modifier.weight(1f))
                 if (state is PlacesUiState.Content) {
+                    IconButton(onCompare) {
+                        Icon(painterResource(R.drawable.ic_compare), stringResource(R.string.compare_title))
+                    }
                     IconButton(onAddPlace, Modifier.padding(end = 8.dp)) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.places_add))
                     }
@@ -254,7 +258,7 @@ private fun PlaceCard(
 
 /** A word, not only a colour, so the other day is clear to everyone. */
 @Composable
-private fun DayBadge(relation: DayRelation) {
+internal fun DayBadge(relation: DayRelation) {
     Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
             stringResource(if (relation == DayRelation.Tomorrow) R.string.place_tomorrow else R.string.place_yesterday),

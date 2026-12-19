@@ -48,6 +48,16 @@
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>
     <string name="places_add">Add place</string>
+    <string name="compare_title">Compare times</string>
+    <string name="compare_close">Close compare</string>
+    <string name="compare_this_device">This device</string>
+    <string name="compare_slider">Time to compare</string>
+    <string name="compare_now">Now</string>
+    <string name="compare_back_to_now">Back to now</string>
+    <string name="compare_later">In %1$s</string>
+    <string name="compare_earlier">%1$s ago</string>
+    <string name="compare_clocks_change">The clocks change in these 24 hours</string>
+    <string name="compare_legend">The brighter part of each bar is %1$s to %2$s there. A weekday marks midnight.</string>
     <string name="place_tomorrow">Tomorrow</string>
     <string name="place_yesterday">Yesterday</string>
     <string name="place_difference_same">Same time as your device</string>

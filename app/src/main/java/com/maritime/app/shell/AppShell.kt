@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maritime.app.map.CameraCommand
 import com.maritime.app.map.MapViewModel
 import com.maritime.app.map.rememberNow
+import com.maritime.app.places.CompareScreen
 import com.maritime.app.places.EditPlaceDialog
 import com.maritime.app.places.PlaceActions
 import com.maritime.app.places.PlaceDraft
@@ -124,6 +125,7 @@ fun MariTimeApp(
 
     var searching by rememberSaveable { mutableStateOf(false) }
     var picked by rememberSaveable(stateSaver = NamedPointSaver) { mutableStateOf<NamedPoint?>(null) }
+    var comparing by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable(stateSaver = EditingSaver) { mutableStateOf<Editing?>(null) }
     val savedPlaces by places.places.collectAsStateWithLifecycle()
     val groups by places.groups.collectAsStateWithLifecycle()
@@ -167,7 +169,10 @@ fun MariTimeApp(
             Destination.entries.forEach { destination ->
                 item(
                     selected = destination == current,
-                    onClick = { current = destination },
+                    onClick = {
+                        current = destination
+                        comparing = false
+                    },
                     icon = { Icon(painterResource(destination.icon), contentDescription = null) },
                     label = { Text(stringResource(destination.label)) },
                     colors = itemColors,
@@ -197,7 +202,11 @@ fun MariTimeApp(
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     when (current) {
-                        Destination.Places -> PlacesTab(places, clock, actions, onAddPlace = { searching = true })
+                        Destination.Places -> if (comparing) {
+                            CompareTab(places, clock, onClose = { comparing = false })
+                        } else {
+                            PlacesTab(places, clock, actions, onAddPlace = { searching = true }, onCompare = { comparing = true })
+                        }
                         else -> PositionTab(
                             position,
                             clock,
@@ -306,7 +315,7 @@ private val EditingSaver = Saver<Editing?, List<Any?>>(
 private fun groupNameOf(place: SavedPlace, groups: List<PlaceGroup>): String? = groups.firstOrNull { it.id == place.groupId }?.name
 
 @Composable
-private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActions, onAddPlace: () -> Unit) {
+private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActions, onAddPlace: () -> Unit, onCompare: () -> Unit) {
     val state by places.state.collectAsStateWithLifecycle()
     val now by rememberNow(clock)
     PlacesScreen(
@@ -315,9 +324,18 @@ private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActio
         deviceOffsetSeconds = clock.zone.rules.getOffset(now).totalSeconds,
         actions = actions,
         onAddPlace = onAddPlace,
+        onCompare = onCompare,
         modifier = Modifier.safeDrawingPadding(),
     )
 }
+
+@Composable
+private fun CompareTab(places: PlacesViewModel, clock: Clock, onClose: () -> Unit) {
+    val state by places.compare.collectAsStateWithLifecycle()
+    val now by rememberNow(clock)
+    CompareScreen(state, now, onClose, Modifier.safeDrawingPadding())
+}
+
 @Composable
 private fun EngineErrorScreen(reason: String, modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

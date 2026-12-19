@@ -12,7 +12,7 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 | AndroidX JUnit, Espresso | 1.3.0, 3.7.0 | Needed for UI tests on recent Android | Apache 2.0 |
 | `org.maplibre.gl:android-sdk-opengl` | 13.8.0 | Map rendering. Widest device support | BSD 2-Clause |
 | OkHttp | 4.12.0 | MapLibre already ships it. We configure its request limit | Apache 2.0 |
-| Navigation 3 | 1.2.2 | Compose-first navigation, stable. Not needed until the first sub-screen, because the three tabs need no back stack | Apache 2.0 |
+| Navigation 3 | 1.2.2 | Compose-first navigation, stable. Not needed yet. Search and Compare are one level deep and take no arguments, so a saved flag and a back handler are enough | Apache 2.0 |
 | Material 3 adaptive navigation suite | 1.5.0, from the Compose BOM. Installed | Bottom bar on narrow windows, side rail on wide ones | Apache 2.0 |
 | lifecycle-viewmodel, lifecycle-runtime-compose | 2.11.1. Installed | `AppViewModel` and `collectAsStateWithLifecycle` | Apache 2.0 |
 | Room 3 | 3.0.3 | Stable. A new project avoids a later migration from Room 2 | Apache 2.0 |

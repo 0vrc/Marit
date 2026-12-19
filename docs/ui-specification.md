@@ -75,6 +75,15 @@ Order from top to bottom: coordinates with copy, local time with its basis, UTC,
 - A fix older than 30 seconds turns to the warning colour and shows its age.
 - One line at the bottom reads "Not for navigation".
 
+## Compare
+
+Opens from Places and stays in that tab. Every row is a bar over the same 24 real hours, starting at the device's current hour. The first two rows are the device and UTC, then the saved places in their own order.
+
+- The marks on a bar are that row's own midnight, 6, 12 and 18 hours. Midnight shows the weekday.
+- The brighter part is 6:00 to 18:00 on that row's clock. It is not sunrise to sunset, which comes with phase 8.
+- The slider moves every row in steps of 15 minutes. Dragging or tapping a bar does the same. **Back to now** follows the clock again.
+- A row says so when its clocks change within the 24 hours.
+
 ## Time wording
 
 | Situation | Text |

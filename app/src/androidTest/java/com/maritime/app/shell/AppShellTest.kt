@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,7 @@ import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.platform.app.InstrumentationRegistry
 import com.maritime.app.map.EngineZoneLookup
+import com.maritime.app.places.PlaceDraft
 import com.maritime.app.places.PlacesDatabase
 import com.maritime.app.places.PlacesRepository
 import com.maritime.app.places.PlacesViewModel
@@ -117,6 +119,21 @@ class AppShellTest {
         compose.onNodeWithContentDescription("Close search").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithContentDescription("Close search").assertDoesNotExist()
+        tab("Places").assertIsSelected()
+    }
+
+    @Test
+    fun compareOpensFromPlaces_andBackReturnsToTheList() {
+        show()
+        places.add(PlaceDraft("Cebu", 10.3, 123.9, "Asia/Manila"), "Cebu", null)
+        tab("Places").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Compare times").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Compare times").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("This device", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Cebu").assertIsDisplayed()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithContentDescription("Compare times").assertIsDisplayed()
         tab("Places").assertIsSelected()
     }
 

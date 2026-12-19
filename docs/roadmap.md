@@ -117,7 +117,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 | 6.2 Search screen and coordinate entry | M | SRCH-1, 2, POS-4 | Done 2026-12-19. Device tests on API 26 cover accents, other scripts, partial names and old names. Unit tests cover the three formats and refuse unclear ones. No recent searches yet |
 | 6.3 Database, saved places, groups, map markers | M | CLK-3, MAP-8 | Done 2026-12-19. Room 3; places and groups survived force-stop on API 26. Places are saved from the map panel, also after a search |
 | 6.4 Local times on the Places screen, with one ticker | M | CLK-1 | Done 2026-12-19 with one ticker per screen. Seen with 7 places on API 26; 50 not tried |
-| 6.5 Compare view | S | CLK-2 | Half-hour and quarter-hour zones line up |
+| 6.5 Compare view | S | CLK-2 | Done 2026-12-20. Unit tests place midnight for Kolkata, Kathmandu, St John's and Chatham to the quarter hour, and cover a clock change inside the 24 hours. Seen with 4 places on API 26 |
 
 **Milestone M3.** A complete offline world clock.
 

@@ -11,6 +11,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.advanceTimeBy
@@ -168,5 +169,22 @@ class PlacesViewModelTest {
 
         assertEquals(2, calls)
         assertEquals(32400, rows(model)[0].zone?.offsetSeconds)
+    }
+
+    @Test
+    fun compare_putsTheDeviceAndUtcFirst_andFlagsAPlaceWithoutRules() = runTest(dispatcher) {
+        val store = FakeStore().apply { places.value = listOf(place(1, "Manila", "Asia/Manila"), place(2, "Lost", "X/Y")) }
+        val model = PlacesViewModel(store, FakeSnapshots(mapOf("Asia/Manila" to manila)), clockAt("2026-12-19T03:58:00Z"), dispatcher)
+        backgroundScope.launch { model.compare.collect {} }
+        runCurrent()
+
+        val state = model.compare.value!!
+        assertEquals(Instant.parse("2026-12-19T03:00:00Z"), state.start)
+        assertEquals(
+            listOf(CompareLabel.Device, CompareLabel.Utc, CompareLabel.Place(1, "Manila"), CompareLabel.Place(2, "Lost")),
+            state.rows.map { it.label },
+        )
+        assertEquals(listOf(true, true, true, false), state.rows.map { it.hasData })
+        assertEquals(listOf(0, 0, 28800, 0), state.rows.map { it.at(state.start).offsetSeconds })
     }
 }
