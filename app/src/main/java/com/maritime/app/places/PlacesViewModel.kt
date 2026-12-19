@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.maritime.app.MariTimeApplication
 import com.maritime.app.map.EngineZoneLookup
+import com.maritime.app.map.between
 import com.maritime.app.map.ZoneSnapshotSource
 import com.maritime.app.map.ZoneTime
 import java.time.Clock

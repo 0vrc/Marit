@@ -11,14 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,9 @@ fun PointPanel(
     val locale = LocalConfiguration.current.locales[0]
     val coordinates = stringResource(R.string.point_coordinates, formatLatitude(point.latitude), formatLongitude(point.longitude))
 
+    val scroll = rememberScrollState()
+    LaunchedEffect(placeName) { if (placeName != null) scroll.scrollTo(0) }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
@@ -70,7 +74,7 @@ fun PointPanel(
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                Modifier.weight(1f).padding(top = 12.dp).verticalScroll(rememberScrollState()),
+                Modifier.weight(1f).padding(top = 12.dp).verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (collapsed) {
@@ -79,16 +83,25 @@ fun PointPanel(
                     if (placeName != null) {
                         Text(placeName, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
                     }
-                    ExpandedContent(point.zone, coordinates, now, deviceOffsetSeconds, is24Hour, locale, onSave)
+                    ExpandedContent(point.zone, point.sun, coordinates, now, deviceOffsetSeconds, is24Hour, locale)
                 }
             }
-            IconButton(onClick = { collapsed = !collapsed }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron),
-                    contentDescription = stringResource(if (collapsed) R.string.point_panel_expand else R.string.point_panel_collapse),
-                    modifier = Modifier.rotate(if (collapsed) 180f else 0f),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // Outside the scrolling text, so saving stays in view on a short screen.
+            Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                IconButton(onClick = { collapsed = !collapsed }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron),
+                        contentDescription = stringResource(if (collapsed) R.string.point_panel_expand else R.string.point_panel_collapse),
+                        modifier = Modifier.rotate(if (collapsed) 180f else 0f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val canSave = point.zone is PointZone.Land || point.zone is PointZone.Nautical || point.zone is PointZone.Overlapping
+                if (onSave != null && canSave && !collapsed) {
+                    FilledIconButton(onClick = onSave, modifier = Modifier.size(48.dp)) {
+                        Icon(painterResource(R.drawable.ic_tab_places), contentDescription = stringResource(R.string.point_save))
+                    }
+                }
             }
         }
     }
@@ -96,7 +109,7 @@ fun PointPanel(
 
 @Composable
 private fun CollapsedLine(zone: PointZone, now: Instant, is24Hour: Boolean, locale: Locale) {
-    val time = (zone as? PointZone.Land)?.time ?: (zone as? PointZone.Nautical)?.time
+    val time = zone.single
     val emphasis = MaterialTheme.colorScheme.onSurface
     val text = when {
         time != null -> buildAnnotatedString {
@@ -120,12 +133,12 @@ private fun CollapsedLine(zone: PointZone, now: Instant, is24Hour: Boolean, loca
 @Composable
 private fun ExpandedContent(
     zone: PointZone,
+    sun: SunToday?,
     coordinates: String,
     now: Instant,
     deviceOffsetSeconds: Int,
     is24Hour: Boolean,
     locale: Locale,
-    onSave: (() -> Unit)?,
 ) {
     when (zone) {
         is PointZone.Land -> ZoneBlock(zone.time, null, now, deviceOffsetSeconds, is24Hour, locale, hero = true)
@@ -152,11 +165,7 @@ private fun ExpandedContent(
         }
     }
     Text(coordinates, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-    if (onSave != null && (zone is PointZone.Land || zone is PointZone.Nautical || zone is PointZone.Overlapping)) {
-        Button(onClick = onSave, modifier = Modifier.padding(top = 8.dp).defaultMinSize(minHeight = 48.dp)) {
-            Text(stringResource(R.string.point_save))
-        }
-    }
+    if (sun != null) SunSection(sun, now, is24Hour, locale, Modifier.padding(top = 8.dp))
 }
 
 /** [zoneLabel] replaces the IANA name, which for a nautical zone has its sign inverted (`Etc/GMT-8` is UTC+8). */

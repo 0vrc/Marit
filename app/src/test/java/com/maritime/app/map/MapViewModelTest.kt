@@ -3,6 +3,8 @@ package com.maritime.app.map
 import androidx.lifecycle.SavedStateHandle
 import com.maritime.app.position.FakeLocationSource
 import com.maritime.app.position.Fix
+import com.maritime.engine.HorizonDay
+import com.maritime.engine.SunDay
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
@@ -42,6 +44,8 @@ class MapViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
+    private val noSun = SunLookup { _, _, _, _ -> null }
+
     private class CountingLookup : ZoneLookup {
         val calls = mutableListOf<Pair<Double, Double>>()
         override fun at(latitude: Double, longitude: Double, now: Instant): PointZone {
@@ -53,7 +57,7 @@ class MapViewModelTest {
     @Test
     fun fiftyMovesInOneSecond_makeAtMostTenLookups_andTheLastPositionWins() = runTest(dispatcher) {
         val lookup = CountingLookup()
-        val model = MapViewModel(SavedStateHandle(), lookup, clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), lookup, noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
         runCurrent()
         val initial = lookup.calls.size
 
@@ -71,7 +75,7 @@ class MapViewModelTest {
 
     @Test
     fun coordinatesFollowTheCrosshairBeforeTheLookupFinishes() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
         runCurrent()
 
         model.crosshairMoved(12.5, -45.0)
@@ -82,7 +86,7 @@ class MapViewModelTest {
 
     @Test
     fun beforeTheFirstLookup_theZoneIsLooking() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         assertEquals(PointState(20.0, 0.0, PointZone.Looking), model.point.value)
     }
@@ -94,7 +98,7 @@ class MapViewModelTest {
             val after = !now.isBefore(transition)
             PointZone.Land(ZoneTime("Europe/Lisbon", if (after) 3600 else 0, null, after, if (after) null else transition))
         }
-        val model = MapViewModel(SavedStateHandle(), lookup, clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), lookup, noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
         runCurrent()
         assertEquals(0, (model.point.value.zone as PointZone.Land).time.offsetSeconds)
 
@@ -107,7 +111,7 @@ class MapViewModelTest {
 
     @Test
     fun withoutASavedCamera_theMapStartsOverTheAtlantic() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         assertEquals(MapCamera(20.0, 0.0, 1.0, 0.0), model.camera)
     }
@@ -115,9 +119,9 @@ class MapViewModelTest {
     @Test
     fun aSettledCamera_isRestoredByTheNextViewModel() {
         val handle = SavedStateHandle()
-        MapViewModel(handle, CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher).cameraSettled(MapCamera(10.3, 123.9, 5.0, 30.0))
+        MapViewModel(handle, CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher).cameraSettled(MapCamera(10.3, 123.9, 5.0, 30.0))
 
-        val restored = MapViewModel(handle, CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val restored = MapViewModel(handle, CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         assertEquals(MapCamera(10.3, 123.9, 5.0, 30.0), restored.camera)
         assertEquals(10.3, restored.point.value.latitude, 0.0)
@@ -125,7 +129,7 @@ class MapViewModelTest {
 
     @Test
     fun aSettledCamera_isWhereTheNextMapStarts_whenTheViewModelSurvivesRotation() {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         model.cameraSettled(MapCamera(41.2, -136.3, 3.0, 0.0))
 
@@ -134,7 +138,7 @@ class MapViewModelTest {
 
     @Test
     fun cameraCommands_reachTheMapInTheOrderSent() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         model.send(CameraCommand.MoveTo(14.6, 121.0, 8.0))
         model.send(CameraCommand.ZoomIn)
@@ -150,7 +154,7 @@ class MapViewModelTest {
     fun locate_movesToTheFixWithoutZoomingOut() = runTest(dispatcher) {
         val location = FakeLocationSource().apply { current = Fix(35.6895, 139.6917, 5f, start) }
         val handle = SavedStateHandle()
-        val model = MapViewModel(handle, CountingLookup(), clock, location, FakeLayers(), dispatcher)
+        val model = MapViewModel(handle, CountingLookup(), noSun, clock, location, FakeLayers(), dispatcher)
 
         model.locate()
         runCurrent()
@@ -166,7 +170,7 @@ class MapViewModelTest {
 
     @Test
     fun locate_withoutAFix_reportsUnavailable() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
 
         model.locate()
         runCurrent()
@@ -185,26 +189,47 @@ class MapViewModelTest {
     @Test
     fun savedLayers_areUsedAndAChoiceIsKeptForTheNextStart() = runTest(dispatcher) {
         val store = FakeLayers(MapLayers(night = false, zoneBorders = false))
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), store, dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), store, dispatcher)
         runCurrent()
         assertEquals(MapLayers(night = false, zoneBorders = false), model.layers.value)
 
         model.setLayers(MapLayers(night = false, zoneBorders = true))
         runCurrent()
 
-        val next = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), store, dispatcher)
+        val next = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), store, dispatcher)
         runCurrent()
         assertEquals(MapLayers(night = false, zoneBorders = true), next.layers.value)
     }
 
     @Test
     fun aLayerChoice_stillAppliesWhenItCannotBeSaved() = runTest(dispatcher) {
-        val model = MapViewModel(SavedStateHandle(), CountingLookup(), clock, FakeLocationSource(), FakeLayers(failing = true), dispatcher)
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), noSun, clock, FakeLocationSource(), FakeLayers(failing = true), dispatcher)
         runCurrent()
 
         model.setLayers(MapLayers(night = true, zoneBorders = true))
         runCurrent()
 
         assertEquals(MapLayers(night = true, zoneBorders = true), model.layers.value)
+    }
+
+    @Test
+    fun sunTimesFollowThePoint_andRefreshWhenTheLocalDayEnds() = runTest(dispatcher) {
+        val calls = mutableListOf<Instant>()
+        val sun = SunLookup { _, _, zone, now ->
+            calls += now
+            // runTest keeps running the model until nothing is scheduled, so the days must end.
+            if (calls.size > 2) return@SunLookup null
+            val from = now.epochSecond
+            val all = HorizonDay.AlwaysAbove
+            SunToday(SunDay(from, from + 600, emptyList(), all, all, all, all), listOf(ZoneTime(zone, 0, null, false, null)))
+        }
+        val model = MapViewModel(SavedStateHandle(), CountingLookup(), sun, clock, FakeLocationSource(), FakeLayers(), dispatcher)
+        runCurrent()
+        assertEquals(start.epochSecond, model.point.value.sun?.day?.startUnixSeconds)
+
+        advanceTimeBy(601_000)
+
+        assertEquals(listOf(start, start.plusSeconds(600)), calls)
+        assertEquals(start.epochSecond + 600, model.point.value.sun?.day?.startUnixSeconds)
     }
 }

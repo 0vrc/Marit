@@ -2,6 +2,7 @@ package com.maritime.app.places
 
 import com.maritime.app.map.ZoneSnapshotSource
 import com.maritime.app.map.ZoneTime
+import com.maritime.app.map.inForceAt
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -24,7 +25,7 @@ data class CompareUiState(val start: Instant, val rows: List<CompareRow>) {
 
 /** [zones] has more than one entry when the clocks change within the 24 hours. [hasData] is false when UTC stands in. */
 data class CompareRow(val label: CompareLabel, val zones: List<ZoneTime>, val hasData: Boolean = true) {
-    fun at(instant: Instant): ZoneTime = zones.firstOrNull { it.validUntil == null || instant < it.validUntil } ?: zones.last()
+    fun at(instant: Instant): ZoneTime = zones.inForceAt(instant)
 }
 
 sealed interface CompareLabel {
@@ -43,16 +44,6 @@ data class DayPart(val from: Int, val to: Int, val isDay: Boolean)
 fun compareStart(now: Instant, deviceOffsetSeconds: Int): Instant {
     val local = now.epochSecond + deviceOffsetSeconds
     return Instant.ofEpochSecond(Math.floorDiv(local, HOUR_SECONDS) * HOUR_SECONDS - deviceOffsetSeconds)
-}
-
-/** Blocking. The zone's rules from [start] to [end], one entry for each offset in force. Empty when they cannot be read. */
-fun ZoneSnapshotSource.between(zone: String, start: Instant, end: Instant): List<ZoneTime> = buildList {
-    var from: Instant? = start
-    while (from != null && from < end) {
-        val time = snapshot(zone, from) ?: return emptyList()
-        add(time)
-        from = time.validUntil?.takeIf { it > from }
-    }
 }
 
 /** Android's own rules, so the device row always matches the status bar. */

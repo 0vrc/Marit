@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
 class MapViewModel(
     private val savedState: SavedStateHandle,
     private val lookup: ZoneLookup,
+    private val sunLookup: SunLookup,
     private val clock: Clock,
     private val location: LocationSource,
     private val layersStore: MapLayersStore,
@@ -98,9 +99,13 @@ class MapViewModel(
             // Collecting a StateFlow keeps only the newest request, so the pause after each lookup caps the rate
             // and the last position is still looked up when the camera stops.
             requests.collect { request ->
-                val zone = withContext(worker) { lookup.at(request.latitude, request.longitude, clock.instant()) }
-                _point.update { it.copy(zone = zone) }
-                scheduleRefresh(zone)
+                val (zone, sun) = withContext(worker) {
+                    val now = clock.instant()
+                    val zone = lookup.at(request.latitude, request.longitude, now)
+                    zone to zone.single?.let { sunLookup.at(request.latitude, request.longitude, it.zone, now) }
+                }
+                _point.update { it.copy(zone = zone, sun = sun) }
+                scheduleRefresh(zone, sun)
                 delay(LOOKUP_PAUSE_MS)
             }
         }
@@ -116,14 +121,14 @@ class MapViewModel(
         crosshairMoved(camera.latitude, camera.longitude)
     }
 
-    private fun scheduleRefresh(zone: PointZone) {
+    private fun scheduleRefresh(zone: PointZone, sun: SunToday?) {
         refresh?.cancel()
         val times = when (zone) {
             is PointZone.Land -> listOf(zone.time)
             is PointZone.Overlapping -> zone.candidates
             else -> emptyList()
         }
-        val next = times.mapNotNull { it.validUntil }.minOrNull() ?: return
+        val next = (times.map { it.validUntil } + sun?.end).filterNotNull().minOrNull() ?: return
         refresh = viewModelScope.launch {
             delay(maxOf(Duration.between(clock.instant(), next).toMillis(), MIN_REFRESH_MS))
             requests.update { it.copy(generation = it.generation + 1) }
@@ -141,7 +146,7 @@ class MapViewModel(
         fun factory(clock: Clock): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MariTimeApplication
-                MapViewModel(createSavedStateHandle(), EngineZoneLookup, clock, app.location, app.mapLayers)
+                MapViewModel(createSavedStateHandle(), EngineZoneLookup, EngineSunLookup, clock, app.location, app.mapLayers)
             }
         }
     }

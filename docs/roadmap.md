@@ -139,7 +139,7 @@ Needs a physical phone for 7.3 and 7.4.
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
 | 8.1 Sun engine | M | SUN-1, 2 | Within 1 minute of almanac times. Polar cases pass. **Done 2026-12-20.** 67 times in 8 places are within 31 seconds of the US Naval Observatory, whose times are whole minutes. No screen shows them yet |
-| 8.2 Daylight bar and details | M | SUN-1, 2 | Clear for normal, polar day and polar night |
+| 8.2 Daylight bar and details | M | SUN-1, 2 | Clear for normal, polar day and polar night. **Done 2026-12-20.** Seen on API 26 for Kathmandu, Longyearbyen and McMurdo, and the times match the US Naval Observatory. A time close to the half minute can show one minute off, because both sides round. The bar is in the map panel only, and not where several time zones apply |
 
 ## Phase 9: Offline regions
 

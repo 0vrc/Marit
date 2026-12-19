@@ -53,6 +53,11 @@ No screen is more than two steps from a main destination.
 - The collapsed panel covers at most 15% of the screen height. Dragging it up opens it to at most 55%.
 - Opening the panel shifts the crosshair to the centre of the visible map, without changing the selected point.
 - The open panel adds coordinates, zone name, difference from device time, the daylight bar, **Save** and **Download area**.
+- **Save** is a bookmark button under the collapse arrow. It does not scroll, so it stays in view on a short screen.
+- The daylight bar covers the point's local day from midnight to midnight, with a marker for now. Below it are sunrise, sunset and hours of daylight, or "Polar day" or "Polar night".
+- **Sun details** opens solar noon and the start and end of civil, nautical and astronomical twilight. The bar shows the three twilights as one.
+- Where several time zones apply there is no bar, because the day it covers depends on the zone.
+- Picking a place by name scrolls the panel back to the top. Moving the map does not.
 - Map credits stay visible in a corner above the panel.
 
 ## States

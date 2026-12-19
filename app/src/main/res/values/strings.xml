@@ -45,6 +45,25 @@
     <string name="point_difference_ahead">%1$s ahead of this device</string>
     <string name="point_difference_behind">%1$s behind this device</string>
 
+    <string name="sun_sunrise">Sunrise</string>
+    <string name="sun_sunset">Sunset</string>
+    <string name="sun_day_length">Daylight</string>
+    <string name="sun_duration">%1$d h %2$d min</string>
+    <string name="sun_none_today">None today</string>
+    <string name="sun_lasts_all_day">Lasts all day</string>
+    <string name="sun_polar_day">Polar day</string>
+    <string name="sun_polar_day_detail">The sun stays up all day</string>
+    <string name="sun_polar_night">Polar night</string>
+    <string name="sun_polar_night_detail">The sun does not rise today</string>
+    <string name="sun_details_show">Sun details</string>
+    <string name="sun_details_hide">Hide sun details</string>
+    <string name="sun_solar_noon">Solar noon</string>
+    <string name="sun_starts">Starts</string>
+    <string name="sun_ends">Ends</string>
+    <string name="sun_civil">Civil twilight</string>
+    <string name="sun_nautical">Nautical twilight</string>
+    <string name="sun_astronomical">Astronomical twilight</string>
+
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>
     <string name="places_add">Add place</string>

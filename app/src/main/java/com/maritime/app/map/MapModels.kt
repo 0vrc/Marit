@@ -21,7 +21,16 @@ sealed interface PointZone {
     data object Unresolved : PointZone
 }
 
-data class PointState(val latitude: Double, val longitude: Double, val zone: PointZone)
+/** The one zone at the point. Null while looking, without data, and where several zones apply. */
+val PointZone.single: ZoneTime?
+    get() = when (this) {
+        is PointZone.Land -> time
+        is PointZone.Nautical -> time
+        is PointZone.Overlapping, PointZone.Looking, PointZone.Unresolved -> null
+    }
+
+/** [sun] is null when there is no [single] zone, because the day it covers depends on the zone. */
+data class PointState(val latitude: Double, val longitude: Double, val zone: PointZone, val sun: SunToday? = null)
 
 /** Blocking. Call it off the main thread. */
 fun interface ZoneLookup {
@@ -56,3 +65,16 @@ sealed interface CameraCommand {
 fun interface ZoneSnapshotSource {
     fun snapshot(zone: String, now: Instant): ZoneTime?
 }
+
+/** Blocking. The zone's rules from [start] to [end], one entry for each offset in force. Empty when they cannot be read. */
+fun ZoneSnapshotSource.between(zone: String, start: Instant, end: Instant): List<ZoneTime> = buildList {
+    var from: Instant? = start
+    while (from != null && from < end) {
+        val time = snapshot(zone, from) ?: return emptyList()
+        add(time)
+        from = time.validUntil?.takeIf { it > from }
+    }
+}
+
+/** Use on the result of [between], for an instant within it. */
+fun List<ZoneTime>.inForceAt(instant: Instant): ZoneTime = firstOrNull { it.validUntil == null || instant < it.validUntil } ?: last()
