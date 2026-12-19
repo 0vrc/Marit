@@ -71,6 +71,7 @@ private const val STYLE_DARK = "asset://map/style-dark.json"
 private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
+private const val OVERVIEW_MAX_ZOOM = 10.0
 private const val NIGHT_ID = "night"
 private const val PLACES_ID = "saved-places"
 private const val GPS_ID = "gps"
@@ -139,6 +140,8 @@ fun MapHost(
         mapView.getMapAsync { ready ->
             ready.cameraPosition = initialCamera.toPosition()
             ready.uiSettings.isTiltGesturesEnabled = false
+            // shortcut: the overview stops at z5 and blurs past z10; raise this when offline regions (phase 9) add detail.
+            ready.setMaxZoomPreference(OVERVIEW_MAX_ZOOM)
             ready.uiSettings.isLogoEnabled = false
             ready.addOnCameraMoveListener { move(ready.cameraPosition.toCamera()) }
             ready.addOnCameraIdleListener {

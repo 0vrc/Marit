@@ -58,6 +58,8 @@ def main(src_path, dst_path, maxz):
         for l in meta['vector_layers']:
             l['fields'] = {k: v for k, v in l.get('fields', {}).items() if k in KEEP[l['id']]}
             l['maxzoom'] = maxz
+        # The planet's metadata says maxzoom 14; MapLibre trusts it and asks for tiles that are not here.
+        meta['minzoom'], meta['maxzoom'] = '0', str(maxz)
         writer.finalize({
             'tile_type': TileType.MVT, 'tile_compression': Compression.GZIP,
             'min_zoom': 0, 'max_zoom': maxz,
