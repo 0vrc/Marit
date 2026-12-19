@@ -40,7 +40,7 @@ MariTime/
   rust/
     maritime-core/   pure logic, no Android or UniFFI types
     maritime-ffi/    UniFFI exports only
-  data-tools/     scripts that build the overview map and the place index
+  tools/          scripts that build the overview map and the place index
   docs/
 ```
 

@@ -12,6 +12,8 @@ import com.maritime.app.position.DataStoreOperationalTime
 import com.maritime.app.position.LocationSource
 import com.maritime.app.position.OperationalTimeStore
 import com.maritime.app.position.PlatformLocationSource
+import com.maritime.app.search.PlaceIndex
+import com.maritime.app.search.SqlitePlaceIndex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,6 +26,8 @@ class MariTimeApplication : Application() {
             .build()
         PlacesRepository(database)
     }
+
+    val placeIndex: PlaceIndex by lazy { SqlitePlaceIndex(this) }
 
     /** One instance, so the map and the Position screen share the last fix. */
     val location: LocationSource by lazy { PlatformLocationSource(this) }

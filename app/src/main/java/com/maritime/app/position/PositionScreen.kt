@@ -57,7 +57,7 @@ data class PositionActions(
     val onAllowLocation: () -> Unit,
     val onOpenAppSettings: () -> Unit,
     val onOpenLocationSettings: () -> Unit,
-    val onPickOnMap: () -> Unit,
+    val onSearch: () -> Unit,
     val onCopy: (String) -> Unit,
     val onSetShipTime: suspend (OperationalTime) -> Boolean,
 )
@@ -92,7 +92,7 @@ fun PositionScreen(
                 body = R.string.position_denied_body,
                 buttons = {
                     Button(actions.onOpenAppSettings, Modifier.minTarget()) { Text(stringResource(R.string.position_open_settings)) }
-                    OutlinedButton(actions.onPickOnMap, Modifier.minTarget()) { Text(stringResource(R.string.position_pick_on_map)) }
+                    OutlinedButton(actions.onSearch, Modifier.minTarget()) { Text(stringResource(R.string.position_search)) }
                 },
             )
             PositionState.LocationOff -> MessageCard(

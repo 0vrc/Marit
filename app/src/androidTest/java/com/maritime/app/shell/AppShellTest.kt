@@ -10,6 +10,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
@@ -88,6 +91,33 @@ class AppShellTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Map").assertIsSelected()
         compose.onNodeWithContentDescription(crosshair).assertIsDisplayed()
+    }
+
+    @Test
+    fun pickingASearchResultShowsItOnTheMap() {
+        show()
+        tab("Places").performClick()
+        compose.onNodeWithText("Add place").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("reykjavik")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Capital Region, Iceland").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Capital Region, Iceland").performClick()
+
+        tab("Map").assertIsSelected()
+        // The name appears only once the map has arrived.
+        compose.waitUntil(15_000) { compose.onAllNodesWithText("Reykjavík").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Reykjavík").assertIsDisplayed()
+        compose.onNodeWithText("Atlantic/Reykjavik").assertIsDisplayed()
+    }
+
+    @Test
+    fun backClosesTheSearchFirst() {
+        show()
+        tab("Places").performClick()
+        compose.onNodeWithText("Add place").performClick()
+        compose.onNodeWithContentDescription("Close search").assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithContentDescription("Close search").assertDoesNotExist()
+        tab("Places").assertIsSelected()
     }
 
     @Test

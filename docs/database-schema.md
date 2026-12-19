@@ -49,14 +49,14 @@ erDiagram
 |---|---|
 | One table for saved places and clocks | A clock is a saved place, and the Places screen shows both. Two tables would duplicate names and coordinates |
 | `zone_id` is never null | The engine always gives one: the land zone, the nautical `Etc/GMT±N` zone at sea, or the first candidate where zones overlap |
-| No `country_code` yet | The place index does not exist yet (6.1), so nothing could fill it |
+| No `country_code` yet | Nothing on the Places screen shows a country |
 | No `zone_chosen_by_user` yet | There is no zone chooser yet, so the engine always chooses |
 | No `clock_order` | Every saved place is a clock, so `sort_order` is the clock order |
 | `place_group.name` is unique, and `group_id` is `ON DELETE SET NULL` | Deleting a group keeps its places. A group left empty by a delete or edit is removed in the same transaction |
 | `west` can exceed `east` | Regions may cross the 180° meridian |
 | No position history table | The app does not keep GPS history |
 | `status` records only lasting states | Live progress comes from MapLibre. Startup compares both and repairs differences |
-| Recent searches keep the newest 20 | Enough to be useful, and easy to clear |
+| Recent searches keep the newest 20 | Enough to be useful, and easy to clear. The table is not built yet |
 
 ## Settings in DataStore
 
@@ -64,17 +64,18 @@ Theme, clock format, units, coordinate format, operational time, last camera, on
 
 ## Place index
 
-A script in `data-tools` builds this file from GeoNames and the World Port Index. The app ships it as an asset and opens it read-only.
+`tools/search/build_index.py` builds this file from GeoNames, the World Port Index and Natural Earth. The app ships it as an asset, copies it once for each install or update, and opens the copy read-only.
 
 | Column | Use |
 |---|---|
-| `name`, `ascii_name`, `alternate_names` | Full-text search |
-| `kind` | Country, city, town or port |
-| `country_code`, `admin_name` | Telling apart places with the same name |
+| `place_terms` | Full-text index of every name without accents, in FTS4. Android's own SQLite has no FTS5 |
+| `name`, `folded_name` | The name to show, and the same name without accents for ranking |
+| `kind` | Country, settlement or port. GeoNames does not separate cities from towns |
+| `country`, `region` | Telling apart places with the same name |
 | `latitude`, `longitude` | Selection and nearest-place lookup |
-| `population` | Ranking |
+| `score` | Ranking. Population, or a value from the harbour size for a port |
 
-An R-tree index on position makes the nearest-place lookup fast. Phase 4 confirms that the chosen SQLite build includes FTS5 and R-tree.
+The nearest-place lookup is not built. It needs its own index on position.
 
 ## Safety
 

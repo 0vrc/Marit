@@ -1,6 +1,7 @@
 package com.maritime.app.map
 
 import java.time.Instant
+import kotlin.math.abs
 
 data class MapCamera(val latitude: Double, val longitude: Double, val zoom: Double, val bearing: Double)
 
@@ -31,6 +32,18 @@ fun interface ZoneLookup {
 fun normalizeLongitude(longitude: Double): Double {
     val shifted = ((longitude + 180.0) % 360.0 + 360.0) % 360.0
     return (if (shifted >= 360.0) 0.0 else shifted) - 180.0
+}
+
+/** A place the user picked by name. The map shows the name while the crosshair is still on it. */
+data class NamedPoint(val name: String, val latitude: Double, val longitude: Double) {
+    fun isAt(point: PointState): Boolean =
+        abs(point.latitude - latitude) < SAME_PLACE_DEGREES &&
+            abs(normalizeLongitude(point.longitude - longitude)) < SAME_PLACE_DEGREES
+
+    private companion object {
+        // About 50 m. The camera does not stop on the exact value it was sent to.
+        const val SAME_PLACE_DEGREES = 0.0005
+    }
 }
 
 sealed interface CameraCommand {

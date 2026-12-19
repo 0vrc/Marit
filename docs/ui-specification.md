@@ -48,6 +48,8 @@ No screen is more than two steps from a main destination.
 +--------------------------------+
 ```
 
+- The search button opens a full-screen search. Picking a result moves the map there, and the panel shows its name until the map moves.
+- The map keeps at least 330 dp of height, and the panel scrolls. Below that the buttons cover each other.
 - The collapsed panel covers at most 15% of the screen height. Dragging it up opens it to at most 55%.
 - Opening the panel shifts the crosshair to the centre of the visible map, without changing the selected point.
 - The open panel adds coordinates, zone name, difference from device time, the daylight bar, **Save** and **Download area**.

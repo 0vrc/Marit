@@ -37,7 +37,7 @@ class PositionScreenTest {
         onAllowLocation = { allowTaps++ },
         onOpenAppSettings = {},
         onOpenLocationSettings = {},
-        onPickOnMap = {},
+        onSearch = {},
         onCopy = { copied += it },
         onSetShipTime = { true },
     )

@@ -40,11 +40,11 @@ internal fun requireCoordinates(latitude: Double, longitude: Double) {
 /** What the Save action on the point panel proposes. [zoneId] is the one the engine gave for the point. */
 data class PlaceDraft(val name: String, val latitude: Double, val longitude: Double, val zoneId: String)
 
-/** Null while the zone is still being looked up or has no data, because a place needs a zone to show a time. */
-fun draftFor(point: PointState): PlaceDraft? {
+/** [name] replaces the suggested one. Null while the zone is still being looked up or has no data, because a place needs a zone to show a time. */
+fun draftFor(point: PointState, name: String? = null): PlaceDraft? {
     // normalizeLongitude shifts by 180 and back, which would change in-range values in the last bits.
     val longitude = if (point.longitude >= -180.0 && point.longitude < 180.0) point.longitude else normalizeLongitude(point.longitude)
-    return when (val zone = point.zone) {
+    val draft = when (val zone = point.zone) {
         is PointZone.Land -> PlaceDraft(cityOf(zone.time.zone), point.latitude, longitude, zone.time.zone)
         is PointZone.Nautical -> PlaceDraft(
             "${formatLatitude(point.latitude)}, ${formatLongitude(longitude)}",
@@ -56,6 +56,7 @@ fun draftFor(point: PointState): PlaceDraft? {
             ?.let { PlaceDraft(cityOf(it.zone), point.latitude, longitude, it.zone) }
         PointZone.Looking, PointZone.Unresolved -> null
     }
+    return if (name == null) draft else draft?.copy(name = name.take(MAX_NAME_LENGTH))
 }
 
 /** `Asia/Ho_Chi_Minh` becomes `Ho Chi Minh`. */

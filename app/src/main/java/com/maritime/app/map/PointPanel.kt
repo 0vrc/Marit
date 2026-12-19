@@ -53,6 +53,7 @@ fun PointPanel(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
     onSave: (() -> Unit)? = null,
+    placeName: String? = null,
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
     var collapsed by rememberSaveable { mutableStateOf(false) }
@@ -75,6 +76,9 @@ fun PointPanel(
                 if (collapsed) {
                     CollapsedLine(point.zone, now, is24Hour, locale)
                 } else {
+                    if (placeName != null) {
+                        Text(placeName, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+                    }
                     ExpandedContent(point.zone, coordinates, now, deviceOffsetSeconds, is24Hour, locale, onSave)
                 }
             }

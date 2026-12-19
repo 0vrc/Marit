@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -68,6 +69,8 @@ fun MapScreen(
     viewModel: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
     savedPlaces: List<SavedPlace> = emptyList(),
     onSavePoint: ((PointState) -> Unit)? = null,
+    picked: NamedPoint? = null,
+    onSearch: () -> Unit = {},
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
@@ -111,34 +114,43 @@ fun MapScreen(
                     },
                 )
                 Crosshair(Modifier.align(Alignment.Center))
-                Row(
+                Column(
                     Modifier.align(Alignment.TopStart)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
-                        // Keeps clear of the compass in the other corner.
-                        .padding(start = 12.dp, top = 12.dp, end = 72.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                        .padding(horizontal = 12.dp, vertical = MAP_CONTROLS_TOP),
+                    verticalArrangement = Arrangement.spacedBy(MAP_CONTROLS_GAP),
                 ) {
-                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
-                        IconButton(onClick = { layersOpen = true }, Modifier.size(48.dp)) {
-                            Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
+                    SearchButton(onSearch)
+                    Row(
+                        // Keeps clear of the compass in the other corner.
+                        Modifier.padding(end = 60.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                            IconButton(onClick = { layersOpen = true }, Modifier.size(48.dp)) {
+                                Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
+                            }
                         }
+                        if (!online) OfflineChip()
                     }
-                    if (!online) OfflineChip()
                 }
             }
         }
-        val panelMax = maxHeight * 0.6f
+        val panelMax = minOf(maxHeight * 0.6f, maxOf(maxHeight - MAP_MIN_HEIGHT, PANEL_MIN_HEIGHT))
+        val placeName = picked?.takeIf { it.isAt(point) }?.name
         val deviceOffsetSeconds = clock.zone.rules.getOffset(now).totalSeconds
         // A landscape phone has too little height for a panel below the map, so it moves to the side.
         if (maxWidth > maxHeight && maxWidth >= 600.dp) {
             Row(Modifier.fillMaxSize()) {
-                map(Modifier.weight(1f).fillMaxHeight())
+                // The panel is between the map and the end edge, so the map's buttons need no inset there.
+                map(Modifier.weight(1f).fillMaxHeight().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End)))
                 PointPanel(
                     point = point,
                     now = now,
                     deviceOffsetSeconds = deviceOffsetSeconds,
                     onSave = onSavePoint?.let { save -> { save(point) } },
+                    placeName = placeName,
                     modifier = Modifier.width(320.dp).fillMaxHeight().statusBarsPadding(),
                     shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
                 )
@@ -151,12 +163,41 @@ fun MapScreen(
                     now = now,
                     deviceOffsetSeconds = deviceOffsetSeconds,
                     onSave = onSavePoint?.let { save -> { save(point) } },
+                    placeName = placeName,
                     modifier = Modifier.heightIn(max = panelMax),
                 )
             }
         }
     }
 }
+
+@Composable
+private fun SearchButton(onClick: () -> Unit) {
+    Surface(onClick, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = SEARCH_HEIGHT).padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.search_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+// Below this height the map's buttons cover each other or the crosshair. The panel scrolls instead.
+private val MAP_MIN_HEIGHT = 330.dp
+private val PANEL_MIN_HEIGHT = 160.dp
+private val SEARCH_HEIGHT = 48.dp
+private val MAP_CONTROLS_TOP = 12.dp
+private val MAP_CONTROLS_GAP = 8.dp
+
+/** Where the compass goes, below the search button. */
+internal val COMPASS_TOP = MAP_CONTROLS_TOP + SEARCH_HEIGHT + MAP_CONTROLS_GAP
 
 /** Thin ticks around an empty centre. A halo in the surface colour keeps them visible on both sea and land. */
 @Composable

@@ -71,6 +71,7 @@ private const val STYLE_DARK = "asset://map/style-dark.json"
 private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
+private const val MOVE_MS = 800
 private const val OVERVIEW_MAX_ZOOM = 10.0
 private const val NIGHT_ID = "night"
 private const val PLACES_ID = "saved-places"
@@ -220,13 +221,13 @@ fun MapHost(
 
     LaunchedEffect(map, commands) {
         val ready = map ?: return@LaunchedEffect
-        commands.collect { ready.animateCamera(it.toUpdate(), COMMAND_MS) }
+        commands.collect { ready.animateCamera(it.toUpdate(), if (it is CameraCommand.MoveTo) MOVE_MS else COMMAND_MS) }
     }
 
     val density = LocalDensity.current
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End)
     val margin = with(density) { 12.dp.roundToPx() }
-    val top = insets.getTop(density) + margin
+    val top = insets.getTop(density) + with(density) { COMPASS_TOP.roundToPx() }
     val end = insets.getRight(density, LayoutDirection.Ltr) + margin
     // The map ends above the point panel in portrait, so a bottom inset would lift the button off the edge.
     val attributionMargin = with(density) { 8.dp.roundToPx() }

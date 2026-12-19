@@ -5,6 +5,21 @@
     <string name="tab_position">Position</string>
     <string name="engine_failed_title">MariTime can\'t start</string>
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
+    <string name="search_hint">Search places</string>
+    <string name="search_close">Close search</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_idle">Find a country, city, town, port or saved place. You can also enter coordinates in any of these forms.</string>
+    <string name="search_unclear_coordinates">Enter the latitude, then the longitude, in one of these forms.</string>
+    <string name="search_no_match">No match. Try a nearby town, or enter coordinates in one of these forms.</string>
+    <string name="search_data_missing">Search data is missing. Reinstall the app.</string>
+    <string name="search_example_degrees" translatable="false">10.3157, 123.8854</string>
+    <string name="search_example_minutes" translatable="false">10 18.94 N, 123 53.12 E</string>
+    <string name="search_example_seconds" translatable="false">10 18 56 N, 123 53 07 E</string>
+    <string name="search_sources">Place names © GeoNames, CC BY 4.0. Ports from the World Port Index. Country positions from Natural Earth.</string>
+    <string name="search_go_to_coordinates">Go to this point</string>
+    <string name="search_saved_place">Saved place</string>
+    <string name="search_country">Country</string>
+    <string name="search_port">Port</string>
     <string name="map_zoom_in">Zoom in</string>
     <string name="map_zoom_out">Zoom out</string>
     <string name="map_layers">Layers</string>
@@ -62,9 +77,9 @@
     <string name="position_need_body">Position shows the time where you are. Your location never leaves this phone.</string>
     <string name="position_allow">Allow location</string>
     <string name="position_denied_title">Location permission is off</string>
-    <string name="position_denied_body">Position needs precise location to find the time where you are. Allow it in the app settings, or pick a point on the map instead.</string>
+    <string name="position_denied_body">Position needs precise location to find the time where you are. Allow it in the app settings, or search for a place instead.</string>
     <string name="position_open_settings">Open settings</string>
-    <string name="position_pick_on_map">Pick a point on the map instead</string>
+    <string name="position_search">Search or enter coordinates</string>
     <string name="position_off_title">Location is off</string>
     <string name="position_off_body">Turn on location in your phone\'s settings to see the time where you are.</string>
     <string name="position_searching">Searching for GPS</string>

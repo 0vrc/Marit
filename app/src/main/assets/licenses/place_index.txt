@@ -1,0 +1,9 @@
+Place data in search/places.db, built by tools/search/build_index.py
+
+Places, regions and country names: GeoNames (https://www.geonames.org), copies of 2026-11-18 to 2026-12-15.
+Licensed under Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: abandoned places were left out, and the names were turned into a search index.
+
+Ports: World Port Index, Publication 150, National Geospatial-Intelligence Agency, copy of 2026-09-29. Public domain.
+
+Country positions and translated country names: Natural Earth 5.1.2 (https://www.naturalearthdata.com). Public domain.

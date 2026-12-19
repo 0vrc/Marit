@@ -73,7 +73,16 @@ fun PlacesScreen(
     is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
 ) {
     Column(modifier.fillMaxSize()) {
-        if (state != PlacesUiState.Loading) ScreenTitle(R.string.tab_places)
+        if (state != PlacesUiState.Loading) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ScreenTitle(R.string.tab_places, Modifier.weight(1f))
+                if (state is PlacesUiState.Content) {
+                    IconButton(onAddPlace, Modifier.padding(end = 8.dp)) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.places_add))
+                    }
+                }
+            }
+        }
         when (state) {
             PlacesUiState.Loading -> LoadingState(Modifier.weight(1f))
             PlacesUiState.Empty -> EmptyState(onAddPlace, Modifier.weight(1f))

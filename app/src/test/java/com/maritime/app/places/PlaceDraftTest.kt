@@ -1,5 +1,6 @@
 package com.maritime.app.places
 
+import com.maritime.app.map.NamedPoint
 import com.maritime.app.map.PointState
 import com.maritime.app.map.PointZone
 import com.maritime.app.map.ZoneTime
@@ -17,6 +18,22 @@ class PlaceDraftTest {
         val draft = draftFor(PointState(10.8, 106.7, PointZone.Land(zone("Asia/Ho_Chi_Minh", 25200))))
 
         assertEquals(PlaceDraft("Ho Chi Minh", 10.8, 106.7, "Asia/Ho_Chi_Minh"), draft)
+    }
+
+    @Test
+    fun aPickedNameReplacesTheZoneCity() {
+        val point = PointState(10.3, 123.9, PointZone.Land(zone("Asia/Manila", 28800)))
+
+        assertEquals(PlaceDraft("Cebu City", 10.3, 123.9, "Asia/Manila"), draftFor(point, "Cebu City"))
+        assertEquals(60, draftFor(point, "x".repeat(80))?.name?.length)
+    }
+
+    @Test
+    fun aPickedPlaceIsLeftOnceTheMapMoves() {
+        val suva = NamedPoint("Suva", -18.1, 180.0)
+
+        assertTrue(suva.isAt(PointState(-18.1, -180.0, PointZone.Looking)))
+        assertFalse(suva.isAt(PointState(-18.1, -179.99, PointZone.Looking)))
     }
 
     @Test

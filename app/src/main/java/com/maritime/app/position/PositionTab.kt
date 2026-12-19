@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 fun PositionTab(
     viewModel: PositionViewModel,
     clock: Clock,
-    onPickOnMap: () -> Unit,
+    onSearch: () -> Unit,
     onCopied: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -59,7 +59,7 @@ fun PositionTab(
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
             },
             onOpenLocationSettings = { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
-            onPickOnMap = onPickOnMap,
+            onSearch = onSearch,
             onCopy = { text ->
                 scope.launch {
                     clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text)))

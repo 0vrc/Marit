@@ -62,8 +62,11 @@ import com.maritime.app.places.PlacesScreen
 import com.maritime.app.places.PlacesViewModel
 import com.maritime.app.places.SavedPlace
 import com.maritime.app.places.draftFor
+import com.maritime.app.map.NamedPoint
 import com.maritime.app.position.PositionTab
 import com.maritime.app.position.PositionViewModel
+import com.maritime.app.search.SearchScreen
+import com.maritime.app.search.SearchViewModel
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.launch
@@ -83,6 +86,7 @@ fun MariTimeApp(
     map: MapViewModel = viewModel(factory = MapViewModel.factory(clock)),
     places: PlacesViewModel = viewModel(factory = PlacesViewModel.factory(clock)),
     position: PositionViewModel = viewModel(factory = PositionViewModel.factory(clock)),
+    search: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
 ) {
     if (engine is EngineState.Failed) {
         EngineErrorScreen(engine.reason, modifier)
@@ -118,6 +122,8 @@ fun MariTimeApp(
         map.locationUnavailable.collect { launch { snackbar.showSnackbar(resources.getString(R.string.map_location_unavailable)) } }
     }
 
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var picked by rememberSaveable(stateSaver = NamedPointSaver) { mutableStateOf<NamedPoint?>(null) }
     var editing by rememberSaveable(stateSaver = EditingSaver) { mutableStateOf<Editing?>(null) }
     val savedPlaces by places.places.collectAsStateWithLifecycle()
     val groups by places.groups.collectAsStateWithLifecycle()
@@ -168,7 +174,8 @@ fun MariTimeApp(
                 )
             }
         },
-        modifier = modifier,
+        // The search covers the tabs, so a screen reader must not reach them.
+        modifier = if (searching) modifier.clearAndSetSemantics {} else modifier,
         layoutType = layout,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             navigationBarContainerColor = colors.surface,
@@ -183,16 +190,18 @@ fun MariTimeApp(
                 clock = clock,
                 viewModel = map,
                 savedPlaces = savedPlaces,
-                onSavePoint = { point -> draftFor(point)?.let { editing = Editing.New(it) } },
+                onSavePoint = { point -> draftFor(point, picked?.takeIf { it.isAt(point) }?.name)?.let { editing = Editing.New(it) } },
+                picked = picked,
+                onSearch = { searching = true },
             )
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     when (current) {
-                        Destination.Places -> PlacesTab(places, clock, actions, onAddPlace = { current = Destination.Map })
+                        Destination.Places -> PlacesTab(places, clock, actions, onAddPlace = { searching = true })
                         else -> PositionTab(
                             position,
                             clock,
-                            onPickOnMap = { current = Destination.Map },
+                            onSearch = { searching = true },
                             onCopied = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.position_copied)) } },
                             modifier = Modifier.safeDrawingPadding(),
                         )
@@ -211,6 +220,21 @@ fun MariTimeApp(
                 )
             }
         }
+    }
+
+    if (searching) {
+        val state by search.state.collectAsStateWithLifecycle()
+        SearchScreen(
+            state = state,
+            onQuery = search::search,
+            onPick = { pick ->
+                picked = pick.name?.let { NamedPoint(it, pick.latitude, pick.longitude) }
+                searching = false
+                current = Destination.Map
+                map.send(CameraCommand.MoveTo(pick.latitude, pick.longitude, if (pick.isCountry) COUNTRY_ZOOM else SHOW_ON_MAP_ZOOM))
+            },
+            onClose = { searching = false },
+        )
     }
 
     editing?.let { target ->
@@ -232,6 +256,12 @@ fun MariTimeApp(
 }
 
 private const val SHOW_ON_MAP_ZOOM = 5.0
+private const val COUNTRY_ZOOM = 3.5
+
+private val NamedPointSaver = Saver<NamedPoint?, List<Any>>(
+    save = { point -> point?.let { listOf(it.name, it.latitude, it.longitude) } ?: emptyList() },
+    restore = { v -> if (v.isEmpty()) null else NamedPoint(v[0] as String, v[1] as Double, v[2] as Double) },
+)
 
 private sealed interface Editing {
     val name: String

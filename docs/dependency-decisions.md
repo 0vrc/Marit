@@ -53,6 +53,6 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 ## Licence duties
 
 - Show OpenFreeMap, OpenMapTiles and OpenStreetMap credit on the map, reachable when collapsed.
-- Credit GeoNames and timezone-boundary-builder on the licences screen.
+- Credit GeoNames and timezone-boundary-builder on the licences screen. Until that exists, the search screen credits GeoNames and the map credits name the boundary data.
 - Include licence texts for every bundled library and font.
 - The licence entries for JNA and the AndroidX libraries come from general knowledge. Phase 4 generates the real list from the build and checks it.

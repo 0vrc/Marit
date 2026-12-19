@@ -8,7 +8,7 @@ This page lists what the app must do and what the privacy policy must say. It is
 |---|---|---|
 | GPS position | Stays on the device | In memory only |
 | Saved places, groups, settings | On the device, and in the user's own Android backup | Until deleted |
-| Recent searches | On the device | Newest 20 |
+| Recent searches | Not stored yet. Planned on the device | Newest 20 |
 | Map tile requests | OpenFreeMap, through Cloudflare | Under their policies |
 
 **Tile requests reveal something.** They carry the user's IP address and the map area being viewed. If the map is centred on the user, that area is close to where they are. The policy must say so. The setting in SET-5 stops all tile requests.
