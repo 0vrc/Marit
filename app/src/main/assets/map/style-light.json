@@ -6,6 +6,10 @@
       "type": "vector",
       "url": "pmtiles://asset://map/overview.pmtiles",
       "attribution": "© OpenMapTiles © OpenStreetMap contributors"
+    },
+    "zones": {
+      "type": "vector",
+      "url": "pmtiles://asset://map/zones.pmtiles"
     }
   },
   "glyphs": "asset://map/glyphs/{fontstack}/{range}.pbf",
@@ -155,6 +159,116 @@
           3,
           2
         ]
+      }
+    },
+    {
+      "id": "zone-border-coast",
+      "type": "line",
+      "source": "zones",
+      "source-layer": "zone_border",
+      "minzoom": 3,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "coast"
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#6B3FB8",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          0.6,
+          8,
+          1.2
+        ],
+        "line-opacity": 0.55
+      }
+    },
+    {
+      "id": "zone-border-sea",
+      "type": "line",
+      "source": "zones",
+      "source-layer": "zone_border",
+      "minzoom": 0,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "sea"
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#6B3FB8",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.7,
+          6,
+          1.2
+        ],
+        "line-opacity": 0.7
+      }
+    },
+    {
+      "id": "zone-border-land",
+      "type": "line",
+      "source": "zones",
+      "source-layer": "zone_border",
+      "minzoom": 0,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "land"
+      ],
+      "layout": {
+        "line-join": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#6B3FB8",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.5,
+          3,
+          1.2,
+          6,
+          2
+        ],
+        "line-opacity": 0.9
       }
     },
     {

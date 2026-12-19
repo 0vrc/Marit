@@ -721,6 +721,8 @@ checksum = "f20ad5b1f4e2eb44bdae960464f345b5890d3b0963bd3cfca0250de7eac9e3f2"
 dependencies = [
  "geometry-rs",
  "rustc-hash",
+ "serde",
+ "serde_json",
  "tzf-dist",
 ]
 

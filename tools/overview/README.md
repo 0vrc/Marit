@@ -1,6 +1,6 @@
 # Overview map assets
 
-Rebuilds `app/src/main/assets/map/`: the zoom 0 to 5 overview, the label glyphs and the two styles.
+Rebuilds `app/src/main/assets/map/`: the zoom 0 to 5 overview, the time zone borders, the label glyphs and the two styles.
 
 ## Source
 
@@ -16,9 +16,20 @@ pmtiles extract <planet url> extract.pmtiles --maxzoom=5
 python -I tools/overview/build_overview.py extract.pmtiles app/src/main/assets/map/overview.pmtiles 5
 python -I tools/overview/build_glyphs.py app/src/main/res/font/ibm_plex_sans.ttf app/src/main/assets/map/glyphs
 python -I tools/overview/make_styles.py app/src/main/assets/map
+
+# Zone borders. Also needs `shapely`. Rerun after every tzf-rs update, so the lines match the engine
+cmd /c "cargo run --release --manifest-path rust/Cargo.toml -p maritime-core --example export_zones > zones.geojson"
+python -I tools/overview/build_zones.py zones.geojson app/src/main/assets/map/zones.pmtiles 5
+python tools/overview/test_build_zones.py
 ```
 
 The same extract gives the same bytes. Check with `sha256sum`. Run the scripts in an empty directory away from downloaded files.
+
+## Zone borders
+
+`zones.pmtiles` has one layer, `zone_border`, with one field, `kind`: `land`, `sea` (between two nautical zones) or
+`coast` (a country's waters against the open sea). The polygons come from `tzf-rs`, which uses timezone-boundary-builder
+data under the ODbL.
 
 ## What the overview keeps
 

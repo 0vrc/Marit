@@ -31,12 +31,13 @@ No screen is more than two steps from a main destination.
 
 ```text
 +--------------------------------+
-| [ Search places          ] (L) |   L = layers
-| ( Offline )                    |   chip only when offline
+| [ Search places              ] |
+| (L) ( Offline )           (N)  |   L = layers, chip only when offline
 |                                |
 |               +                |   fixed crosshair
 |                                |
-|                           (N)  |   N = compass, only when rotated
+|                           (+)  |   N = compass, only when rotated
+|                           (-)  |
 |                           (o)  |   o = locate me
 | 06  07  08  09  10  11  12  13 |   hour scale
 +--------------------------------+

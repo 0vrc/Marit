@@ -2,7 +2,7 @@
 
 Native Android app for exploring time and place on a world map, built for use at sea with no network. Scope is in `docs/product-requirements.md`. Don't add features outside it.
 
-**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows an offline MapLibre map with a centre crosshair, a point panel, zoom buttons, a night overlay, an offline chip and a locate button (5.2 to 5.6, half of 5.7). Places saves points from the map and lists them with live local times in groups (6.3, 6.4). Position shows the GPS fix, its zone, UTC, device time and an optional ship's time (7.1, 7.2). There is no search, online map, zone boundary overlay, speed or course yet. The next tasks are 5.7's zone boundaries, then 6.1 and 6.2 search.
+**Status (2026-12-19):** the Rust engine resolves zones, offsets, transitions and local times against tzdb 2026f (5.1). The Map tab shows an offline MapLibre map with a centre crosshair, a point panel, zoom buttons, an offline chip, a locate button, and a Layers sheet for night shading and time zone borders (5.2 to 5.7). Places saves points from the map and lists them with live local times in groups (6.3, 6.4). Position shows the GPS fix, its zone, UTC, device time and an optional ship's time (7.1, 7.2). There is no search, online map, speed or course yet. The next tasks are 6.1 and 6.2, search and coordinate entry.
 
 **Start here:** `docs/roadmap.md` for phases, spikes and decisions needed. `docs/architecture.md` and `docs/architecture-decisions/` for design. `docs/testing.md` for the status words to use in progress reports.
 
@@ -28,6 +28,8 @@ Native Android app for exploring time and place on a world map, built for use at
 - Spike code lives on local branches (`spike/s1-offline`, `spike/s3-s4-engine`, `spike/s5-location`), never on `main`.
 - Position lives in `position/`. `PlatformLocationSource` uses `LocationManagerCompat` with the GPS provider, never Play services. Remove updates with `LocationManagerCompat.removeUpdates`: below API 30 the compat library registers a wrapper, so `LocationManager.removeUpdates` leaves the listener running. Ship's time is stored with DataStore Preferences. The map's locate button is `locationbutton-compose`, which needs `USE_LOCATION_BUTTON` in the manifest.
 - The overview tiles stop at zoom 5 and MapLibre overzooms them; `MapHost` caps zoom at 10. The PMTiles metadata must say `maxzoom 5`: with the planet's 14 the map went blank past zoom 5.
+- `zones.pmtiles` holds the time zone borders, built from the same `tzf-rs` polygons the engine looks up. Rebuild it with every `tzf-rs` update (`tools/overview/README.md`). Its three layers are in the style files, hidden until the user turns them on in `map/MapLayers.kt`. MapLibre's credits dialog lists only links, so a source's `attribution` must be an `<a>` in the PMTiles metadata.
+- DataStore allows one instance per file, so every setting shares the one in `MariTimeApplication`.
 - Saved places live in `places/`. Room 3 (`androidx.room3`, KSP) stores them in `maritime.db`, created lazily by `MariTimeApplication`; the `room3 { schemaDirectory(...) }` block in `app/build.gradle.kts` exports schemas to `app/schemas/`, which are committed. Room 3 needs an explicit driver (`AndroidSQLiteDriver`). `PlacesViewModel` takes a `PlacesStore` so tests can fake storage. Local times on the Places tab come from the engine's `zone_snapshot`, cached until `validUntil`, never from `java.time` zone rules.
 
 ## Commands

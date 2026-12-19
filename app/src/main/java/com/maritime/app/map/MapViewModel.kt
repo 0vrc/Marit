@@ -10,6 +10,7 @@ import androidx.lifecycle.createSavedStateHandle
 import com.maritime.app.MariTimeApplication
 import com.maritime.app.position.Fix
 import com.maritime.app.position.LocationSource
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,6 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -31,6 +33,7 @@ class MapViewModel(
     private val lookup: ZoneLookup,
     private val clock: Clock,
     private val location: LocationSource,
+    private val layersStore: MapLayersStore,
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     /** Where the map starts. It is the last camera the map settled on, also after process death. */
@@ -53,6 +56,20 @@ class MapViewModel(
     /** The newest fix from the locate button or the Position screen. */
     val gps: StateFlow<Fix?> = location.lastFix
 
+    private val _layers = MutableStateFlow(MapLayers())
+    val layers: StateFlow<MapLayers> = _layers.asStateFlow()
+
+    fun setLayers(layers: MapLayers) {
+        _layers.value = layers
+        viewModelScope.launch {
+            try {
+                layersStore.set(layers)
+            } catch (_: IOException) {
+                // Not worth a message: the choice still applies until the app closes.
+            }
+        }
+    }
+
     private val unavailableEvents = Channel<Unit>(Channel.BUFFERED)
     val locationUnavailable: Flow<Unit> = unavailableEvents.receiveAsFlow()
 
@@ -72,6 +89,11 @@ class MapViewModel(
     private var refresh: Job? = null
 
     init {
+        viewModelScope.launch {
+            val saved = layersStore.value.first()
+            // Keeps a choice made before the saved one was read.
+            _layers.compareAndSet(MapLayers(), saved)
+        }
         viewModelScope.launch {
             // Collecting a StateFlow keeps only the newest request, so the pause after each lookup caps the rate
             // and the last position is still looked up when the camera stops.
@@ -119,7 +141,7 @@ class MapViewModel(
         fun factory(clock: Clock): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MariTimeApplication
-                MapViewModel(createSavedStateHandle(), EngineZoneLookup, clock, app.location)
+                MapViewModel(createSavedStateHandle(), EngineZoneLookup, clock, app.location, app.mapLayers)
             }
         }
     }

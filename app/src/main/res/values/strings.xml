@@ -7,6 +7,11 @@
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
     <string name="map_zoom_in">Zoom in</string>
     <string name="map_zoom_out">Zoom out</string>
+    <string name="map_layers">Layers</string>
+    <string name="layer_night">Night shading</string>
+    <string name="layer_night_detail">Darkens the half of the world where the sun is down</string>
+    <string name="layer_zone_borders">Time zone borders</string>
+    <string name="layer_zone_borders_detail">Lines where the time zone changes, on land and at sea</string>
     <string name="map_offline_chip">Offline · world overview map</string>
     <string name="map_crosshair">Selected point, at the centre of the map</string>
     <string name="point_coordinates">%1$s, %2$s</string>

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -36,9 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -66,6 +71,8 @@ fun MapScreen(
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
+    val layers by viewModel.layers.collectAsStateWithLifecycle()
+    var layersOpen by rememberSaveable { mutableStateOf(false) }
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val context = LocalContext.current
@@ -78,6 +85,8 @@ fun MapScreen(
         withContext(Dispatchers.Default) { System.loadLibrary("maplibre") }
         mapLibraryLoaded = true
     }
+
+    if (layersOpen) LayersSheet(layers, viewModel::setLayers, onDismiss = { layersOpen = false })
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val map = @Composable { mapModifier: Modifier ->
@@ -93,6 +102,7 @@ fun MapScreen(
                     onCommand = viewModel::send,
                     savedPlaces = savedPlaces,
                     gps = gps,
+                    layers = layers,
                     onLocate = viewModel::locate,
                     onLocateError = viewModel::locationFailed,
                     onStyleLoaded = {
@@ -101,11 +111,21 @@ fun MapScreen(
                     },
                 )
                 Crosshair(Modifier.align(Alignment.Center))
-                if (!online) OfflineChip(
+                Row(
                     Modifier.align(Alignment.TopStart)
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
-                        .padding(12.dp),
-                )
+                        // Keeps clear of the compass in the other corner.
+                        .padding(start = 12.dp, top = 12.dp, end = 72.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                        IconButton(onClick = { layersOpen = true }, Modifier.size(48.dp)) {
+                            Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
+                        }
+                    }
+                    if (!online) OfflineChip()
+                }
             }
         }
         val panelMax = maxHeight * 0.6f
@@ -175,6 +195,9 @@ fun OfflineChip(modifier: Modifier = Modifier) {
         Text(
             stringResource(R.string.map_offline_chip),
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            // At large text sizes a second line would cover the crosshair.
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

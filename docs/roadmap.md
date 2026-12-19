@@ -105,7 +105,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 | 5.4 Crosshair, tap, long press | M | MAP-2, 3 | Done 2026-12-19. Unit tests cover the lookup rate and the last position. Tap seen on API 26 |
 | 5.5 Point panel with every zone state | M | MAP-4, 5, TIME-3 | Done 2026-12-19. Seven panel tests on API 26, including double text size |
 | 5.6 Offline chip and network handling | S | OFF-5, 6 | Done 2026-12-19. On API 26 the chip appeared with wifi and data off and went away when they returned, and the camera did not move |
-| 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | Half done 2026-12-19. The night overlay draws from a NOAA solar position; unit tests check the subsolar point at both solstices and the equinox within 0.1°. Not compared with a published map image. Zone boundaries not started |
+| 5.7 Day and night overlay, then zone boundaries | M | MAP-7, 9 | Done 2026-12-19. The night overlay draws from a NOAA solar position; unit tests check the subsolar point at both solstices and the equinox within 0.1°. Not compared with a published map image. Zone borders come from the engine's own polygons, so they match the panel. Both are switched in the Layers sheet, and the choice survived a force-stop on API 26 |
 
 **Milestone M2.** Anyone can point at a place and read its time, online or offline.
 

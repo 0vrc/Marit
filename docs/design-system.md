@@ -47,6 +47,7 @@ Read these through `MaterialTheme.mapColors`.
 | Land | `#0A141B` | `#FCFBF6` |
 | Coastline | `#5F93AB` | `#3F7085` |
 | Border | `#54707E` | `#6F7F86` |
+| Time zone border | `#C3A6FF` | `#6B3FB8` |
 | Place label | `#E6EFF2` | `#0C2230` |
 | Water label | `#9CCADD` | `#1C5068` |
 | Daylight bar, day | `#8FD0E6` | `#A5D3E2` |

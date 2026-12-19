@@ -76,6 +76,7 @@ private const val NIGHT_ID = "night"
 private const val PLACES_ID = "saved-places"
 private const val GPS_ID = "gps"
 private const val ZOOM_EPSILON = 0.01
+private val ZONE_BORDER_IDS = listOf("zone-border-coast", "zone-border-sea", "zone-border-land")
 
 /**
  * One MapView for the lifetime of the composition. Moves are reported on every camera frame, and the settled
@@ -93,6 +94,7 @@ fun MapHost(
     onCommand: (CameraCommand) -> Unit,
     savedPlaces: List<SavedPlace> = emptyList(),
     gps: Fix? = null,
+    layers: MapLayers = MapLayers(),
     onLocate: () -> Unit = {},
     onLocateError: () -> Unit = {},
     onStyleLoaded: () -> Unit = {},
@@ -109,6 +111,7 @@ fun MapHost(
     val latestNow by rememberUpdatedState(now)
     val latestPlaces by rememberUpdatedState(savedPlaces)
     val latestGps by rememberUpdatedState(gps)
+    val latestLayers by rememberUpdatedState(layers)
     val nightColor = MaterialTheme.mapColors.nightOverlay.toArgb()
     val markerColor = MaterialTheme.mapColors.marker.toArgb()
     val markerStrokeColor = MaterialTheme.mapColors.markerStroke.toArgb()
@@ -195,6 +198,7 @@ fun MapHost(
                     PropertyFactory.circleStrokeColor(gpsStrokeColor),
                 ),
             )
+            style.show(latestLayers)
             styleLoaded()
         }
     }
@@ -207,6 +211,8 @@ fun MapHost(
     LaunchedEffect(map, savedPlaces) {
         map?.style?.getSourceAs<GeoJsonSource>(PLACES_ID)?.setGeoJson(placesFeatures(savedPlaces))
     }
+
+    LaunchedEffect(map, layers) { map?.style?.show(layers) }
 
     LaunchedEffect(map, gps) {
         map?.style?.getSourceAs<GeoJsonSource>(GPS_ID)?.setGeoJson(gpsFeatures(gps))
@@ -280,6 +286,14 @@ private fun ZoomButtons(
             }
         }
     }
+}
+
+private fun Style.show(layers: MapLayers) {
+    fun set(id: String, visible: Boolean) {
+        getLayer(id)?.setProperties(PropertyFactory.visibility(if (visible) Property.VISIBLE else Property.NONE))
+    }
+    set(NIGHT_ID, layers.night)
+    ZONE_BORDER_IDS.forEach { set(it, layers.zoneBorders) }
 }
 
 private fun CameraCommand.toUpdate(): CameraUpdate = when (this) {
