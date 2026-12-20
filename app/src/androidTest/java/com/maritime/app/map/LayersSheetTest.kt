@@ -22,7 +22,7 @@ class LayersSheetTest {
     @Test
     fun eachSwitchChangesOnlyItsOwnLayer() {
         var layers by mutableStateOf(MapLayers())
-        compose.setContent { LayersContent(layers, { layers = it }) }
+        compose.setContent { LayersContent(layers, { layers = it }, {}) }
 
         compose.onNodeWithText("Night shading").assertIsOn()
         compose.onNodeWithText("Time zone borders").assertIsOff().performClick()

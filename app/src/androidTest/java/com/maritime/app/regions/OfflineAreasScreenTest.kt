@@ -1,0 +1,90 @@
+package com.maritime.app.regions
+
+import android.content.res.Configuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.maritime.app.ui.theme.MariTimeTheme
+import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OfflineAreasScreenTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val calls = mutableListOf<String>()
+    private val actions = AreaActions(
+        onPause = { calls += "pause $it" },
+        onResume = { calls += "resume $it" },
+        onDelete = { calls += "delete $it" },
+        onShowOnMap = { calls += "show ${it.id}" },
+        onChooseArea = { calls += "choose" },
+    )
+
+    private fun area(status: AreaStatus) =
+        OfflineArea("a", "Cebu City", RegionDetail.Full, RegionBounds(10.25, 123.85, 10.35, 123.95), 20, 58, 1_500_000, status)
+
+    private fun show(vararg areas: OfflineArea, online: Boolean = true) = compose.setContent {
+        val us = Configuration(LocalConfiguration.current).apply { setLocale(Locale.US) }
+        CompositionLocalProvider(LocalConfiguration provides us) {
+            MariTimeTheme { OfflineAreasScreen(areas.toList(), online, actions, onClose = {}) }
+        }
+    }
+
+    @Test
+    fun withoutAreas_offersToChooseOne() {
+        show()
+        compose.onNodeWithText("Download an area before you lose signal").assertIsDisplayed()
+        compose.onNodeWithText("Choose area").performClick()
+        assertEquals(listOf("choose"), calls)
+    }
+
+    @Test
+    fun downloading_showsProgressAndCanBePaused() {
+        show(area(AreaStatus.Downloading))
+        compose.onNodeWithText("20 of 58 tiles, 1.5 MB").assertIsDisplayed()
+        compose.onNodeWithText("Waiting for the internet. It goes on by itself.").assertDoesNotExist()
+        compose.onNodeWithText("Pause").performClick()
+        assertEquals(listOf("pause a"), calls)
+    }
+
+    @Test
+    fun downloadingOffline_saysItIsWaiting() {
+        show(area(AreaStatus.Downloading), online = false)
+        compose.onNodeWithText("Waiting for the internet. It goes on by itself.").assertIsDisplayed()
+    }
+
+    @Test
+    fun paused_canBeResumed() {
+        show(area(AreaStatus.Paused))
+        compose.onNodeWithText("Paused at 20 of 58 tiles, 1.5 MB").assertIsDisplayed()
+        compose.onNodeWithText("Resume").performClick()
+        assertEquals(listOf("resume a"), calls)
+    }
+
+    @Test
+    fun sizeLimit_explainsItselfAndOffersNoResume() {
+        show(area(AreaStatus.SizeLimit))
+        compose.onNodeWithText("One download can hold 50 MB.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Resume").assertDoesNotExist()
+    }
+
+    @Test
+    fun delete_asksFirst() {
+        show(area(AreaStatus.Complete))
+        compose.onNodeWithText("Saved, 1.5 MB").assertIsDisplayed()
+        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Delete Cebu City?").assertIsDisplayed()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(emptyList<String>(), calls)
+    }
+}

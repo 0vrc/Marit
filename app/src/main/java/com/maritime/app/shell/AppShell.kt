@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -52,7 +53,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maritime.app.map.CameraCommand
 import com.maritime.app.map.MapViewModel
+import com.maritime.app.map.isOnline
 import com.maritime.app.map.rememberNow
+import com.maritime.app.regions.AreaActions
+import com.maritime.app.regions.AreaEvent
+import com.maritime.app.regions.OfflineAreasScreen
+import com.maritime.app.regions.OfflineAreasViewModel
+import com.maritime.app.regions.megabytes
 import com.maritime.app.places.CompareScreen
 import com.maritime.app.places.EditPlaceDialog
 import com.maritime.app.places.PlaceActions
@@ -88,6 +95,7 @@ fun MariTimeApp(
     places: PlacesViewModel = viewModel(factory = PlacesViewModel.factory(clock)),
     position: PositionViewModel = viewModel(factory = PositionViewModel.factory(clock)),
     search: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
+    offline: OfflineAreasViewModel = viewModel(factory = OfflineAreasViewModel.Factory),
 ) {
     if (engine is EngineState.Failed) {
         EngineErrorScreen(engine.reason, modifier)
@@ -123,6 +131,8 @@ fun MariTimeApp(
         map.locationUnavailable.collect { launch { snackbar.showSnackbar(resources.getString(R.string.map_location_unavailable)) } }
     }
 
+    var choosingArea by rememberSaveable { mutableStateOf(false) }
+    var showingAreas by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
     var picked by rememberSaveable(stateSaver = NamedPointSaver) { mutableStateOf<NamedPoint?>(null) }
     var comparing by rememberSaveable { mutableStateOf(false) }
@@ -139,6 +149,28 @@ fun MariTimeApp(
             onMove = places::move,
             onDelete = { place -> places.delete(place.id) },
         )
+    }
+
+    val chooseArea = {
+        showingAreas = false
+        current = Destination.Map
+        choosingArea = true
+        map.frameArea()
+    }
+    BackHandler(enabled = choosingArea && current == Destination.Map) { choosingArea = false }
+    LaunchedEffect(offline) {
+        offline.events.collect { event ->
+            when (event) {
+                AreaEvent.Started -> {
+                    choosingArea = false
+                    showingAreas = true
+                }
+                is AreaEvent.NotEnoughSpace -> launch {
+                    snackbar.showSnackbar(resources.getString(R.string.area_no_space, megabytes(event.neededBytes, resources.configuration.locales[0])))
+                }
+                AreaEvent.Failed -> launch { snackbar.showSnackbar(resources.getString(R.string.area_failed)) }
+            }
+        }
     }
 
     val colors = MaterialTheme.colorScheme
@@ -179,8 +211,8 @@ fun MariTimeApp(
                 )
             }
         },
-        // The search covers the tabs, so a screen reader must not reach them.
-        modifier = if (searching) modifier.clearAndSetSemantics {} else modifier,
+        // The search and the offline areas cover the tabs, so a screen reader must not reach them.
+        modifier = if (searching || showingAreas) modifier.clearAndSetSemantics {} else modifier,
         layoutType = layout,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             navigationBarContainerColor = colors.surface,
@@ -198,6 +230,13 @@ fun MariTimeApp(
                 onSavePoint = { point -> draftFor(point, picked?.takeIf { it.isAt(point) }?.name)?.let { editing = Editing.New(it) } },
                 picked = picked,
                 onSearch = { searching = true },
+                choosingArea = choosingArea,
+                onChooseArea = chooseArea,
+                onCancelArea = { choosingArea = false },
+                onDownloadArea = { bounds, detail ->
+                    offline.download(bounds, detail, picked?.takeIf { it.latitude in bounds.south..bounds.north && bounds.hasLongitude(it.longitude) }?.name)
+                },
+                onOfflineAreas = { showingAreas = true },
             )
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -217,18 +256,33 @@ fun MariTimeApp(
                     }
                 }
             }
-            SnackbarHost(
-                snackbar,
-                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            ) { data ->
-                Snackbar(
-                    data,
-                    containerColor = colors.surfaceContainerHigh,
-                    contentColor = colors.onSurface,
-                    actionColor = colors.primary,
-                )
-            }
+            Messages(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)))
         }
+    }
+
+    if (showingAreas) {
+        val areas by offline.areas.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
+        LaunchedEffect(Unit) { offline.load() }
+        OfflineAreasScreen(
+            areas = areas,
+            online = online,
+            actions = AreaActions(
+                onPause = offline::pause,
+                onResume = offline::resume,
+                onDelete = offline::delete,
+                onShowOnMap = { area ->
+                    showingAreas = false
+                    current = Destination.Map
+                    map.send(CameraCommand.MoveTo((area.bounds.south + area.bounds.north) / 2, area.bounds.centreLongitude, area.bounds.zoomToFit()))
+                },
+                onChooseArea = chooseArea,
+            ),
+            onClose = { showingAreas = false },
+        )
+        // This screen covers the other one.
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) { Messages(snackbar, Modifier.align(Alignment.BottomCenter)) }
     }
 
     if (searching) {
@@ -261,6 +315,14 @@ fun MariTimeApp(
                 editing = null
             },
         )
+    }
+}
+
+@Composable
+private fun Messages(snackbar: SnackbarHostState, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    SnackbarHost(snackbar, modifier) { data ->
+        Snackbar(data, containerColor = colors.surfaceContainerHigh, contentColor = colors.onSurface, actionColor = colors.primary)
     }
 }
 

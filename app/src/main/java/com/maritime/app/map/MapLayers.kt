@@ -1,5 +1,7 @@
 package com.maritime.app.map
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,12 +65,12 @@ class DataStoreMapLayers(private val store: DataStore<Preferences>) : MapLayersS
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) { LayersContent(layers, onChange) }
+fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) { LayersContent(layers, onChange, onOfflineAreas) }
 }
 
 @Composable
-fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, modifier: Modifier = Modifier) {
+fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         Text(
             stringResource(R.string.map_layers),
@@ -80,6 +82,14 @@ fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, modifier: Mo
         }
         LayerRow(stringResource(R.string.layer_zone_borders), stringResource(R.string.layer_zone_borders_detail), layers.zoneBorders) {
             onChange(layers.copy(zoneBorders = it))
+        }
+        Column(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOfflineAreas)
+                .heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(stringResource(R.string.areas_title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.areas_detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

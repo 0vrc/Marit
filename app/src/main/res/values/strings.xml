@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">MariTime</string>
     <string name="tab_map">Map</string>
     <string name="tab_places">Places</string>
@@ -80,6 +80,25 @@
     <string name="area_may_stop">%1$s, about %2$s. Stops if it reaches %3$s MB</string>
     <string name="area_too_large">%1$s is too many. Zoom in or choose less detail</string>
     <string name="area_download">Download</string>
+    <string name="area_no_space">Not enough free space. Free %1$s MB and try again</string>
+    <string name="area_failed">Couldn\'t change the saved areas</string>
+    <string name="areas_title">Offline areas</string>
+    <string name="areas_detail">Saved areas and downloads</string>
+    <string name="areas_close">Close offline areas</string>
+    <string name="areas_empty">Download an area before you lose signal</string>
+    <string name="areas_choose">Choose area</string>
+    <string name="area_megabytes">%1$s MB</string>
+    <string name="area_complete">Saved, %1$s</string>
+    <string name="area_progress" tools:ignore="PluralsCandidate">%1$d of %2$d tiles, %3$s</string>
+    <string name="area_paused">Paused at %1$s</string>
+    <string name="area_waiting">Waiting for the internet. It goes on by itself.</string>
+    <string name="area_stopped_size">One download can hold %1$s MB. What is saved works offline. For the rest, choose a smaller area or less detail.</string>
+    <string name="area_stopped_storage">Your phone is almost full. Free some space so %1$s MB stays free, then resume.</string>
+    <string name="area_stopped_provider">The map provider is not answering properly. Try again later.</string>
+    <string name="area_pause">Pause</string>
+    <string name="area_resume">Resume</string>
+    <string name="area_delete_title">Delete %1$s?</string>
+    <string name="area_delete_body">You need the internet to download it again. This also clears the map detail kept from places you viewed recently.</string>
 
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>

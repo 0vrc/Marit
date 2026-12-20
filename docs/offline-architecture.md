@@ -40,15 +40,24 @@ MapLibre's `OfflineManager` downloads and stores region tiles. The app adds the 
 Before a download, the app:
 
 1. Counts the tiles for the chosen area and zoom. This count is exact: a device test compares it with MapLibre's own.
-2. Estimates the size as a range, such as "1 to 6 MB", and labels it as an estimate. Tiles of different ports differ up to 40 times in size, so one average would mislead. Tested on 60 ports the range was not built from, 91% of 540 sizes fell inside it and 1% came out larger. `tools/regions/measure_tile_sizes.py` rebuilds the numbers.
+2. Estimates the size as a range, such as "1 to 6 MB", and labels it as an estimate. Tiles of different ports differ up to 40 times in size, so one average would mislead. Tested on 60 ports the range was not built from, 91% of 540 sizes fell inside it and 1% came out larger. Dense areas can be well above the range: 399 tiles around Rotterdam were estimated at up to 18 MB and came to 27 MB. `tools/regions/measure_tile_sizes.py` rebuilds the numbers.
 3. Checks free storage, keeping 200 MB spare.
 4. Blocks areas over 3,000 tiles and suggests a lower detail level or a smaller area.
 
 An area that crosses the 180° meridian is saved as two MapLibre regions, one on each side, because MapLibre refuses bounds that cross it. The user sees one region, and the tile limit applies to both halves together.
 
-During a download, the app allows 4 parallel requests, watches the byte count and stops before 50 MB.
+During a download, the app allows 4 parallel requests and counts each tile as it arrives. It stops at 45 MB, because MapLibre has 20 requests queued and all of them can still arrive after a stop.
 
-**The app must be open.** MVP downloads pause when Android stops the app, and resume when the user returns. Each download is at most 50 MB, so this is a small cost. It avoids a background service and its Play review. If testing shows it is a problem on slow ship connections, add a user-initiated transfer job.
+MapLibre stores and reports tiles 64 at a time, and drops the unstored ones on a pause or a restart. Two things make up for that:
+
+- `DownloadCount` adds the tiles that wait, so progress moves steadily and the size limit is not several megabytes late.
+- A 20 MB HTTP cache keeps fetched tiles for as long as the provider allows, which is one day. A resume reads them from the phone. Measured on API 26: after a forced stop at 2.7 MB, going on to 4.4 MB used 1.75 MB of network.
+
+After a restart the list can therefore show fewer tiles than before, at worst 0. The count comes back within a second or two of resuming.
+
+MapLibre's own region list is the only record. Each region carries the area's name, detail, bounds and id as metadata, so nothing can disagree with it after a crash.
+
+**The app must be open.** MVP downloads pause when Android ends the app, and the user resumes them. Each download is at most 50 MB, so this is a small cost. It avoids a background service and its Play review. If testing shows it is a problem on slow ship connections, add a user-initiated transfer job.
 
 ## Region suggestions
 
@@ -58,11 +67,11 @@ There is one picker: a fixed frame over the map. Search goes to any port in the 
 
 | Failure | Response |
 |---|---|
-| Network lost | Pause, keep finished tiles, resume later |
-| Storage full | Stop, keep finished tiles, show how much space is needed |
-| Provider refuses or limits requests | Stop, wait, and tell the user. Never retry in a tight loop |
+| Network lost | Say that it waits, keep finished tiles, go on by itself |
+| Storage full | Stop with 200 MB left, keep finished tiles, say how much must stay free |
+| Provider refuses or limits requests | Stop after three errors and tell the user. Only the user starts it again |
 | Size limit reached | Stop and suggest a smaller area |
-| App killed | Repair the status at next launch |
+| App killed | The area is paused when the list is next opened. A missing half at the 180° meridian is created again |
 | Saved tiles damaged | Show the overview and offer to download again |
 
 ## Storage

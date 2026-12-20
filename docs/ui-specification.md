@@ -53,7 +53,7 @@ No screen is more than two steps from a main destination.
 - The collapsed panel covers at most 15% of the screen height. Dragging it up opens it to at most 55%.
 - Opening the panel shifts the crosshair to the centre of the visible map, without changing the selected point.
 - The open panel adds coordinates, zone name, difference from device time, the daylight bar, **Save** and **Download area**.
-- **Save** is a bookmark button under the collapse arrow. It does not scroll, so it stays in view on a short screen.
+- **Save** and **Download area** are icon buttons under the collapse arrow. They do not scroll, so they stay in view on a short screen.
 - The daylight bar covers the point's local day from midnight to midnight, with a marker for now. Below it are sunrise, sunset and hours of daylight, or "Polar day" or "Polar night".
 - **Sun details** opens solar noon and the start and end of civil, nautical and astronomical twilight. The bar shows the three twilights as one.
 - Where several time zones apply there is no bar, because the day it covers depends on the zone.
@@ -64,7 +64,14 @@ No screen is more than two steps from a main destination.
 
 - **Download area** in the open panel frames the map around the crosshair, turns it north and zooms in to at least zoom 9. The user moves and zooms the map until the area fits. Search reaches any port first.
 - The panel gives the limits, then three detail levels, each with its tile count and size: coast and towns (zoom 10), roads and piers (12), full detail (14).
+- A download is named after the place that was searched for, then the largest place inside the area, then its centre.
 - Above the tile limit the row says so and **Download** is off. Where the size may pass 50 MB, the row says the download stops there.
+
+## Offline areas
+
+- Opens after **Download**, from the **Layers** sheet and from the offline chip.
+- Each area is a card with its name, detail, progress or size, and **Pause** or **Resume**, **Show on map** and **Delete**. A problem is said in words on the card.
+- **Delete** asks first. It also clears the detail kept from places viewed recently, because MapLibre frees space only that way.
 
 ## States
 
@@ -75,7 +82,7 @@ No screen is more than two steps from a main destination.
 | Search | Results appear as you type | "No match. Try a nearby town, or enter coordinates" | "Search data is missing. Reinstall the app" | No change |
 | Places | None. Data is local | "Add a place to see its time here" with **Add place** | Row shows UTC and a warning | No change |
 | Position | "Searching for GPS" with elapsed time | Permission request with a reason | "Location is off" with **Open settings** | No change |
-| Offline maps | Size is calculated | "Download an area before you lose signal" with **Choose area** | Card shows the reason and the fix | New downloads wait |
+| Offline areas | Nothing for a moment | "Download an area before you lose signal" with **Choose area** | Card shows the reason and the fix | "Waiting for the internet. It goes on by itself." |
 
 ## Position screen
 

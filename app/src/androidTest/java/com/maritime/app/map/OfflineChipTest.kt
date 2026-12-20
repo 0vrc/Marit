@@ -15,14 +15,14 @@ class OfflineChipTest {
 
     @Test
     fun chipSaysWhenThereIsNoDetail() {
-        compose.setContent { OfflineChip(onlyOverview = true) }
+        compose.setContent { OfflineChip(onlyOverview = true, onClick = {}) }
 
         compose.onNodeWithText("Offline · overview only here").assertIsDisplayed()
     }
 
     @Test
     fun chipIsShortWhereDetailIsSaved() {
-        compose.setContent { OfflineChip(onlyOverview = false) }
+        compose.setContent { OfflineChip(onlyOverview = false, onClick = {}) }
 
         compose.onNodeWithText("Offline").assertIsDisplayed()
     }

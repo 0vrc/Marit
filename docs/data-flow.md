@@ -78,16 +78,16 @@ Thirty seconds is a starting value. Phase 7 tunes it on a real device.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Queued: user confirms
-  Queued --> Downloading
-  Downloading --> Paused: user, network loss or app closed
-  Paused --> Downloading: user, or app reopened with network
+  [*] --> Downloading: user taps Download, with enough free space
+  Downloading --> Downloading: network lost, goes on when it returns
+  Downloading --> Paused: user, or Android ended the app
+  Paused --> Downloading: user taps Resume
   Downloading --> Complete
-  Downloading --> Failed: storage full, size limit or provider error
-  Failed --> Downloading: retry
-  Complete --> [*]: deleted
-  Paused --> [*]: cancelled
-  Failed --> [*]: deleted
+  Downloading --> StorageFull: under 200 MB free
+  Downloading --> ProviderError: three errors
+  Downloading --> SizeLimit: 45 MB
+  StorageFull --> Downloading: user taps Resume
+  ProviderError --> Downloading: user taps Resume
 ```
 
-A resume after network loss or restart continues a download that the user already started. It is not a new download.
+Every state can also be deleted. After a restart nothing downloads until the user taps Resume, because ship internet can cost money. The names are those of `AreaStatus`.

@@ -88,6 +88,7 @@ fun MapScreen(
     onChooseArea: (() -> Unit)? = null,
     onCancelArea: () -> Unit = {},
     onDownloadArea: (RegionBounds, RegionDetail) -> Unit = { _, _ -> },
+    onOfflineAreas: () -> Unit = {},
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
@@ -111,7 +112,15 @@ fun MapScreen(
         mapLibraryLoaded = true
     }
 
-    if (layersOpen) LayersSheet(layers, viewModel::setLayers, onDismiss = { layersOpen = false })
+    if (layersOpen) LayersSheet(
+        layers,
+        viewModel::setLayers,
+        onOfflineAreas = {
+            layersOpen = false
+            onOfflineAreas()
+        },
+        onDismiss = { layersOpen = false },
+    )
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val map = @Composable { mapModifier: Modifier ->
@@ -159,7 +168,7 @@ fun MapScreen(
                                 Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
                             }
                         }
-                        if (!online) OfflineChip(onlyOverview)
+                        if (!online) OfflineChip(onlyOverview, onOfflineAreas)
                     }
                 }
             }
@@ -269,8 +278,8 @@ fun rememberNow(clock: Clock): State<Instant> {
 }
 
 @Composable
-fun OfflineChip(onlyOverview: Boolean, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+fun OfflineChip(onlyOverview: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(onClick, modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Text(
             stringResource(if (onlyOverview) R.string.map_offline_overview_only else R.string.map_offline),
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),

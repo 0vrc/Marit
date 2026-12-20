@@ -4,9 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -20,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,11 +85,6 @@ fun PointPanel(
                         Text(placeName, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
                     }
                     ExpandedContent(point.zone, point.sun, coordinates, now, deviceOffsetSeconds, is24Hour, locale)
-                    if (onDownloadArea != null) {
-                        TextButton(onDownloadArea, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(end = 12.dp)) {
-                            Text(stringResource(R.string.area_open))
-                        }
-                    }
                 }
             }
             // Outside the scrolling text, so saving stays in view on a short screen.
@@ -109,6 +101,15 @@ fun PointPanel(
                 if (onSave != null && canSave && !collapsed) {
                     FilledIconButton(onClick = onSave, modifier = Modifier.size(48.dp)) {
                         Icon(painterResource(R.drawable.ic_tab_places), contentDescription = stringResource(R.string.point_save))
+                    }
+                }
+                if (onDownloadArea != null && !collapsed) {
+                    IconButton(onDownloadArea) {
+                        Icon(
+                            painterResource(R.drawable.ic_download),
+                            stringResource(R.string.area_open),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

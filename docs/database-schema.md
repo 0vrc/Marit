@@ -1,6 +1,6 @@
 # Database schema
 
-Room 3 stores the user's places and regions. DataStore holds settings. MapLibre keeps its own tile database, which the app does not read directly. A second, read-only SQLite file holds the place index.
+Room 3 stores the user's places. DataStore holds settings. MapLibre keeps its own database of tiles and offline areas, `files/mbgl-offline.db`, which the app reads only through MapLibre. A second, read-only SQLite file holds the place index.
 
 ## User database
 
@@ -22,20 +22,6 @@ erDiagram
     int sort_order
     long created_at
   }
-  OFFLINE_REGION {
-    long id PK
-    string name
-    string provider
-    double north
-    double south
-    double east
-    double west
-    int max_zoom
-    long maplibre_region_id "nullable"
-    string status
-    long bytes
-    long created_at
-  }
   RECENT_SEARCH {
     long id PK
     string label
@@ -53,9 +39,8 @@ erDiagram
 | No `zone_chosen_by_user` yet | There is no zone chooser yet, so the engine always chooses |
 | No `clock_order` | Every saved place is a clock, so `sort_order` is the clock order |
 | `place_group.name` is unique, and `group_id` is `ON DELETE SET NULL` | Deleting a group keeps its places. A group left empty by a delete or edit is removed in the same transaction |
-| `west` can exceed `east` | Regions may cross the 180° meridian |
+| No table for offline areas | MapLibre's region list holds each area's name, detail, bounds and id as JSON metadata. A second record could disagree with it after a crash or a restored backup |
 | No position history table | The app does not keep GPS history |
-| `status` records only lasting states | Live progress comes from MapLibre. Startup compares both and repairs differences |
 | Recent searches keep the newest 20 | Enough to be useful, and easy to clear. The table is not built yet |
 
 ## Settings in DataStore

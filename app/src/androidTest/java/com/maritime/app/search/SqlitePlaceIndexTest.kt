@@ -3,6 +3,7 @@ package com.maritime.app.search
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.Locale
+import com.maritime.app.regions.RegionBounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -55,5 +56,12 @@ class SqlitePlaceIndexTest {
             assertNotNull(it, index.find(it))
         }
         assertTrue(index.find("qzxv")!!.isEmpty())
+    }
+
+    @Test
+    fun largestPlaceInAnArea_alsoAcrossThe180Meridian() {
+        assertEquals("Cebu City", index.largestPlaceIn(RegionBounds(10.15, 123.7, 10.45, 124.1)))
+        assertEquals("Labasa", index.largestPlaceIn(RegionBounds(-17.0, 179.2, -16.3, -179.8)))
+        assertEquals(null, index.largestPlaceIn(RegionBounds(-40.0, -120.0, -39.0, -119.0)))
     }
 }

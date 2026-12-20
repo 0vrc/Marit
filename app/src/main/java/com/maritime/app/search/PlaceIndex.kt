@@ -4,6 +4,8 @@ import android.content.Context
 import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import com.maritime.app.regions.AreaNamer
+import com.maritime.app.regions.RegionBounds
 import java.io.File
 import java.io.IOException
 import java.text.Normalizer
@@ -27,7 +29,7 @@ fun interface PlaceIndex {
 }
 
 /** Reads `assets/search/places.db`, which `tools/search/build_index.py` builds. */
-class SqlitePlaceIndex(private val context: Context) : PlaceIndex {
+class SqlitePlaceIndex(private val context: Context) : PlaceIndex, AreaNamer {
     private val database by lazy {
         SQLiteDatabase.openDatabase(install().path, null, SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS)
     }
@@ -53,6 +55,28 @@ class SqlitePlaceIndex(private val context: Context) : PlaceIndex {
             failed(e)
         } catch (e: IOException) {
             failed(e)
+        }
+    }
+
+    override fun largestPlaceIn(bounds: RegionBounds): String? {
+        val (south, west, north, east) = bounds
+        val eastOfWest = "longitude >= CAST(?3 AS REAL)"
+        val westOfEast = "longitude <= CAST(?4 AS REAL)"
+        return try {
+            // Reads every row, which is fine once for each download.
+            database.rawQuery(
+                """SELECT name FROM place WHERE kind != ${PlaceKind.Country.ordinal}
+                    AND latitude BETWEEN CAST(?1 AS REAL) AND CAST(?2 AS REAL)
+                    AND ($eastOfWest ${if (west > east) "OR" else "AND"} $westOfEast)
+                    ORDER BY score DESC LIMIT 1""",
+                arrayOf(south.toString(), north.toString(), west.toString(), east.toString()),
+            ).use { if (it.moveToFirst()) it.getString(0) else null }
+        } catch (e: SQLException) {
+            failed(e)
+            null
+        } catch (e: IOException) {
+            failed(e)
+            null
         }
     }
 

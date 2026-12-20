@@ -1,11 +1,13 @@
 package com.maritime.app.regions
 
+import com.maritime.app.map.MapTile
 import com.maritime.app.map.latitudeAt
 import com.maritime.app.map.normalizeLongitude
 import kotlin.math.PI
 import kotlin.math.asinh
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.tan
 
@@ -15,6 +17,9 @@ object MapProvider {
     const val MAX_BYTES = 50_000_000L
     const val MAX_PARALLEL_REQUESTS = 4
     const val MAX_ZOOM = 14
+
+    /** The same address as in the map styles. A saved tile is found again by its address. */
+    const val TILES = "https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf"
 }
 
 /** Degrees. [west] is greater than [east] when the area crosses the 180° meridian. */
@@ -23,6 +28,22 @@ data class RegionBounds(val south: Double, val west: Double, val north: Double, 
         require(south in -90.0..90.0 && north in -90.0..90.0 && south <= north) { "Latitudes out of range or order" }
         require(west in -180.0..180.0 && east in -180.0..180.0) { "Longitudes out of range" }
     }
+
+    /** MapLibre refuses an area that crosses the 180° meridian, so such an area is saved as the part on each side. */
+    fun halves(): List<RegionBounds> = if (west > east) listOf(copy(east = 180.0), copy(west = -180.0)) else listOf(this)
+
+    fun hasLongitude(longitude: Double): Boolean = if (west > east) longitude >= west || longitude <= east else longitude in west..east
+
+    /** For an area on one side of the 180° meridian. Sharing only an edge does not count, as in [estimateRegion]. */
+    fun overlaps(tile: MapTile): Boolean {
+        val (tileWest, tileSouth, tileEast, tileNorth) = tile.bounds()
+        return tileWest < east && tileEast > west && tileSouth < north && tileNorth > south
+    }
+
+    /** The zoom at which the area is about 300 dp wide, so all of it shows on a phone. */
+    fun zoomToFit(): Double = log2(300.0 / 512.0 * 360.0 / (if (west > east) east + 360.0 - west else east - west).coerceAtLeast(0.001)).coerceIn(1.0, 16.0)
+
+    val centreLongitude: Double get() = normalizeLongitude(west + (if (west > east) east + 360.0 - west else east - west) / 2)
 }
 
 /** The area inside a frame around the centre of a map that points north. MapLibre draws the world 512 dp wide at zoom 0. */

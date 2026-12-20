@@ -37,7 +37,6 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
-import org.maplibre.android.module.http.HttpRequestUtil
 import org.maplibre.android.tile.TileOperation
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -62,7 +61,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -110,9 +108,7 @@ fun MapHost(
 ) {
     val context = LocalContext.current
     val mapView = remember {
-        MapLibre.getInstance(context)
-        // MapLibre logs the address of every tile, which tells what area the user looks at.
-        HttpRequestUtil.setLogEnabled(false)
+        setUpMapLibre(context)
         MapView(context).also { it.onCreate(null) }
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
