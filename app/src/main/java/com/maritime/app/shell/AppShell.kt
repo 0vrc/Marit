@@ -2,6 +2,13 @@ package com.maritime.app.shell
 
 import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -83,6 +92,8 @@ import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.launch
 
+private const val TAB_FADE_MS = 150
+
 enum class Destination(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Map(R.string.tab_map, R.drawable.ic_tab_map),
     Places(R.string.tab_places, R.drawable.ic_tab_places),
@@ -113,11 +124,15 @@ fun MariTimeApp(
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     LaunchedEffect(places) {
         places.events.collect { event ->
             launch {
                 when (event) {
-                    is PlacesEvent.Saved -> snackbar.showSnackbar(resources.getString(R.string.place_saved, event.name))
+                    is PlacesEvent.Saved -> {
+                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                        snackbar.showSnackbar(resources.getString(R.string.place_saved, event.name))
+                    }
                     PlacesEvent.Failed -> snackbar.showSnackbar(resources.getString(R.string.place_save_failed))
                     is PlacesEvent.Deleted -> {
                         val result = snackbar.showSnackbar(
@@ -253,9 +268,22 @@ fun MariTimeApp(
                 cacheClears = cacheClears,
                 onSettings = { showingSettings = true },
             )
-            if (!onMap) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    when (current) {
+            // The old tab stays underneath until the new one covers it, so the map never shows through.
+            AnimatedContent(
+                current,
+                Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val change = if (targetState == Destination.Map) {
+                        EnterTransition.None togetherWith fadeOut(tween(TAB_FADE_MS))
+                    } else {
+                        fadeIn(tween(TAB_FADE_MS)) togetherWith ExitTransition.KeepUntilTransitionsFinished
+                    }
+                    change using null
+                },
+                label = "tab",
+            ) { tab ->
+                if (tab != Destination.Map) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    when (tab) {
                         Destination.Places -> if (comparing) {
                             CompareTab(places, clock, onClose = { comparing = false })
                         } else {

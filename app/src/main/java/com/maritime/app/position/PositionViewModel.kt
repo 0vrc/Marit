@@ -40,11 +40,12 @@ class PositionViewModel(
 ) : ViewModel() {
     private data class Gate(val permitted: Boolean, val denied: Boolean, val enabled: Boolean)
 
-    private data class Located(val fix: Fix, val zone: PointZone)
+    private data class Located(val fix: Fix, val zone: PointZone, val movement: Movement)
 
     private val gate = MutableStateFlow(Gate(source.hasPermission(), denied = false, enabled = source.isLocationEnabled()))
     private val active = MutableStateFlow(false)
     private val located = MutableStateFlow<Located?>(null)
+    private val tracker = MovementTracker()
     private val searchingSince = MutableStateFlow<Instant>(clock.instant())
 
     val state: StateFlow<PositionUiState> = combine(gate, located, searchingSince, store.value) { gate, located, since, setting ->
@@ -63,6 +64,7 @@ class PositionViewModel(
                 .collectLatest { run ->
                     if (!run) return@collectLatest
                     searchingSince.value = clock.instant()
+                    tracker.reset()
                     source.updates()
                         .catch { error ->
                             if (error is CancellationException) throw error
@@ -70,8 +72,9 @@ class PositionViewModel(
                             refresh()
                         }
                         .collectLatest { fix ->
+                            val movement = tracker.update(fix, clock.instant())
                             val zone = withContext(worker) { lookup.at(fix.latitude, fix.longitude, clock.instant()) }
-                            located.value = Located(fix, zone)
+                            located.value = Located(fix, zone, movement)
                         }
                 }
         }
@@ -105,7 +108,7 @@ class PositionViewModel(
     private fun position(gate: Gate, located: Located?, since: Instant): PositionState = when {
         !gate.permitted -> if (gate.denied) PositionState.Denied else PositionState.NeedsPermission
         !gate.enabled -> PositionState.LocationOff
-        located != null -> PositionState.Located(located.fix, located.zone)
+        located != null -> PositionState.Located(located.fix, located.zone, located.movement)
         else -> PositionState.Searching(since)
     }
 

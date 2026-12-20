@@ -36,12 +36,19 @@ enum class CoordinateFormat(@StringRes val label: Int) {
     Decimal(R.string.coordinates_decimal),
 }
 
+enum class SpeedUnit(@StringRes val label: Int, @StringRes val short: Int, val perMetrePerSecond: Float) {
+    Knots(R.string.speed_unit_knots, R.string.speed_short_knots, 1.943844f),
+    KilometresPerHour(R.string.speed_unit_kmh, R.string.speed_short_kmh, 3.6f),
+    MilesPerHour(R.string.speed_unit_mph, R.string.speed_short_mph, 2.236936f),
+}
+
 data class AppSettings(
     val theme: ThemeChoice = ThemeChoice.Dark,
     val timeFormat: TimeFormat = TimeFormat.System,
     val coordinates: CoordinateFormat = CoordinateFormat.Minutes,
     /** False stops every map request, downloads included. */
     val onlineMap: Boolean = true,
+    val speedUnit: SpeedUnit = SpeedUnit.Knots,
 )
 
 val LocalAppSettings = staticCompositionLocalOf { AppSettings() }
@@ -78,6 +85,7 @@ class DataStoreAppSettings(private val store: DataStore<Preferences>) : AppSetti
             it[THEME] = new.theme.name
             it[TIME_FORMAT] = new.timeFormat.name
             it[COORDINATES] = new.coordinates.name
+            it[SPEED_UNIT] = new.speedUnit.name
             it[ONLINE_MAP] = new.onlineMap
         }
     }
@@ -88,6 +96,7 @@ class DataStoreAppSettings(private val store: DataStore<Preferences>) : AppSetti
             theme = prefs[THEME].toChoice(default.theme),
             timeFormat = prefs[TIME_FORMAT].toChoice(default.timeFormat),
             coordinates = prefs[COORDINATES].toChoice(default.coordinates),
+            speedUnit = prefs[SPEED_UNIT].toChoice(default.speedUnit),
             onlineMap = prefs[ONLINE_MAP] ?: default.onlineMap,
         )
     }
@@ -99,6 +108,7 @@ class DataStoreAppSettings(private val store: DataStore<Preferences>) : AppSetti
         val THEME = stringPreferencesKey("theme")
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val COORDINATES = stringPreferencesKey("coordinates")
+        val SPEED_UNIT = stringPreferencesKey("speed_unit")
         val ONLINE_MAP = booleanPreferencesKey("online_map")
     }
 }

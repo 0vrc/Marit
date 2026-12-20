@@ -45,6 +45,7 @@ import com.maritime.app.map.formatOffset
 import com.maritime.app.map.normalizeLongitude
 import com.maritime.app.map.withSmallDayPeriod
 import com.maritime.app.settings.LocalAppSettings
+import com.maritime.app.settings.SpeedUnit
 import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
 import com.maritime.app.ui.theme.mapColors
@@ -133,6 +134,7 @@ private fun LocatedContent(
     CoordinatesCard(fix, now, actions.onCopy)
     LocalTimeCard(position.zone, now, deviceOffsetSeconds, is24Hour, locale)
     ClocksCard(ship, now, deviceOffsetSeconds, is24Hour, locale, startOffset = zoneOffset(position.zone), actions.onSetShipTime)
+    MovementCard(if (fix.isStale(now)) Movement.Unknown else position.movement, LocalAppSettings.current.speedUnit)
     Text(
         stringResource(R.string.position_not_for_navigation),
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -255,6 +257,56 @@ private fun ClocksCard(
         ShipTimeDialog(current = ship.setting, startOffset = startOffset, onSet = onSet, onDismiss = { editing = false })
     }
 }
+
+@Composable
+private fun MovementCard(movement: Movement, unit: SpeedUnit) {
+    val speed = when (movement) {
+        is Movement.Moving -> formatSpeed(movement.speedMetersPerSecond, unit)
+        // A slow drift also counts as stationary, so a plain zero would be untrue.
+        Movement.Stationary -> stringResource(R.string.movement_speed_under, formatSpeed(MovementTracker.START_SPEED, unit))
+        Movement.Unknown -> stringResource(R.string.movement_unknown)
+    }
+    val course = (movement as? Movement.Moving)?.courseDegrees
+    val courseText = course?.let(::formatCourse) ?: "\u2013"
+    val courseWords = when {
+        course != null -> null
+        movement == Movement.Stationary -> stringResource(R.string.movement_course_none)
+        else -> stringResource(R.string.movement_course_unknown)
+    }
+    Panel {
+        Text(
+            stringResource(
+                when (movement) {
+                    is Movement.Moving -> R.string.movement_moving
+                    Movement.Stationary -> R.string.movement_stationary
+                    Movement.Unknown -> R.string.movement_unknown
+                },
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ClockRow(stringResource(R.string.movement_speed), null) {
+            Text(speed, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+        }
+        ClockRow(stringResource(R.string.movement_course), null) {
+            Text(
+                courseText,
+                if (courseWords != null) Modifier.semantics { contentDescription = courseWords } else Modifier,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        Text(stringResource(R.string.movement_source), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun formatSpeed(metersPerSecond: Float, unit: SpeedUnit): String =
+    stringResource(
+        R.string.movement_speed_value,
+        String.format(LocalConfiguration.current.locales[0], "%.1f", metersPerSecond * unit.perMetrePerSecond),
+        stringResource(unit.short),
+    )
 
 @Composable
 private fun ClockRow(label: String, basis: String?, trailing: @Composable RowScope.() -> Unit) {

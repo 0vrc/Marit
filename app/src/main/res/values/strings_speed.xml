@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setting_speed">Speed unit</string>
+    <string name="speed_unit_knots">Knots</string>
+    <string name="speed_unit_kmh">Kilometres per hour</string>
+    <string name="speed_unit_mph">Miles per hour</string>
+    <string name="speed_short_knots">kn</string>
+    <string name="speed_short_kmh">km/h</string>
+    <string name="speed_short_mph">mph</string>
+    <string name="movement_source">Estimated from phone GPS</string>
+    <string name="movement_moving">Moving</string>
+    <string name="movement_stationary">Stationary</string>
+    <string name="movement_unknown">Unknown</string>
+    <string name="movement_speed">Speed</string>
+    <string name="movement_course">Course</string>
+    <string name="movement_course_none">Course not available while stationary</string>
+    <string name="movement_course_unknown">Course unknown</string>
+    <string name="movement_speed_under">Under %1$s</string>
+    <string name="movement_speed_value">%1$s %2$s</string>
+</resources>

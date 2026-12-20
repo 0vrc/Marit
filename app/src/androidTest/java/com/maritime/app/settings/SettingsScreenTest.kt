@@ -43,6 +43,13 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun speedUnit_canBeChanged() {
+        compose.onNodeWithText("Speed unit").performScrollTo().performClick()
+        compose.onNodeWithText("Kilometres per hour").performClick()
+        assertEquals(AppSettings(speedUnit = SpeedUnit.KilometresPerHour), settings)
+    }
+
+    @Test
     fun onlineMap_canBeTurnedOff() {
         compose.onNodeWithText("Online map").performScrollTo().assertIsOn().performClick()
         compose.onNodeWithText("Online map").assertIsOff()

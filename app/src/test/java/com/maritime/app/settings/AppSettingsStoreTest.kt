@@ -27,13 +27,21 @@ class AppSettingsStoreTest {
         val store = DataStoreAppSettings(file(first))
         assertEquals(AppSettings(ThemeChoice.Dark, TimeFormat.System, CoordinateFormat.Minutes, onlineMap = true), store.value.first())
         // One write only: DataStore cannot replace its file on Windows.
-        store.update { it.copy(ThemeChoice.Light, TimeFormat.Hours12, CoordinateFormat.Decimal, onlineMap = false) }
+        store.update { it.copy(ThemeChoice.Light, TimeFormat.Hours12, CoordinateFormat.Decimal, onlineMap = false, speedUnit = SpeedUnit.MilesPerHour) }
         first.cancelAndJoin()
 
         val second = Job()
-        val expected = AppSettings(ThemeChoice.Light, TimeFormat.Hours12, CoordinateFormat.Decimal, onlineMap = false)
+        val expected = AppSettings(ThemeChoice.Light, TimeFormat.Hours12, CoordinateFormat.Decimal, onlineMap = false, speedUnit = SpeedUnit.MilesPerHour)
         assertEquals(expected, DataStoreAppSettings(file(second)).value.first())
         second.cancelAndJoin()
+    }
+
+    @Test
+    fun speedUnitConvertsFromMetresPerSecond() {
+        assertEquals(19.44f, 10f * SpeedUnit.Knots.perMetrePerSecond, 0.01f)
+        assertEquals(SpeedUnit.Knots, AppSettings().speedUnit)
+        assertEquals(36f, 10f * SpeedUnit.KilometresPerHour.perMetrePerSecond, 0.001f)
+        assertEquals(22.37f, 10f * SpeedUnit.MilesPerHour.perMetrePerSecond, 0.01f)
     }
 
     @Test

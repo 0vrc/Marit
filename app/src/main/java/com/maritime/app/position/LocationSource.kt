@@ -75,7 +75,13 @@ class PlatformLocationSource(context: Context) : LocationSource {
         }
     }?.also { _lastFix.value = it }
 
-    private fun Location.toFix() = Fix(latitude, longitude, if (hasAccuracy()) accuracy else null, Instant.ofEpochMilli(time))
+    private fun Location.toFix() = Fix(
+        latitude, longitude, if (hasAccuracy()) accuracy else null, Instant.ofEpochMilli(time),
+        speedMps = if (hasSpeed()) speed else null,
+        speedAccuracyMps = if (hasSpeedAccuracy()) speedAccuracyMetersPerSecond else null,
+        bearingDegrees = if (hasBearing()) bearing else null,
+        bearingAccuracyDegrees = if (hasBearingAccuracy()) bearingAccuracyDegrees else null,
+    )
 
     private companion object {
         const val UPDATE_INTERVAL_MS = 1000L

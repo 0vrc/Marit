@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.maritime.app.R
+import com.maritime.app.licences.LicencesScreen
 import com.maritime.app.ui.ScreenTitle
 
 @Composable
@@ -53,17 +54,19 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var showingCredits by rememberSaveable { mutableStateOf(false) }
+    var showingLicences by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     BackHandler(onBack = onClose)
 
-    // The credits cover this page, so a screen reader must not reach it.
-    Page(R.string.settings_title, R.string.settings_close, onClose, if (showingCredits) modifier.clearAndSetSemantics {} else modifier) {
+    // The credits and the licences cover this page, so a screen reader must not reach it.
+    Page(R.string.settings_title, R.string.settings_close, onClose, if (showingCredits || showingLicences) modifier.clearAndSetSemantics {} else modifier) {
         Section(R.string.settings_display)
         ChoiceRow(R.string.setting_theme, ThemeChoice.entries, settings.theme, { it.label }) { picked -> onChange { it.copy(theme = picked) } }
         ChoiceRow(R.string.setting_time, TimeFormat.entries, settings.timeFormat, { it.label }) { picked -> onChange { it.copy(timeFormat = picked) } }
         ChoiceRow(R.string.setting_coordinates, CoordinateFormat.entries, settings.coordinates, { it.label }) { picked ->
             onChange { it.copy(coordinates = picked) }
         }
+        ChoiceRow(R.string.setting_speed, SpeedUnit.entries, settings.speedUnit, { it.label }) { picked -> onChange { it.copy(speedUnit = picked) } }
         Section(R.string.settings_map)
         Row(
             Modifier.fillMaxWidth()
@@ -77,6 +80,7 @@ fun SettingsScreen(
         LinkRow(stringResource(R.string.areas_title), stringResource(R.string.areas_detail), onOfflineAreas)
         Section(R.string.settings_about)
         LinkRow(stringResource(R.string.credits_title), stringResource(R.string.credits_detail), { showingCredits = true })
+        LinkRow(stringResource(R.string.licences_title), stringResource(R.string.licences_detail), { showingLicences = true })
         LinkRow(
             stringResource(R.string.delete_all),
             stringResource(R.string.delete_all_detail),
@@ -86,6 +90,7 @@ fun SettingsScreen(
     }
 
     if (showingCredits) CreditsScreen(onClose = { showingCredits = false })
+    if (showingLicences) LicencesScreen(onClose = { showingLicences = false })
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },

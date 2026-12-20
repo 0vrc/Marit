@@ -5,7 +5,17 @@ import com.maritime.app.map.ZoneTime
 import java.time.Duration
 import java.time.Instant
 
-data class Fix(val latitude: Double, val longitude: Double, val accuracyMeters: Float?, val time: Instant)
+data class Fix(
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Float?,
+    val time: Instant,
+    val speedMps: Float? = null,
+    val speedAccuracyMps: Float? = null,
+    /** Degrees from true north. */
+    val bearingDegrees: Float? = null,
+    val bearingAccuracyDegrees: Float? = null,
+)
 
 private val STALE_AFTER = Duration.ofSeconds(30)
 
@@ -16,7 +26,7 @@ sealed interface PositionState {
     data object Denied : PositionState
     data object LocationOff : PositionState
     data class Searching(val since: Instant) : PositionState
-    data class Located(val fix: Fix, val zone: PointZone) : PositionState
+    data class Located(val fix: Fix, val zone: PointZone, val movement: Movement = Movement.Unknown) : PositionState
 }
 
 sealed interface OperationalTime {
