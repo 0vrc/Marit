@@ -37,10 +37,12 @@ MapLibre's `OfflineManager` downloads and stores region tiles. The app adds the 
 
 Before a download, the app:
 
-1. Counts the tiles for the chosen area and zoom. This count is exact.
-2. Estimates the size from average tile sizes per zoom, and labels it as an estimate.
+1. Counts the tiles for the chosen area and zoom. This count is exact: a device test compares it with MapLibre's own.
+2. Estimates the size as a range, such as "1 to 6 MB", and labels it as an estimate. Tiles of different ports differ up to 40 times in size, so one average would mislead. Tested on 60 ports the range was not built from, 91% of 540 sizes fell inside it and 1% came out larger. `tools/regions/measure_tile_sizes.py` rebuilds the numbers.
 3. Checks free storage, keeping 200 MB spare.
 4. Blocks areas over 3,000 tiles and suggests a lower detail level or a smaller area.
+
+An area that crosses the 180° meridian is saved as two MapLibre regions, one on each side, because MapLibre refuses bounds that cross it. The user sees one region, and the tile limit applies to both halves together.
 
 During a download, the app allows 4 parallel requests, watches the byte count and stops before 50 MB.
 

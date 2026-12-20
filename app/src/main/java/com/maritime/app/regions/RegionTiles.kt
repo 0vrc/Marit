@@ -1,0 +1,63 @@
+package com.maritime.app.regions
+
+import kotlin.math.PI
+import kotlin.math.asinh
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.tan
+
+/** OpenFreeMap's limits for one offline download. Sources and terms are in docs/map-provider-evaluation.md. */
+object MapProvider {
+    const val MAX_TILES = 3_000
+    const val MAX_BYTES = 50_000_000L
+    const val MAX_PARALLEL_REQUESTS = 4
+    const val MAX_ZOOM = 14
+}
+
+/** Degrees. [west] is greater than [east] when the area crosses the 180° meridian. */
+data class RegionBounds(val south: Double, val west: Double, val north: Double, val east: Double) {
+    init {
+        require(south in -90.0..90.0 && north in -90.0..90.0 && south <= north) { "Latitudes out of range or order" }
+        require(west in -180.0..180.0 && east in -180.0..180.0) { "Longitudes out of range" }
+    }
+}
+
+/** [tiles] is exact. The size is a range, because a tile of a city can hold 40 times as much as a tile of open coast. */
+data class RegionEstimate(val tiles: Int, val lowBytes: Long, val highBytes: Long) {
+    val withinTileLimit: Boolean get() = tiles <= MapProvider.MAX_TILES
+    val mayReachSizeLimit: Boolean get() = highBytes > MapProvider.MAX_BYTES
+}
+
+fun estimateRegion(bounds: RegionBounds, zooms: IntRange): RegionEstimate {
+    require(!zooms.isEmpty() && zooms.first >= 0 && zooms.last <= MapProvider.MAX_ZOOM) { "No tiles at zoom $zooms" }
+    val counts = zooms.associateWith { tileCount(bounds, it) }
+    return RegionEstimate(
+        tiles = counts.values.sum(),
+        lowBytes = counts.entries.sumOf { (zoom, count) -> count * LOW_TILE_BYTES[zoom] },
+        highBytes = counts.entries.sumOf { (zoom, count) -> count * HIGH_TILE_BYTES[zoom] },
+    )
+}
+
+/** An area that ends exactly on a tile edge does not include the next tile, as in MapLibre. */
+private fun tileCount(bounds: RegionBounds, zoom: Int): Int {
+    val perSide = 1 shl zoom
+    val acrossWorld = if (bounds.west > bounds.east) perSide else 0
+    val columns = ceil(tileX(bounds.east, perSide)).toInt() - floor(tileX(bounds.west, perSide)).toInt() + acrossWorld
+    val rows = ceil(tileY(bounds.south, perSide)).toInt() - floor(tileY(bounds.north, perSide)).toInt()
+    // At low zooms both sides of the 180° meridian can fall in the same column.
+    return columns.coerceIn(1, perSide) * rows.coerceAtLeast(1)
+}
+
+private fun tileX(longitude: Double, perSide: Int): Double = (longitude + 180.0) / 360.0 * perSide
+
+/** Web Mercator ends at about 85° north and south, so latitudes past that count as its edge. */
+private fun tileY(latitude: Double, perSide: Int): Double =
+    ((1.0 - asinh(tan(latitude * PI / 180.0)) / PI) / 2.0 * perSide).coerceIn(0.0, perSide.toDouble())
+
+// Bytes for one tile at zooms 0 to 14: the 10th and 95th percentile around 60 ports, from tools/regions/measure_tile_sizes.py.
+private val LOW_TILE_BYTES = longArrayOf(
+    49_100, 107_800, 372_400, 168_200, 67_400, 49_300, 39_900, 35_100, 21_600, 14_700, 8_300, 4_900, 2_900, 1_700, 1_000,
+)
+private val HIGH_TILE_BYTES = longArrayOf(
+    49_100, 128_200, 845_400, 654_200, 478_000, 284_300, 170_600, 173_700, 147_300, 147_500, 88_800, 58_200, 50_100, 33_500, 43_600,
+)
