@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.maritime.app.R
 import com.maritime.app.ui.ScreenTitle
+import com.maritime.app.ui.listWidth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -64,7 +65,7 @@ fun LicencesScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     BackHandler { if (open != null) openKey = null else onClose() }
 
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding()) {
+        Column(Modifier.safeDrawingPadding().listWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton({ if (open != null) openKey = null else onClose() }, Modifier.padding(start = 8.dp)) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.licences_close))

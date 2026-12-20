@@ -56,6 +56,7 @@ import com.maritime.app.map.formatOffset
 import com.maritime.app.map.withSmallDayPeriod
 import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
+import com.maritime.app.ui.listWidth
 import com.maritime.app.ui.theme.mapColors
 import java.time.Duration
 import java.time.Instant

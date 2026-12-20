@@ -91,7 +91,7 @@ No screen is more than two steps from a main destination.
 Order from top to bottom: coordinates with copy, local time with its basis, UTC, operational time if set, speed and course, accuracy and fix age, zone.
 
 - Speed and course carry the label "Estimated from phone GPS".
-- While stationary, course shows a dash.
+- While stationary, course shows a dash and speed shows "Under 1.9 kn", because a slow drift also counts as stationary.
 - A fix older than 30 seconds turns to the warning colour and shows its age.
 - One line at the bottom reads "Not for navigation".
 

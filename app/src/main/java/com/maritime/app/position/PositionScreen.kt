@@ -48,6 +48,7 @@ import com.maritime.app.settings.LocalAppSettings
 import com.maritime.app.settings.SpeedUnit
 import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
+import com.maritime.app.ui.listWidth
 import com.maritime.app.ui.theme.mapColors
 import java.time.Duration
 import java.time.Instant
@@ -77,7 +78,7 @@ fun PositionScreen(
     modifier: Modifier = Modifier,
     is24Hour: Boolean = use24Hour(),
 ) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.listWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ScreenTitle(R.string.tab_position, Modifier.weight(1f))
             IconButton(actions.onSettings, Modifier.padding(end = 8.dp)) {

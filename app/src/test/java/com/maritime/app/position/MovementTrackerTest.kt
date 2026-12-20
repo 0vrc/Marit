@@ -15,9 +15,10 @@ class MovementTrackerTest {
         accuracy: Float? = 8f,
         ageSeconds: Long = 0,
         speedAccuracy: Float? = null,
+        at: Instant = now,
     ) = tracker.update(
-        Fix(1.0, 2.0, accuracy, now.minusSeconds(ageSeconds), speed, speedAccuracy, bearing),
-        now,
+        Fix(1.0, 2.0, accuracy, at.minusSeconds(ageSeconds), speed, speedAccuracy, bearing),
+        at,
     )
 
     @Test
@@ -70,6 +71,18 @@ class MovementTrackerTest {
     @Test
     fun missingSpeed_isUnknown() {
         assertEquals(Movement.Unknown, feed(null, 90f))
+    }
+
+    @Test
+    fun fixesWithoutSpeedInBetween_keepTheLastAnswerForTenSeconds() {
+        val moving = Movement.Moving(5f, 90)
+        for (second in 0L..8L step 2) {
+            assertEquals(moving, feed(5f, 90f, at = now.plusSeconds(second)))
+            assertEquals(moving, feed(null, at = now.plusSeconds(second + 1)))
+        }
+        assertEquals(moving, feed(null, at = now.plusSeconds(18)))
+        assertEquals(Movement.Unknown, feed(null, at = now.plusSeconds(19)))
+        assertEquals(Movement.Stationary, feed(0.2f, at = now.plusSeconds(20)))
     }
 
     @Test

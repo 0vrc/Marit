@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.maritime.app.R
 import com.maritime.app.licences.LicencesScreen
 import com.maritime.app.ui.ScreenTitle
+import com.maritime.app.ui.listWidth
 
 @Composable
 fun SettingsScreen(
@@ -122,7 +123,7 @@ private fun CreditsScreen(onClose: () -> Unit) {
 @Composable
 private fun Page(@StringRes title: Int, @StringRes close: Int, onClose: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding()) {
+        Column(Modifier.safeDrawingPadding().listWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClose, Modifier.padding(start = 8.dp)) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(close))

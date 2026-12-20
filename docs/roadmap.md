@@ -127,7 +127,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 |---|---|---|---|
 | 7.1 Permission flow and location button | M | POS-1, 5 | Done 2026-12-19 on API 26. Scenarios 5 and 6 pass. The denied screen opens the search for manual entry. `dumpsys location` showed the GPS listener only while Position was open and in front. The API 37 system button sheet not seen |
 | 7.2 Position screen and operational time | M | POS-1, 4, TIME-6 | Done 2026-12-19. Every state has a unit test; ship's time persisted across a restart on API 26 |
-| 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest |
+| 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest. Built 2026-12-20 with unit and screen tests. The real route is open |
 | 7.4 Continuous tracking service | M | POS-6 | Starts and stops only by the user. Droppable |
 
 Needs a physical phone for 7.3 and 7.4.
@@ -156,11 +156,11 @@ Needs a physical phone for 7.3 and 7.4.
 
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
-| 10.1 Settings and data deletion | M | SET-1 to 5 | Done 2026-12-20. On API 26 deletion left no file and no location permission, and the app sent nothing with the online map off, also after a restart. Distance and speed units wait for 7.3, because nothing shows them. Recent searches are cleared on the search screen |
+| 10.1 Settings and data deletion | M | SET-1 to 5 | Done 2026-12-20. On API 26 deletion left no file and no location permission, and the app sent nothing with the online map off, also after a restart. The speed unit came with 7.3. No distance unit, because nothing shows a distance. Recent searches are cleared on the search screen |
 | 10.2 Onboarding and empty states | S | Screens | Done 2026-12-20. Scenario 2 passes on API 26 with the network off: welcome, world map, times and search. The empty screens already existed and each names its next step. No new user has tried it |
-| 10.3 Motion, haptics, reduced motion | M | Interaction | Nothing moves when animation is off |
-| 10.4 Large screens and landscape | M | NFR-7 | Usable from 320 dp to 1,280 dp wide |
-| 10.5 Accessibility pass | M | NFR-5 | Every task works with TalkBack |
+| 10.3 Motion, haptics, reduced motion | M | Interaction | Done 2026-12-20. With animations off the map jumps to a search result on API 26. Nobody has felt the haptic ticks yet |
+| 10.4 Large screens and landscape | M | NFR-7 | Done 2026-12-20. Map, Places, Compare, Position, Settings, licences and search seen on API 26 at 320 dp with double text, at 1,280 dp and in landscape. Offline areas only in tests |
+| 10.5 Accessibility pass | M | NFR-5 | Every task works with TalkBack. Labels, states and target sizes are tested. Nobody has used TalkBack yet |
 
 **Gate 3.** You use the app and approve it as feature complete.
 

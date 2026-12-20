@@ -20,18 +20,18 @@ Phones have no hover. With a mouse or stylus, hovering previews the time under t
 
 ## Haptics
 
-Use one light tick when the zone under the crosshair changes, and one when a place is saved. Haptics follow the system setting and can be turned off.
+Use one light tick when the zone under the crosshair changes, and one when a place is saved. Zone ticks come at most twice a second. Haptics follow the system setting.
 
 ## Motion
 
 | Change | Duration | Style |
 |---|---|---|
 | Press feedback | 100 ms | Fade |
-| Panel open or close | 250 ms | Follows the finger, then eases out |
+| Panel open or close | None | At once. A slide resized the map on every frame and stuttered (measured 2026-12-20) |
 | Tab change | 150 ms | Cross-fade |
 | Camera to a search result | 600 to 1,200 ms by distance | Ease in and out. Any touch cancels it |
 | Offline chip | 200 ms | Fade |
-| Theme change | 200 ms | Cross-fade. The map style swaps underneath |
+| Theme change | None | At once |
 | GPS marker pulse | 2,000 ms | Only while searching. Stops on a fix |
 | Clock digits | None | Digits change at once |
 

@@ -107,7 +107,7 @@ Each screen has one `ViewModel` that exposes one immutable state through `StateF
 
 `LocationManager` supplies GPS fixes while the Position screen or the map locator is visible. `LocationSource` turns fixes into a `PositionState`: no permission, location off, searching, fix, or stale fix.
 
-Movement has three states: moving, stationary and unknown. The rule uses reported speed against its reported accuracy, with different thresholds for starting and stopping so that the state does not flicker. Course shows only while moving.
+Movement has three states: moving, stationary and unknown. The rule (`position/Movement.kt`) averages the last five reported speeds. Moving starts at 1.0 m/s and stops below 0.5 m/s, so the state does not flicker. Without a usable speed for ten seconds, or with a fix older than 30 seconds, the state is unknown. Course shows only while moving.
 
 ## Network
 
