@@ -71,13 +71,14 @@ No screen is more than two steps from a main destination.
 
 - Opens after **Download**, from the **Layers** sheet and from the offline chip.
 - Each area is a card with its name, detail, progress or size, and **Pause** or **Resume**, **Show on map** and **Delete**. A problem is said in words on the card.
+- A line at the bottom gives the space the map files take, split into areas and viewed map, with **Clear viewed**, which asks first.
 - **Delete** asks first. It also clears the detail kept from places viewed recently, because MapLibre frees space only that way.
 
 ## States
 
 | Screen | Loading | Empty | Error | Offline |
 |---|---|---|---|---|
-| Map | Overview shows at once | Not applicable | "Map can't be drawn on this device." Times still work | Chip. "Overview only here" outside saved areas |
+| Map | Overview shows at once | Not applicable | "Map can't be drawn on this device." Times still work | Chip. "No detail here" outside saved areas, and where a saved tile is stretched by three zooms or more |
 | Point panel | Last values, dimmed | Not applicable | "No time zone found. Showing UTC" with **Choose zone** | No change |
 | Search | Results appear as you type | "No match. Try a nearby town, or enter coordinates" | "Search data is missing. Reinstall the app" | No change |
 | Places | None. Data is local | "Add a place to see its time here" with **Add place** | Row shows UTC and a warning | No change |

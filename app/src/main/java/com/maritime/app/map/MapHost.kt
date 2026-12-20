@@ -103,7 +103,7 @@ fun MapHost(
     onLocate: () -> Unit = {},
     onLocateError: () -> Unit = {},
     onStyleLoaded: () -> Unit = {},
-    onOnlyOverview: (Boolean) -> Unit = {},
+    onLacksDetail: (Boolean) -> Unit = {},
     choosingArea: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -116,7 +116,7 @@ fun MapHost(
     val move by rememberUpdatedState(onCameraMove)
     val idle by rememberUpdatedState(onCameraIdle)
     val styleLoaded by rememberUpdatedState(onStyleLoaded)
-    val onlyOverview by rememberUpdatedState(onOnlyOverview)
+    val lacksDetail by rememberUpdatedState(onLacksDetail)
     val latestNow by rememberUpdatedState(now)
     val latestPlaces by rememberUpdatedState(savedPlaces)
     val latestGps by rememberUpdatedState(gps)
@@ -150,9 +150,11 @@ fun MapHost(
 
     DisposableEffect(mapView) {
         val onTile = MapView.OnTileActionListener { operation, x, y, zoom, _, _, source ->
-            if (operation == TileOperation.EndParse && source == DETAIL_ID && detailCover.add(MapTile(zoom, x, y))) {
-                map?.style?.getSourceAs<GeoJsonSource>(DETAIL_COVER_ID)?.setGeoJson(coverFeatures(detailCover))
-                map?.let { onlyOverview(detailCover.onlyOverviewAt(it.cameraPosition.toCamera())) }
+            if (operation == TileOperation.EndParse && source == DETAIL_ID) {
+                if (detailCover.add(MapTile(zoom, x, y))) {
+                    map?.style?.getSourceAs<GeoJsonSource>(DETAIL_COVER_ID)?.setGeoJson(coverFeatures(detailCover))
+                }
+                map?.let { lacksDetail(detailCover.lacksDetailAt(it.cameraPosition.toCamera())) }
             }
         }
         mapView.addOnTileActionListener(onTile)
@@ -165,7 +167,7 @@ fun MapHost(
             ready.addOnCameraIdleListener {
                 zoom = ready.cameraPosition.zoom
                 idle(ready.cameraPosition.toCamera())
-                onlyOverview(detailCover.onlyOverviewAt(ready.cameraPosition.toCamera()))
+                lacksDetail(detailCover.lacksDetailAt(ready.cameraPosition.toCamera()))
             }
             val recentre = { point: LatLng ->
                 ready.animateCamera(CameraUpdateFactory.newLatLng(point), RECENTRE_MS)

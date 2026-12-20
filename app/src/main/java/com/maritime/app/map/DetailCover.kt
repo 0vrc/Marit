@@ -1,5 +1,6 @@
 package com.maritime.app.map
 
+import com.maritime.app.regions.MapProvider
 import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.sinh
@@ -29,9 +30,11 @@ fun latitudeAt(y: Double): Double = atan(sinh(PI * (1.0 - 2.0 * y))) * 180.0 / P
 /** The detail tiles loaded so far, without those inside a larger one. The map hides the coarse overview under them. */
 class DetailCover(private val limit: Int = 2_000) {
     private val tiles = LinkedHashSet<MapTile>()
+    private val loaded = LinkedHashSet<MapTile>()
 
     /** True when the covered area changed. */
     fun add(tile: MapTile): Boolean {
+        if (loaded.add(tile) && loaded.size > limit) loaded.remove(loaded.first())
         if (tiles.any { it.contains(tile) }) return false
         tiles.removeAll { tile.contains(it) }
         tiles += tile
@@ -42,12 +45,21 @@ class DetailCover(private val limit: Int = 2_000) {
 
     fun tiles(): List<MapTile> = tiles.toList()
 
-    /** True where the overview is all the map can show. Up to its last zoom the overview is the whole map, so it is never "only" that. */
-    fun onlyOverviewAt(camera: MapCamera): Boolean =
-        camera.zoom >= DETAIL_MIN_ZOOM && tiles.none { it.holds(camera.latitude, normalizeLongitude(camera.longitude)) }
+    /**
+     * True where the map shows the overview, or a tile made for a view at least [COARSE_STEPS] zooms further out, stretched. Up to its
+     * last zoom the overview is the whole map, so nothing is missing there.
+     */
+    fun lacksDetailAt(camera: MapCamera): Boolean {
+        if (camera.zoom < DETAIL_MIN_ZOOM) return false
+        val wanted = minOf(camera.zoom.toInt(), MapProvider.MAX_ZOOM)
+        val longitude = normalizeLongitude(camera.longitude)
+        return loaded.none { it.zoom > wanted - COARSE_STEPS && it.holds(camera.latitude, longitude) }
+    }
 
     companion object {
         /** The detail source's first zoom, set in tools/overview/make_styles.py. */
         const val DETAIL_MIN_ZOOM = 6
+
+        private const val COARSE_STEPS = 3
     }
 }

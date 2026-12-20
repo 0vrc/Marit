@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -28,6 +29,7 @@ class OfflineAreasScreenTest {
         onDelete = { calls += "delete $it" },
         onShowOnMap = { calls += "show ${it.id}" },
         onChooseArea = { calls += "choose" },
+        onClearCache = { calls += "clear" },
     )
 
     private fun area(status: AreaStatus) =
@@ -36,7 +38,7 @@ class OfflineAreasScreenTest {
     private fun show(vararg areas: OfflineArea, online: Boolean = true) = compose.setContent {
         val us = Configuration(LocalConfiguration.current).apply { setLocale(Locale.US) }
         CompositionLocalProvider(LocalConfiguration provides us) {
-            MariTimeTheme { OfflineAreasScreen(areas.toList(), online, actions, onClose = {}) }
+            MariTimeTheme { OfflineAreasScreen(areas.toList(), 2_000_000, online, actions, onClose = {}) }
         }
     }
 
@@ -76,6 +78,18 @@ class OfflineAreasScreenTest {
         show(area(AreaStatus.SizeLimit))
         compose.onNodeWithText("One download can hold 50 MB.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Resume").assertDoesNotExist()
+    }
+
+    @Test
+    fun storage_isTotalledAndClearingAsksFirst() {
+        show(area(AreaStatus.Complete))
+        compose.onNodeWithText("Map files take 3.5 MB").assertIsDisplayed()
+        compose.onNodeWithText("Areas 1.5 MB, viewed map 2 MB").assertIsDisplayed()
+        compose.onNodeWithText("Clear viewed").performClick()
+        compose.onNodeWithText("Your saved areas stay.", substring = true).assertIsDisplayed()
+        assertEquals(emptyList<String>(), calls)
+        compose.onAllNodesWithText("Clear viewed")[1].performClick()
+        assertEquals(listOf("clear"), calls)
     }
 
     @Test

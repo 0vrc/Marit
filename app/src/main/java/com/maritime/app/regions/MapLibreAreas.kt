@@ -8,6 +8,7 @@ import com.maritime.app.map.DetailCover
 import com.maritime.app.map.MapHttp
 import com.maritime.app.map.MapTile
 import com.maritime.app.map.setUpMapLibre
+import java.io.File
 import java.io.IOException
 import java.time.Clock
 import java.util.UUID
@@ -83,6 +84,9 @@ class MapLibreAreas(
     private val _areas = MutableStateFlow<List<OfflineArea>?>(null)
     override val areas: StateFlow<List<OfflineArea>?> = _areas.asStateFlow()
 
+    private val _cacheClears = MutableStateFlow(0)
+    override val cacheClears: StateFlow<Int> = _cacheClears.asStateFlow()
+
     private var known: MutableList<Area>? = null
     private val loading = Mutex()
     private val manager by lazy { OfflineManager.getInstance(context) }
@@ -92,7 +96,6 @@ class MapLibreAreas(
             if (known != null) return@withLock
             withContext(Dispatchers.Default) { System.loadLibrary("maplibre") }
             setUpMapLibre(context)
-            storeStyle()
             val main = Handler(Looper.getMainLooper())
             MapHttp.onTile = { tile, bytes -> main.post { tileArrived(tile, bytes) } }
             val regions = listRegions().mapNotNull { region -> notesOf(region)?.let { it to region } }
@@ -136,6 +139,7 @@ class MapLibreAreas(
         if (area.status == AreaStatus.Downloading || area.status == AreaStatus.Complete) return
         area.status = AreaStatus.Downloading
         area.providerErrors = 0
+        storeStyle()
         area.parts.forEach { part ->
             part.count.forgetWaiting()
             part.region.setObserver(observer(area, part))
@@ -151,7 +155,25 @@ class MapLibreAreas(
         known!!.remove(area)
         publish()
         // MapLibre keeps a deleted region's tiles as cache, so without this the phone gets no space back.
-        clearCache()
+        try {
+            clearCache()
+        } catch (_: IOException) {
+            // The area is gone either way, and the user can still clear the cache by hand.
+        }
+    }
+
+    override suspend fun cacheBytes(): Long = withContext(Dispatchers.Main.immediate) {
+        val saved = known.orEmpty().sumOf { area -> area.parts.sumOf { it.count.storedBytes } }
+        val files = withContext(Dispatchers.IO) {
+            File(context.filesDir, "mbgl-offline.db").length() + (MapHttp.client(context).cache?.size() ?: 0L)
+        }
+        // Two areas that overlap share their tiles, so together they can count for more than the file.
+        (files - saved).coerceAtLeast(0L)
+    }
+
+    override suspend fun clearCache(): Unit = withContext(Dispatchers.Main.immediate) {
+        load()
+        clearViewedTiles()
         withContext(Dispatchers.IO) {
             try {
                 MapHttp.client(context).cache?.evictAll()
@@ -159,6 +181,7 @@ class MapLibreAreas(
                 // Android clears this folder itself when space runs out.
             }
         }
+        _cacheClears.value++
     }
 
     private fun tileArrived(tile: MapTile, bytes: Long) {
@@ -236,7 +259,8 @@ class MapLibreAreas(
         }
     }
 
-    /** MapLibre can only read a download's style over the web, so the app puts one in its database under an address that never resolves. */
+    /** MapLibre can only read a download's style over the web, so the app puts one in its database under an address that never resolves.
+     * Before every start, because clearing the cache removes it. */
     private fun storeStyle() {
         val now = clock.instant().epochSecond
         manager.putResourceWithUrl(STYLE_URL, STYLE.toByteArray(), now, now + TEN_YEARS_SECONDS, null, false)
@@ -283,12 +307,11 @@ class MapLibreAreas(
         )
     }
 
-    private suspend fun clearCache(): Unit = suspendCancellableCoroutine { result ->
+    private suspend fun clearViewedTiles(): Unit = suspendCancellableCoroutine { result ->
         manager.clearAmbientCache(
             object : OfflineManager.FileSourceCallback {
                 override fun onSuccess() = result.resume(Unit)
-                // The area is gone either way. The space comes back when the cache is next trimmed.
-                override fun onError(message: String) = result.resume(Unit)
+                override fun onError(message: String) = result.fail(message)
             },
         )
     }

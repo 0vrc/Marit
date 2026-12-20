@@ -3,7 +3,9 @@ package com.maritime.app.regions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.maritime.app.map.MapHttp
+import java.io.File
 import java.io.IOException
+import java.net.UnknownHostException
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +46,7 @@ class MapLibreAreasTest {
     private val fakeTiles = MapHttp.client(context).newBuilder().addInterceptor { chain ->
         // MapLibre queues 20 requests. OkHttp drops a cancelled one before it reaches the network.
         if (chain.call().isCanceled()) throw IOException("Canceled")
+        if (chain.request().url.host.endsWith(".invalid")) throw UnknownHostException()
         mostOpen.accumulateAndGet(open.incrementAndGet(), ::maxOf)
         paths += chain.request().url.encodedPath
         Thread.sleep(15)
@@ -183,6 +186,45 @@ class MapLibreAreasTest {
         store.delete(await(AreaStatus.Complete).id)
         assertEquals(emptyList<OfflineArea>(), store.areas.value)
         assertEquals(emptyList<OfflineArea>(), openStore().areas.value)
+    }
+
+    /** Clearing also removes the style that a download reads first. */
+    @Test
+    fun afterClearingTheCache_downloadsStillWork() = onMain {
+        store.start("Cebu", aroundCebu, RegionDetail.Full)
+        store.areas.first { it!!.single().tiles >= 5 }
+        store.pause(store.areas.value!!.single().id)
+        store.clearCache()
+        store.resume(store.areas.value!!.single().id)
+        store.delete(await(AreaStatus.Complete).id)
+        store.start("Cebu", cebu, RegionDetail.Coast)
+        val area = await(AreaStatus.Complete)
+        assertEquals(area.totalTiles, area.tiles)
+    }
+
+    @Test
+    fun storage_matchesTheFileAndClearingKeepsTheSavedArea() = onMain {
+        tileBytes = 20_000
+        store.start("Cebu", cebu, RegionDetail.Full)
+        val area = await(AreaStatus.Complete)
+        val file = File(context.filesDir, "mbgl-offline.db")
+        assertEquals(file.length() + MapHttp.client(context).cache!!.size(), area.bytes + store.cacheBytes())
+
+        store.clearCache()
+        assertTrue("${store.cacheBytes()} bytes left", store.cacheBytes() < 1_000_000)
+        store = openStore()
+        assertEquals(listOf(area), store.areas.value)
+    }
+
+    /** MapLibre limits its cache to 50 MB. Saved areas must not count towards that, or the second would push out the first. */
+    @Test
+    fun savedAreas_surviveMoreThanTheCacheLimit() = onMain {
+        tileBytes = 200_000
+        repeat(6) { store.start("Cebu $it", cebu.copy(south = 10.25 - it, north = 10.35 - it), RegionDetail.Full) }
+        store.areas.first { areas -> areas!!.all { it.status == AreaStatus.Complete } }
+        assertTrue(File(context.filesDir, "mbgl-offline.db").length() > 55_000_000)
+        store = openStore()
+        store.areas.value!!.forEach { assertEquals(it.name, it.totalTiles, it.tiles) }
     }
 
     /** The provider asks for a User-Agent that names the app. */

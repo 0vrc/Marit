@@ -12,11 +12,19 @@ import com.maritime.app.map.formatLongitude
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,6 +46,17 @@ class OfflineAreasViewModel(
     private val worker: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     val areas: StateFlow<List<OfflineArea>?> = store.areas
+
+    /** Measured again whenever a screen starts showing it, an area changes state, or the cache is cleared. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val cacheBytes: StateFlow<Long?> = combine(
+        store.areas.filterNotNull().map { areas -> areas.map { it.id to it.status } }.distinctUntilChanged(),
+        store.cacheClears,
+    ) { _, _ -> }
+        .mapLatest { store.cacheBytes() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    val cacheClears: StateFlow<Int> = store.cacheClears
 
     private val eventChannel = Channel<AreaEvent>(Channel.BUFFERED)
     val events: Flow<AreaEvent> = eventChannel.receiveAsFlow()
@@ -74,6 +93,10 @@ class OfflineAreasViewModel(
 
     fun delete(id: String) {
         run { store.delete(id) }
+    }
+
+    fun clearCache() {
+        run { store.clearCache() }
     }
 
     private fun run(action: suspend () -> Unit): Job = viewModelScope.launch {

@@ -19,7 +19,7 @@ flowchart TB
 | Online | Full detail everywhere |
 | Offline, inside a saved region | Full detail to the saved zoom |
 | Offline, recently viewed area | Detail where tiles remain in the cache |
-| Offline, anywhere else | The overview map, with the note "Offline · overview only here" |
+| Offline, anywhere else | The overview map, with the note "Offline · no detail here" |
 
 Detail starts at zoom 6, because the overview already covers 0 to 5. That also saves about 2 MB in every saved region. Where a detail tile has loaded, the app paints land colour over the overview, so only one coastline shows.
 
@@ -40,7 +40,7 @@ MapLibre's `OfflineManager` downloads and stores region tiles. The app adds the 
 Before a download, the app:
 
 1. Counts the tiles for the chosen area and zoom. This count is exact: a device test compares it with MapLibre's own.
-2. Estimates the size as a range, such as "1 to 6 MB", and labels it as an estimate. Tiles of different ports differ up to 40 times in size, so one average would mislead. Tested on 60 ports the range was not built from, 91% of 540 sizes fell inside it and 1% came out larger. Dense areas can be well above the range: 399 tiles around Rotterdam were estimated at up to 18 MB and came to 27 MB. `tools/regions/measure_tile_sizes.py` rebuilds the numbers.
+2. Estimates the size as a range, such as "1 to 6 MB", and labels it as an estimate. Tiles of different ports differ up to 40 times in size, so one average would mislead. The bottom of the range comes from ports of every size and the top from the largest, which hold far more. On ports the range was not built from, 4 of 540 sizes came out larger, and 19 of 540 around the largest ports. Most sizes are well below the top. `tools/regions/measure_tile_sizes.py` rebuilds the numbers.
 3. Checks free storage, keeping 200 MB spare.
 4. Blocks areas over 3,000 tiles and suggests a lower detail level or a smaller area.
 
@@ -76,7 +76,14 @@ There is one picker: a fixed frame over the map. Search goes to any port in the 
 
 ## Storage
 
-The regions screen shows the size of each region, the viewing cache and the total. The viewing cache has a 100 MB limit. Deleted regions free their space, which spike S1 verifies because MapLibre compacts its database separately.
+The Offline areas screen shows the total, the part that saved areas take and the part that the viewed map takes. The viewed map can be cleared on its own. The two parts add up to the size of MapLibre's database and the HTTP cache, which a device test checks.
+
+MapLibre limits its cache of viewed tiles to 50 MB, its default, and trims it by itself. Seen on API 26: 70 MB of cached tiles came down to 31 MB. Saved areas do not count towards that limit. The HTTP cache adds at most 20 MB.
+
+Clearing the viewed map or deleting an area also has two side effects that the app handles:
+
+- It removes the style that downloads read first, so the app stores that style again before every start.
+- MapLibre goes on showing tiles it has in memory, so the app makes a new map view.
 
 ## Country packs, later
 

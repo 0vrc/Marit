@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -32,6 +33,11 @@ class OfflineAreasViewModelTest {
         override fun pause(id: String) = Unit
         override fun resume(id: String) = Unit
         override suspend fun delete(id: String) = Unit
+        override val cacheClears = MutableStateFlow(0)
+        override suspend fun cacheBytes() = if (cacheClears.value == 0) 2_000_000L else 0L
+        override suspend fun clearCache() {
+            cacheClears.value++
+        }
     }
 
     @Before
@@ -71,6 +77,20 @@ class OfflineAreasViewModelTest {
         repeat(2) { model.download(cebu, RegionDetail.Full, "Cebu") }
         testScheduler.advanceUntilIdle()
         assertEquals(listOf("Cebu"), areas.started)
+    }
+
+    @Test
+    fun cacheSize_isMeasuredOnceTheAreasAreReadAndAgainAfterClearing() = runTest(dispatcher) {
+        val areas = FakeAreas()
+        val model = model(areas)
+        val sizes = mutableListOf<Long?>()
+        backgroundScope.launch { model.cacheBytes.collect { sizes += it } }
+        testScheduler.runCurrent()
+        areas.areas.value = emptyList()
+        testScheduler.runCurrent()
+        model.clearCache()
+        testScheduler.runCurrent()
+        assertEquals(listOf(null, 2_000_000L, 0L), sizes)
     }
 
     @Test

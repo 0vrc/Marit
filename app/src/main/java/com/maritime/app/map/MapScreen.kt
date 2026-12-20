@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -89,11 +90,12 @@ fun MapScreen(
     onCancelArea: () -> Unit = {},
     onDownloadArea: (RegionBounds, RegionDetail) -> Unit = { _, _ -> },
     onOfflineAreas: () -> Unit = {},
+    cacheClears: Int = 0,
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
-    var onlyOverview by remember { mutableStateOf(false) }
+    var lacksDetail by remember { mutableStateOf(false) }
     // Here and not in the panel, which is a different one after a rotation.
     var areaDetail by rememberSaveable { mutableStateOf(RegionDetail.Harbour) }
     var settled by remember { mutableStateOf(viewModel.camera) }
@@ -125,30 +127,33 @@ fun MapScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val map = @Composable { mapModifier: Modifier ->
             Box(mapModifier.background(MaterialTheme.mapColors.sea).onSizeChanged { mapSize = it.toSize() }) {
-                if (mapLibraryLoaded) MapHost(
-                    initialCamera = viewModel.camera,
-                    onCameraMove = { viewModel.crosshairMoved(it.latitude, it.longitude) },
-                    onCameraIdle = {
-                        viewModel.cameraSettled(it)
-                        settled = it
-                    },
-                    choosingArea = choosingArea,
-                    modifier = Modifier.fillMaxSize(),
-                    dark = dark,
-                    now = now,
-                    commands = viewModel.cameraCommands,
-                    onCommand = viewModel::send,
-                    savedPlaces = savedPlaces,
-                    gps = gps,
-                    layers = layers,
-                    onLocate = viewModel::locate,
-                    onLocateError = viewModel::locationFailed,
-                    onOnlyOverview = { onlyOverview = it },
-                    onStyleLoaded = {
-                        val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
-                        Log.i("MariTime", "map style loaded $sinceStart ms after process start")
-                    },
-                )
+                // MapLibre keeps showing tiles it has in memory, so after clearing only a new map is honest about what is saved.
+                if (mapLibraryLoaded) key(cacheClears) {
+                    MapHost(
+                        initialCamera = viewModel.camera,
+                        onCameraMove = { viewModel.crosshairMoved(it.latitude, it.longitude) },
+                        onCameraIdle = {
+                            viewModel.cameraSettled(it)
+                            settled = it
+                        },
+                        choosingArea = choosingArea,
+                        modifier = Modifier.fillMaxSize(),
+                        dark = dark,
+                        now = now,
+                        commands = viewModel.cameraCommands,
+                        onCommand = viewModel::send,
+                        savedPlaces = savedPlaces,
+                        gps = gps,
+                        layers = layers,
+                        onLocate = viewModel::locate,
+                        onLocateError = viewModel::locationFailed,
+                        onLacksDetail = { lacksDetail = it },
+                        onStyleLoaded = {
+                            val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
+                            Log.i("MariTime", "map style loaded $sinceStart ms after process start")
+                        },
+                    )
+                }
                 Crosshair(Modifier.align(Alignment.Center))
                 if (!choosingArea) Column(
                     Modifier.align(Alignment.TopStart)
@@ -168,7 +173,7 @@ fun MapScreen(
                                 Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
                             }
                         }
-                        if (!online) OfflineChip(onlyOverview, onOfflineAreas)
+                        if (!online) OfflineChip(lacksDetail, onOfflineAreas)
                     }
                 }
             }
@@ -278,10 +283,10 @@ fun rememberNow(clock: Clock): State<Instant> {
 }
 
 @Composable
-fun OfflineChip(onlyOverview: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun OfflineChip(lacksDetail: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(onClick, modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Text(
-            stringResource(if (onlyOverview) R.string.map_offline_overview_only else R.string.map_offline),
+            stringResource(if (lacksDetail) R.string.map_offline_no_detail else R.string.map_offline),
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             // At large text sizes a second line would cover the crosshair.
             maxLines = 1,

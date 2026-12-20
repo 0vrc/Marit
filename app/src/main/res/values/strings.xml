@@ -28,7 +28,7 @@
     <string name="layer_zone_borders">Time zone borders</string>
     <string name="layer_zone_borders_detail">Lines where the time zone changes, on land and at sea</string>
     <string name="map_offline">Offline</string>
-    <string name="map_offline_overview_only">Offline · overview only here</string>
+    <string name="map_offline_no_detail">Offline · no detail here</string>
     <string name="map_crosshair">Selected point, at the centre of the map</string>
     <string name="point_coordinates">%1$s, %2$s</string>
     <string name="point_panel_collapse">Collapse point details</string>
@@ -99,6 +99,12 @@
     <string name="area_resume">Resume</string>
     <string name="area_delete_title">Delete %1$s?</string>
     <string name="area_delete_body">You need the internet to download it again. This also clears the map detail kept from places you viewed recently.</string>
+
+    <string name="storage_total">Map files take %1$s MB</string>
+    <string name="storage_parts">Areas %1$s MB, viewed map %2$s MB</string>
+    <string name="storage_clear">Clear viewed</string>
+    <string name="storage_clear_title">Clear the viewed map?</string>
+    <string name="storage_clear_body">Your saved areas stay. Detail you looked at anywhere else needs the internet to show again.</string>
 
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>

@@ -131,6 +131,7 @@ fun MariTimeApp(
         map.locationUnavailable.collect { launch { snackbar.showSnackbar(resources.getString(R.string.map_location_unavailable)) } }
     }
 
+    val cacheClears by offline.cacheClears.collectAsStateWithLifecycle()
     var choosingArea by rememberSaveable { mutableStateOf(false) }
     var showingAreas by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -237,6 +238,7 @@ fun MariTimeApp(
                     offline.download(bounds, detail, picked?.takeIf { it.latitude in bounds.south..bounds.north && bounds.hasLongitude(it.longitude) }?.name)
                 },
                 onOfflineAreas = { showingAreas = true },
+                cacheClears = cacheClears,
             )
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -262,11 +264,13 @@ fun MariTimeApp(
 
     if (showingAreas) {
         val areas by offline.areas.collectAsStateWithLifecycle()
+        val cacheBytes by offline.cacheBytes.collectAsStateWithLifecycle()
         val context = LocalContext.current
         val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
         LaunchedEffect(Unit) { offline.load() }
         OfflineAreasScreen(
             areas = areas,
+            cacheBytes = cacheBytes,
             online = online,
             actions = AreaActions(
                 onPause = offline::pause,
@@ -278,6 +282,7 @@ fun MariTimeApp(
                     map.send(CameraCommand.MoveTo((area.bounds.south + area.bounds.north) / 2, area.bounds.centreLongitude, area.bounds.zoomToFit()))
                 },
                 onChooseArea = chooseArea,
+                onClearCache = offline::clearCache,
             ),
             onClose = { showingAreas = false },
         )

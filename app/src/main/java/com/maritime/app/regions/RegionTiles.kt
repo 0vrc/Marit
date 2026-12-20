@@ -94,10 +94,11 @@ private fun tileX(longitude: Double, perSide: Int): Double = (longitude + 180.0)
 private fun tileY(latitude: Double, perSide: Int): Double =
     ((1.0 - asinh(tan(latitude * PI / 180.0)) / PI) / 2.0 * perSide).coerceIn(0.0, perSide.toDouble())
 
-// Bytes for one tile at zooms 0 to 14: the 10th and 95th percentile around 60 ports, from tools/regions/measure_tile_sizes.py.
+// Bytes for one tile at zooms 0 to 14, from tools/regions/measure_tile_sizes.py: the 10th percentile around 60 ports of every size,
+// and the 95th around 60 of the largest, because those hold far more and are what people mostly download.
 private val LOW_TILE_BYTES = longArrayOf(
     49_100, 107_800, 372_400, 168_200, 67_400, 49_300, 39_900, 35_100, 21_600, 14_700, 8_300, 4_900, 2_900, 1_700, 1_000,
 )
 private val HIGH_TILE_BYTES = longArrayOf(
-    49_100, 128_200, 845_400, 654_200, 478_000, 284_300, 170_600, 173_700, 147_300, 147_500, 88_800, 58_200, 50_100, 33_500, 43_600,
+    49_100, 128_200, 845_400, 654_200, 441_300, 313_900, 218_400, 202_100, 164_800, 183_100, 113_300, 74_400, 78_900, 69_300, 125_700,
 )

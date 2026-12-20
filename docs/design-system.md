@@ -104,7 +104,7 @@ Use one outlined set with a 24 dp grid and a 1.75 dp stroke. Start from Material
 | `CoordinateText` | Three formats. Copy action |
 | `PlaceRow` | Saved, search result, clock. Drag handle in edit mode |
 | `PointPanel` | Collapsed, open. Resolving, resolved, estimate, overlapping, unresolved |
-| `StatusChip` | Offline, searching for GPS, stale fix, overview only |
+| `StatusChip` | Offline, searching for GPS, stale fix, no detail |
 | `DaylightBar` | 24 hours with day, twilight and night. Polar day and polar night |
 | `RegionCard` | Each download state |
 | `SearchField` | Empty, typing, results, no results, coordinate recognised |

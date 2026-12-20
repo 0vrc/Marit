@@ -32,15 +32,25 @@ class DetailCoverTest {
     }
 
     @Test
-    fun onlyOverview_outsideEveryLoadedTile() {
+    fun detailIsMissing_outsideEveryLoadedTile() {
         cover.add(MapTile(14, 13829, 7719))
-        assertFalse(cover.onlyOverviewAt(MapCamera(10.32, 123.87, 14.0, 0.0)))
-        assertFalse("the map counts past 180", cover.onlyOverviewAt(MapCamera(10.32, 123.87 - 360, 14.0, 0.0)))
-        assertTrue(cover.onlyOverviewAt(MapCamera(14.58, 120.95, 10.0, 0.0)))
+        assertFalse(cover.lacksDetailAt(MapCamera(10.32, 123.87, 14.0, 0.0)))
+        assertFalse("the map counts past 180", cover.lacksDetailAt(MapCamera(10.32, 123.87 - 360, 14.0, 0.0)))
+        assertTrue(cover.lacksDetailAt(MapCamera(14.58, 120.95, 10.0, 0.0)))
     }
 
     @Test
-    fun onlyOverview_isNeverSaidWhileTheOverviewIsTheWholeMap() = assertFalse(cover.onlyOverviewAt(MapCamera(0.0, 0.0, 5.9, 0.0)))
+    fun detailIsMissing_whereOnlyATileForAWiderViewIsStretched() {
+        cover.add(MapTile(6, 54, 30))
+        assertFalse(cover.lacksDetailAt(MapCamera(10.32, 123.87, 8.9, 0.0)))
+        assertTrue(cover.lacksDetailAt(MapCamera(10.32, 123.87, 9.0, 0.0)))
+        cover.add(MapTile(14, 13829, 7719))
+        assertFalse(cover.lacksDetailAt(MapCamera(10.32, 123.87, 16.0, 0.0)))
+        assertTrue("next to the saved area", cover.lacksDetailAt(MapCamera(10.32, 124.5, 14.0, 0.0)))
+    }
+
+    @Test
+    fun detailIsNeverMissingWhileTheOverviewIsTheWholeMap() = assertFalse(cover.lacksDetailAt(MapCamera(0.0, 0.0, 5.9, 0.0)))
 
     /** Expected values from the Python library `mercantile`. */
     @Test

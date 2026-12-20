@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -44,12 +46,21 @@ data class AreaActions(
     val onDelete: (String) -> Unit,
     val onShowOnMap: (OfflineArea) -> Unit,
     val onChooseArea: () -> Unit,
+    val onClearCache: () -> Unit,
 )
 
-/** [areas] is null until they have been read. */
+/** [areas] is null until they have been read, and [cacheBytes] until it has been measured. */
 @Composable
-fun OfflineAreasScreen(areas: List<OfflineArea>?, online: Boolean, actions: AreaActions, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun OfflineAreasScreen(
+    areas: List<OfflineArea>?,
+    cacheBytes: Long?,
+    online: Boolean,
+    actions: AreaActions,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var clearing by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     BackHandler(onBack = onClose)
 
@@ -68,7 +79,7 @@ fun OfflineAreasScreen(areas: List<OfflineArea>?, online: Boolean, actions: Area
             }
             if (areas?.isEmpty() == true) {
                 Column(
-                    Modifier.fillMaxSize().padding(24.dp),
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -81,13 +92,32 @@ fun OfflineAreasScreen(areas: List<OfflineArea>?, online: Boolean, actions: Area
                     Button(actions.onChooseArea) { Text(stringResource(R.string.areas_choose)) }
                 }
             }
-            LazyColumn(
+            if (!areas.isNullOrEmpty()) LazyColumn(
+                Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(areas.orEmpty(), key = { it.id }) { area -> AreaCard(area, online, locale, actions, onDelete = { deleting = area.id }) }
             }
+            if (areas != null && cacheBytes != null) {
+                Storage(areas.sumOf { it.bytes }, cacheBytes, locale, onClear = { clearing = true })
+            }
         }
+    }
+
+    if (clearing) {
+        AlertDialog(
+            onDismissRequest = { clearing = false },
+            title = { Text(stringResource(R.string.storage_clear_title)) },
+            text = { Text(stringResource(R.string.storage_clear_body)) },
+            confirmButton = {
+                TextButton({
+                    clearing = false
+                    actions.onClearCache()
+                }) { Text(stringResource(R.string.storage_clear)) }
+            },
+            dismissButton = { TextButton({ clearing = false }) { Text(stringResource(R.string.place_cancel)) } },
+        )
     }
 
     areas?.firstOrNull { it.id == deleting }?.let { area ->
@@ -103,6 +133,28 @@ fun OfflineAreasScreen(areas: List<OfflineArea>?, online: Boolean, actions: Area
             },
             dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.place_cancel)) } },
         )
+    }
+}
+
+/** The two sizes are named apart, because only the second can be cleared without losing an area. */
+@Composable
+private fun Storage(areaBytes: Long, cacheBytes: Long, locale: Locale, onClear: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.storage_total, megabytes(areaBytes + cacheBytes, locale)),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(R.string.storage_parts, megabytes(areaBytes, locale), megabytes(cacheBytes, locale)),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        TextButton(onClear) { Text(stringResource(R.string.storage_clear)) }
     }
 }
 

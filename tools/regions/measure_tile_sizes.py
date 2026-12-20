@@ -18,6 +18,8 @@ URL = sys.argv[1]
 PORT = 2
 SIDES_KM = (10, 30, 80)
 ZOOMS = range(15)
+# A download starts here, because the app has the zooms below it built in.
+FIRST_ZOOM = 6
 PORTS = 60
 
 
@@ -79,20 +81,27 @@ if __name__ == "__main__":
     database = sqlite3.connect("app/src/main/assets/search/places.db")
     # Away from the poles and the 180 degree meridian, where a box around the port would not be a plain rectangle.
     ports = database.execute(
-        "select latitude, longitude from place where kind = ? and abs(latitude) < 80 and abs(longitude) < 177 order by id",
+        "select latitude, longitude, score from place where kind = ? and abs(latitude) < 80 and abs(longitude) < 177 order by id",
         (PORT,),
     ).fetchall()
-    chosen = random.Random(9).sample(ports, 2 * PORTS)
-    built, checked = sample(chosen[:PORTS]), sample(chosen[PORTS:])
-    averages = [[r[z][1] / r[z][0] for r in built] for z in ZOOMS]
-    low, high = ([round(quantile(a, p) / 100) * 100 for a in averages] for p in (0.1, 0.95))
+    largest = max(score for *_, score in ports)
+    every = random.Random(9).sample([p[:2] for p in ports], 2 * PORTS)
+    large = random.Random(9).sample([p[:2] for p in ports if p[2] == largest], 2 * PORTS)
+    # Most ports in the index are small, but people mostly download large ones, where tiles hold far more.
+    # So the bottom of the range comes from all ports and the top from the largest.
+    low, high = (
+        [round(quantile([r[z][1] / r[z][0] for r in built], p) / 100) * 100 for z in ZOOMS]
+        for built, p in ((sample(every[:PORTS]), 0.1), (sample(large[:PORTS]), 0.95))
+    )
     print("low ", low)
     print("high", high)
-    below = above = total = 0
-    for r in checked:
-        for detail in (10, 12, 14):
-            actual = sum(size for _, size in r[: detail + 1])
-            below += actual < sum(n * b for (n, _), b in zip(r[: detail + 1], low))
-            above += actual > sum(n * b for (n, _), b in zip(r[: detail + 1], high))
-            total += 1
-    print(f"other ports: {total} estimates, {below} smaller than the range, {above} larger")
+    for name, others in (("all", every[PORTS:]), ("the largest", large[PORTS:])):
+        below = above = total = 0
+        for r in sample(others):
+            for detail in (10, 12, 14):
+                counted = list(zip(r, low, high))[FIRST_ZOOM : detail + 1]
+                actual = sum(size for (_, size), _, _ in counted)
+                below += actual < sum(n * b for (n, _), b, _ in counted)
+                above += actual > sum(n * b for (n, _), _, b in counted)
+                total += 1
+        print(f"{name} other ports: {total} estimates, {below} smaller than the range, {above} larger")

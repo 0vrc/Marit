@@ -30,6 +30,15 @@ interface OfflineAreas {
 
     fun resume(id: String)
 
-    /** Throws [java.io.IOException] when the area is still there. */
+    /** Throws [java.io.IOException] when the area is still there. Clears the cache too, because MapLibre frees space only that way. */
     suspend fun delete(id: String)
+
+    /** Counts up each time tiles were cleared, so the map can let go of them. */
+    val cacheClears: StateFlow<Int>
+
+    /** What the map files take on the phone beyond the saved areas. */
+    suspend fun cacheBytes(): Long
+
+    /** Keeps the saved areas. Throws [java.io.IOException] when nothing was cleared. */
+    suspend fun clearCache()
 }
