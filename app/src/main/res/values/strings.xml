@@ -65,6 +65,22 @@
     <string name="sun_nautical">Nautical twilight</string>
     <string name="sun_astronomical">Astronomical twilight</string>
 
+    <string name="area_open">Download area</string>
+    <string name="area_title">Fit the area into the frame</string>
+    <string name="area_help">One download can hold %1$s tiles and %2$s MB</string>
+    <string name="area_detail_coast">Coast and towns</string>
+    <string name="area_detail_harbour">Roads and piers</string>
+    <string name="area_detail_full">Full detail</string>
+    <plurals name="area_tiles">
+        <item quantity="one">%1$s tile</item>
+        <item quantity="other">%1$s tiles</item>
+    </plurals>
+    <string name="area_size">%1$s to %2$s MB</string>
+    <string name="area_tiles_and_size">%1$s, about %2$s</string>
+    <string name="area_may_stop">%1$s, about %2$s. Stops if it reaches %3$s MB</string>
+    <string name="area_too_large">%1$s is too many. Zoom in or choose less detail</string>
+    <string name="area_download">Download</string>
+
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>
     <string name="places_add">Add place</string>

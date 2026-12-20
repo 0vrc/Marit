@@ -58,6 +58,8 @@ data class NamedPoint(val name: String, val latitude: Double, val longitude: Dou
 sealed interface CameraCommand {
     data object ZoomIn : CameraCommand
     data object ZoomOut : CameraCommand
+    /** Turns the map north, because a saved area has straight edges north, south, east and west. */
+    data class FrameArea(val latitude: Double, val longitude: Double, val zoom: Double) : CameraCommand
     data class MoveTo(val latitude: Double, val longitude: Double, val zoom: Double?) : CameraCommand
 }
 

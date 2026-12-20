@@ -1,5 +1,6 @@
 package com.maritime.app.regions
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -59,6 +60,38 @@ class RegionTilesTest {
         assertTrue(RegionEstimate(3_000, 0, 50_000_000).run { withinTileLimit && !mayReachSizeLimit })
         assertFalse(RegionEstimate(3_001, 0, 0).withinTileLimit)
         assertTrue(RegionEstimate(1, 0, 50_000_001).mayReachSizeLimit)
+    }
+
+    /** One tile at zoom 10 is 512 dp wide, so a frame of that size around its centre is the tile. Edges from `mercantile`. */
+    @Test
+    fun frame_holdsTheAreaItCovers() {
+        val bounds = regionInFrame(10.314919285813154, 123.92578125, 10.0, 512.0, 512.0)
+        assertEquals(123.75, bounds.west, 1e-9)
+        assertEquals(124.1015625, bounds.east, 1e-9)
+        assertEquals(10.141931686131025, bounds.south, 1e-9)
+        assertEquals(10.487811882056686, bounds.north, 1e-9)
+    }
+
+    @Test
+    fun frameAcrossThe180Meridian_wrapsEachSide() {
+        val bounds = regionInFrame(-16.8, 180.0, 9.0, 256.0, 256.0)
+        assertTrue("$bounds", bounds.west > 179.0 && bounds.east < -179.0)
+        assertEquals(180.0, regionInFrame(0.0, 180.0 - 360.0 / 1024 / 2, 10.0, 512.0, 512.0).east, 0.0)
+    }
+
+    @Test
+    fun frameLargerThanTheWorld_isTheWholeWorld() {
+        val bounds = regionInFrame(40.0, 170.0, 0.0, 600.0, 900.0)
+        assertEquals(-180.0, bounds.west, 0.0)
+        assertEquals(180.0, bounds.east, 0.0)
+        assertEquals(1, tiles(bounds, 0..0))
+        assertFalse(estimateRegion(bounds, 6..10).withinTileLimit)
+    }
+
+    @Test
+    fun megabytes_keepOneDecimalOnlyBelowTen() {
+        assertEquals(listOf("0.3", "9.9", "10", "50"), listOf(340_000L, 9_940_000L, 9_960_000L, 50_000_000L).map { megabytes(it, Locale.US) })
+        assertEquals("1,5", megabytes(1_500_000, Locale.GERMANY))
     }
 
     @Test

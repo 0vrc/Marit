@@ -52,7 +52,7 @@ During a download, the app allows 4 parallel requests, watches the byte count an
 
 ## Region suggestions
 
-The picker offers ports and islands from the place index and draws a suitable rectangle around each. It also accepts a rectangle drawn by the user. All of them use the same download path.
+There is one picker: a fixed frame over the map. Search goes to any port in the place index, and the user moves the map until the port, island or rectangle fits. The place index has no islands of its own.
 
 ## Failure handling
 

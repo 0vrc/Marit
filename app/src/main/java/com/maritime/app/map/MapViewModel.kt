@@ -54,6 +54,9 @@ class MapViewModel(
         commands.trySend(command)
     }
 
+    /** Starts choosing an area around the crosshair, zoomed in far enough for a harbour and its approaches. */
+    fun frameArea() = send(CameraCommand.FrameArea(_point.value.latitude, _point.value.longitude, maxOf(camera.zoom, AREA_MIN_ZOOM)))
+
     /** The newest fix from the locate button or the Position screen. */
     val gps: StateFlow<Fix?> = location.lastFix
 
@@ -141,6 +144,7 @@ class MapViewModel(
         private const val LOOKUP_PAUSE_MS = 100L
         private const val MIN_REFRESH_MS = 1_000L
         private const val LOCATE_MIN_ZOOM = 10.0
+        private const val AREA_MIN_ZOOM = 9.0
 
         fun factory(clock: Clock): ViewModelProvider.Factory = viewModelFactory {
             initializer {

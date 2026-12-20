@@ -24,6 +24,7 @@ import org.maplibre.android.camera.CameraUpdate
 import androidx.core.locationbutton.compose.LocationButton
 import androidx.core.locationbutton.compose.LocationButtonTextType
 import com.maritime.app.places.SavedPlace
+import com.maritime.app.regions.AreaFrame
 import com.maritime.app.position.Fix
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
@@ -105,6 +106,7 @@ fun MapHost(
     onLocateError: () -> Unit = {},
     onStyleLoaded: () -> Unit = {},
     onOnlyOverview: (Boolean) -> Unit = {},
+    choosingArea: Boolean = false,
 ) {
     val context = LocalContext.current
     val mapView = remember {
@@ -236,13 +238,15 @@ fun MapHost(
 
     LaunchedEffect(map, layers) { map?.style?.show(layers) }
 
+    LaunchedEffect(map, choosingArea) { map?.uiSettings?.isRotateGesturesEnabled = !choosingArea }
+
     LaunchedEffect(map, gps) {
         map?.style?.getSourceAs<GeoJsonSource>(GPS_ID)?.setGeoJson(gpsFeatures(gps))
     }
 
     LaunchedEffect(map, commands) {
         val ready = map ?: return@LaunchedEffect
-        commands.collect { ready.animateCamera(it.toUpdate(), if (it is CameraCommand.MoveTo) MOVE_MS else COMMAND_MS) }
+        commands.collect { ready.animateCamera(it.toUpdate(), if (it is CameraCommand.ZoomIn || it is CameraCommand.ZoomOut) COMMAND_MS else MOVE_MS) }
     }
 
     val density = LocalDensity.current
@@ -266,6 +270,8 @@ fun MapHost(
 
     Box(modifier) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // Below the buttons, so its shading does not make them look disabled.
+        if (choosingArea) AreaFrame(Modifier.fillMaxSize())
         map?.let { ready ->
             ZoomButtons(
                 canZoomIn = zoom < ready.maxZoomLevel - ZOOM_EPSILON,
@@ -321,6 +327,7 @@ private fun Style.show(layers: MapLayers) {
 private fun CameraCommand.toUpdate(): CameraUpdate = when (this) {
     CameraCommand.ZoomIn -> CameraUpdateFactory.zoomIn()
     CameraCommand.ZoomOut -> CameraUpdateFactory.zoomOut()
+    is CameraCommand.FrameArea -> CameraUpdateFactory.newCameraPosition(MapCamera(latitude, longitude, zoom, bearing = 0.0).toPosition())
     is CameraCommand.MoveTo ->
         if (zoom == null) CameraUpdateFactory.newLatLng(LatLng(latitude, longitude))
         else CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom)

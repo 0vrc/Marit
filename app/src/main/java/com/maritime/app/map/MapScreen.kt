@@ -38,6 +38,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.toSize
+import com.maritime.app.regions.AreaPanel
+import com.maritime.app.regions.RegionBounds
+import com.maritime.app.regions.RegionDetail
+import com.maritime.app.regions.areaFrameSize
+import com.maritime.app.regions.regionInFrame
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
@@ -74,11 +84,20 @@ fun MapScreen(
     onSavePoint: ((PointState) -> Unit)? = null,
     picked: NamedPoint? = null,
     onSearch: () -> Unit = {},
+    choosingArea: Boolean = false,
+    onChooseArea: (() -> Unit)? = null,
+    onCancelArea: () -> Unit = {},
+    onDownloadArea: (RegionBounds, RegionDetail) -> Unit = { _, _ -> },
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
     var onlyOverview by remember { mutableStateOf(false) }
+    // Here and not in the panel, which is a different one after a rotation.
+    var areaDetail by rememberSaveable { mutableStateOf(RegionDetail.Harbour) }
+    var settled by remember { mutableStateOf(viewModel.camera) }
+    var mapSize by remember { mutableStateOf(Size.Zero) }
+    val density = LocalDensity.current
     var layersOpen by rememberSaveable { mutableStateOf(false) }
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -96,11 +115,15 @@ fun MapScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val map = @Composable { mapModifier: Modifier ->
-            Box(mapModifier.background(MaterialTheme.mapColors.sea)) {
+            Box(mapModifier.background(MaterialTheme.mapColors.sea).onSizeChanged { mapSize = it.toSize() }) {
                 if (mapLibraryLoaded) MapHost(
                     initialCamera = viewModel.camera,
                     onCameraMove = { viewModel.crosshairMoved(it.latitude, it.longitude) },
-                    onCameraIdle = viewModel::cameraSettled,
+                    onCameraIdle = {
+                        viewModel.cameraSettled(it)
+                        settled = it
+                    },
+                    choosingArea = choosingArea,
                     modifier = Modifier.fillMaxSize(),
                     dark = dark,
                     now = now,
@@ -118,7 +141,7 @@ fun MapScreen(
                     },
                 )
                 Crosshair(Modifier.align(Alignment.Center))
-                Column(
+                if (!choosingArea) Column(
                     Modifier.align(Alignment.TopStart)
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                         .padding(horizontal = 12.dp, vertical = MAP_CONTROLS_TOP),
@@ -144,32 +167,43 @@ fun MapScreen(
         val panelMax = minOf(maxHeight * 0.6f, maxOf(maxHeight - MAP_MIN_HEIGHT, PANEL_MIN_HEIGHT))
         val placeName = picked?.takeIf { it.isAt(point) }?.name
         val deviceOffsetSeconds = clock.zone.rules.getOffset(now).totalSeconds
+        val panel = @Composable { panelModifier: Modifier, shape: Shape ->
+            if (choosingArea) {
+                val frame = with(density) { areaFrameSize(mapSize) / density.density }
+                val bounds = regionInFrame(settled.latitude, settled.longitude, settled.zoom, frame.width.toDouble(), frame.height.toDouble())
+                AreaPanel(
+                    bounds = bounds,
+                    detail = areaDetail,
+                    onDetail = { areaDetail = it },
+                    onCancel = onCancelArea,
+                    onDownload = { onDownloadArea(bounds, areaDetail) },
+                    modifier = panelModifier,
+                    shape = shape,
+                )
+            } else {
+                PointPanel(
+                    point = point,
+                    now = now,
+                    deviceOffsetSeconds = deviceOffsetSeconds,
+                    onSave = onSavePoint?.let { save -> { save(point) } },
+                    onDownloadArea = onChooseArea,
+                    placeName = placeName,
+                    modifier = panelModifier,
+                    shape = shape,
+                )
+            }
+        }
         // A landscape phone has too little height for a panel below the map, so it moves to the side.
         if (maxWidth > maxHeight && maxWidth >= 600.dp) {
             Row(Modifier.fillMaxSize()) {
                 // The panel is between the map and the end edge, so the map's buttons need no inset there.
                 map(Modifier.weight(1f).fillMaxHeight().consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End)))
-                PointPanel(
-                    point = point,
-                    now = now,
-                    deviceOffsetSeconds = deviceOffsetSeconds,
-                    onSave = onSavePoint?.let { save -> { save(point) } },
-                    placeName = placeName,
-                    modifier = Modifier.width(320.dp).fillMaxHeight().statusBarsPadding(),
-                    shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
-                )
+                panel(Modifier.width(320.dp).fillMaxHeight().statusBarsPadding(), RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp))
             }
         } else {
             Column(Modifier.fillMaxSize()) {
                 map(Modifier.weight(1f).fillMaxWidth())
-                PointPanel(
-                    point = point,
-                    now = now,
-                    deviceOffsetSeconds = deviceOffsetSeconds,
-                    onSave = onSavePoint?.let { save -> { save(point) } },
-                    placeName = placeName,
-                    modifier = Modifier.heightIn(max = panelMax),
-                )
+                panel(Modifier.heightIn(max = panelMax), RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             }
         }
     }

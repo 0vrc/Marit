@@ -1,9 +1,12 @@
 package com.maritime.app.regions
 
+import com.maritime.app.map.latitudeAt
+import com.maritime.app.map.normalizeLongitude
 import kotlin.math.PI
 import kotlin.math.asinh
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.pow
 import kotlin.math.tan
 
 /** OpenFreeMap's limits for one offline download. Sources and terms are in docs/map-provider-evaluation.md. */
@@ -20,6 +23,22 @@ data class RegionBounds(val south: Double, val west: Double, val north: Double, 
         require(south in -90.0..90.0 && north in -90.0..90.0 && south <= north) { "Latitudes out of range or order" }
         require(west in -180.0..180.0 && east in -180.0..180.0) { "Longitudes out of range" }
     }
+}
+
+/** The area inside a frame around the centre of a map that points north. MapLibre draws the world 512 dp wide at zoom 0. */
+fun regionInFrame(latitude: Double, longitude: Double, zoom: Double, widthDp: Double, heightDp: Double): RegionBounds {
+    val worldDp = 512.0 * 2.0.pow(zoom)
+    val centre = tileY(latitude, 1)
+    val halfHeight = heightDp / worldDp / 2.0
+    val halfWidth = widthDp / worldDp * 180.0
+    val wholeWorld = halfWidth >= 180.0
+    val east = if (wholeWorld) 180.0 else normalizeLongitude(longitude + halfWidth)
+    return RegionBounds(
+        south = latitudeAt((centre + halfHeight).coerceAtMost(1.0)),
+        west = if (wholeWorld) -180.0 else normalizeLongitude(longitude - halfWidth),
+        north = latitudeAt((centre - halfHeight).coerceAtLeast(0.0)),
+        east = if (east == -180.0) 180.0 else east,
+    )
 }
 
 /** [tiles] is exact. The size is a range, because a tile of a city can hold 40 times as much as a tile of open coast. */

@@ -146,7 +146,7 @@ Needs a physical phone for 7.3 and 7.4.
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
 | 9.1 Tile counter, size estimate, provider limits | S | OFF-3 | Done 2026-12-20. Counts match MapLibre on API 26 and the `mercantile` library, also across 180°. The size is a range, and 91% of 540 test sizes fell inside it |
-| 9.2 Region picker for rectangles, ports and islands | L | OFF-2 | Limits are explained before the user hits them |
+| 9.2 Region picker for rectangles, ports and islands | L | OFF-2 | Done 2026-12-20, but hidden until 9.3 can download. Needed the online map first, which is also done. One frame covers rectangles, ports and islands. Seen on API 26 in both orientations and across 180° |
 | 9.3 Download states, pause, resume, repair at launch | L | OFF-4 | Scenarios 13, 14 and 16 pass |
 | 9.4 Storage screen and cache limit | S | OFF-4, SET-3 | Reported sizes match the files |
 

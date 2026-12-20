@@ -60,6 +60,12 @@ No screen is more than two steps from a main destination.
 - Picking a place by name scrolls the panel back to the top. Moving the map does not.
 - Map credits stay visible in a corner above the panel.
 
+## Choosing an area
+
+- **Download area** in the open panel frames the map around the crosshair, turns it north and zooms in to at least zoom 9. The user moves and zooms the map until the area fits. Search reaches any port first.
+- The panel gives the limits, then three detail levels, each with its tile count and size: coast and towns (zoom 10), roads and piers (12), full detail (14).
+- Above the tile limit the row says so and **Download** is off. Where the size may pass 50 MB, the row says the download stops there.
+
 ## States
 
 | Screen | Loading | Empty | Error | Offline |

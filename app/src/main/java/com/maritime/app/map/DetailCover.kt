@@ -20,8 +20,11 @@ data class MapTile(val zoom: Int, val x: Int, val y: Int) {
 
     private fun longitude(column: Int) = column.toDouble() / (1 shl zoom) * 360.0 - 180.0
 
-    private fun latitude(row: Int) = atan(sinh(PI * (1.0 - 2.0 * row / (1 shl zoom)))) * 180.0 / PI
+    private fun latitude(row: Int) = latitudeAt(row.toDouble() / (1 shl zoom))
 }
+
+/** Web Mercator. [y] runs from 0 at the top of the map to 1 at the bottom. */
+fun latitudeAt(y: Double): Double = atan(sinh(PI * (1.0 - 2.0 * y))) * 180.0 / PI
 
 /** The detail tiles loaded so far, without those inside a larger one. The map hides the coarse overview under them. */
 class DetailCover(private val limit: Int = 2_000) {
