@@ -29,8 +29,9 @@ if ($devices.Count -gt 1 -and -not $env:ANDROID_SERIAL) { throw 'Several devices
 
 $results = 'app/build/outputs/androidTest-results', 'engine/build/outputs/androidTest-results'
 $results | Where-Object { Test-Path $_ } | Remove-Item -Recurse -Force
-# A leftover install makes API 26 refuse the test install.
+# A leftover install, also of the test package after a stopped run, makes API 26 refuse the test install.
 & $adb uninstall app.maritime.worldtime | Out-Null
+& $adb uninstall app.maritime.worldtime.test | Out-Null
 Invoke-Step 'Instrumented tests' { .\gradlew.bat connectedDebugAndroidTest }
 
 # Gradle once exited 0 when a test process crashed before running anything, so read the results too.

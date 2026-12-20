@@ -127,7 +127,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 |---|---|---|---|
 | 7.1 Permission flow and location button | M | POS-1, 5 | Done 2026-12-19 on API 26. Scenarios 5 and 6 pass. The denied screen opens the search for manual entry. `dumpsys location` showed the GPS listener only while Position was open and in front. The API 37 system button sheet not seen |
 | 7.2 Position screen and operational time | M | POS-1, 4, TIME-6 | Done 2026-12-19. Every state has a unit test; ship's time persisted across a restart on API 26 |
-| 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest. Built 2026-12-20 with unit and screen tests. The real route is open |
+| 7.3 Speed, course and movement state | M | POS-2, 3 | Correct on a recorded real route with no flicker at rest. Built 2026-12-20 with unit and screen tests. Open: the real route, and why API 26 once showed unknown for over 10 seconds while the emulator reported 5 m/s (4 of 16 samples, then 0 of 20) |
 | 7.4 Continuous tracking service | M | POS-6 | Starts and stops only by the user. Droppable |
 
 Needs a physical phone for 7.3 and 7.4.
