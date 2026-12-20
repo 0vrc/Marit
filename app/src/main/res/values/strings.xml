@@ -109,6 +109,14 @@
     <string name="storage_clear_title">Clear the viewed map?</string>
     <string name="storage_clear_body">Your saved areas stay. Detail you looked at anywhere else needs the internet to show again.</string>
 
+    <string name="welcome_title">The time anywhere, even without signal</string>
+    <string name="welcome_map">Move the map to read the local time, sunrise and sunset of any place.</string>
+    <string name="welcome_places">Save ports and cities, and compare their times.</string>
+    <string name="welcome_position">See where you are, the time there and your ship\'s time.</string>
+    <string name="welcome_offline">The world map, search and all times work without internet. For harbour detail at sea, download an area first.</string>
+    <string name="welcome_not_for_navigation">Not for navigation. Use official charts and instruments.</string>
+    <string name="welcome_start">Start</string>
+
     <string name="settings_title">Settings</string>
     <string name="settings_detail">Theme, time, coordinates and data use</string>
     <string name="settings_close">Close settings</string>

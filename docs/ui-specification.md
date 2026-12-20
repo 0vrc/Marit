@@ -115,7 +115,7 @@ Opens from Places and stays in that tab. Every row is a bar over the same 24 rea
 
 ## Onboarding
 
-One screen names the three things the app does, states "Not for navigation", and offers **Start**. It asks for no permission. The app requests location only when the user opens Position or taps **Locate me**.
+One screen names the three things the app does with the icon and name of their tab, says what works without internet, and offers **Start**. "Not for navigation" stays in view above the button at every size. It asks for no permission. The app requests location only when the user opens Position or taps **Locate me**.
 
 ## Accessibility
 

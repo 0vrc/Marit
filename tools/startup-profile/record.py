@@ -55,6 +55,8 @@ def record():
     adb("wait-for-device")
     subprocess.run([ADB, "-s", sys.argv[1], "uninstall", APP], capture_output=True)
     adb("install", apk)
+    launch()
+    tap("Start")
     for _ in range(3):
         launch()
         save()

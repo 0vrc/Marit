@@ -157,7 +157,7 @@ Needs a physical phone for 7.3 and 7.4.
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
 | 10.1 Settings and data deletion | M | SET-1 to 5 | Done 2026-12-20. On API 26 deletion left no file and no location permission, and the app sent nothing with the online map off, also after a restart. Distance and speed units wait for 7.3, because nothing shows them. Recent searches do not exist yet. The list of software licences is 11.4 |
-| 10.2 Onboarding and empty states | S | Screens | Scenario 2 makes sense to a new user |
+| 10.2 Onboarding and empty states | S | Screens | Done 2026-12-20. Scenario 2 passes on API 26 with the network off: welcome, world map, times and search. The empty screens already existed and each names its next step. No new user has tried it |
 | 10.3 Motion, haptics, reduced motion | M | Interaction | Nothing moves when animation is off |
 | 10.4 Large screens and landscape | M | NFR-7 | Usable from 320 dp to 1,280 dp wide |
 | 10.5 Accessibility pass | M | NFR-5 | Every task works with TalkBack |
