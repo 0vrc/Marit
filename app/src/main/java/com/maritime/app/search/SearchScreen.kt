@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -52,6 +56,7 @@ import com.maritime.app.R
 import com.maritime.app.map.formatLatitude
 import com.maritime.app.map.formatLongitude
 import com.maritime.app.places.SavedPlace
+import com.maritime.app.settings.CoordinateFormat
 import com.maritime.app.settings.LocalAppSettings
 import java.util.Locale
 
@@ -67,6 +72,7 @@ fun SearchScreen(
     onPick: (SearchPick) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onClearRecent: () -> Unit = {},
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
@@ -76,7 +82,9 @@ fun SearchScreen(
     BackHandler(onBack = onClose)
 
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding().imePadding()) {
+        Box(Modifier.safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
+        // A line of results stays readable on a tablet.
+        Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(MAX_QUERY_LENGTH) },
@@ -97,7 +105,7 @@ fun SearchScreen(
             )
             val format = LocalAppSettings.current.coordinates
             when (state) {
-                SearchUiState.Idle -> Help(stringResource(R.string.search_idle))
+                is SearchUiState.Idle -> Help(stringResource(R.string.search_idle)) { Recent(state.recent, format, onPick, onClearRecent) }
                 SearchUiState.UnclearCoordinates -> Help(stringResource(R.string.search_unclear_coordinates))
                 is SearchUiState.Coordinates -> ResultRow(
                     icon = R.drawable.ic_tab_position,
@@ -108,6 +116,7 @@ fun SearchScreen(
                 )
                 is SearchUiState.Results -> Results(state, onPick)
             }
+        }
         }
     }
 }
@@ -170,13 +179,34 @@ private fun ResultRow(@DrawableRes icon: Int, title: String, detail: String, onC
 }
 
 @Composable
-private fun Help(message: String) {
+private fun Help(message: String, recent: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        recent()
         Message(message)
         Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(R.string.search_example_degrees, R.string.search_example_minutes, R.string.search_example_seconds).forEach {
                 Text(stringResource(it), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
             }
+        }
+    }
+}
+
+@Composable
+private fun Recent(recent: List<SearchPick>, format: CoordinateFormat, onPick: (SearchPick) -> Unit, onClear: () -> Unit) {
+    if (recent.isEmpty()) return
+    Row(Modifier.padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.search_recent),
+            Modifier.weight(1f).semantics { heading() },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        TextButton(onClear, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.search_recent_clear)) }
+    }
+    Column(Modifier.padding(horizontal = 12.dp)) {
+        recent.forEach { pick ->
+            val point = stringResource(R.string.point_coordinates, formatLatitude(pick.latitude, format), formatLongitude(pick.longitude, format))
+            ResultRow(R.drawable.ic_search, pick.name ?: point, if (pick.name == null) stringResource(R.string.search_go_to_coordinates) else point, { onPick(pick) })
         }
     }
 }
