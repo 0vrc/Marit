@@ -30,8 +30,8 @@ if ($devices.Count -gt 1 -and -not $env:ANDROID_SERIAL) { throw 'Several devices
 $results = 'app/build/outputs/androidTest-results', 'engine/build/outputs/androidTest-results'
 $results | Where-Object { Test-Path $_ } | Remove-Item -Recurse -Force
 # A leftover install, also of the test package after a stopped run, makes API 26 refuse the test install.
-& $adb uninstall app.maritime.worldtime | Out-Null
-& $adb uninstall app.maritime.worldtime.test | Out-Null
+& $adb uninstall app.marit.worldtime | Out-Null
+& $adb uninstall app.marit.worldtime.test | Out-Null
 Invoke-Step 'Instrumented tests' { .\gradlew.bat connectedDebugAndroidTest }
 
 # Gradle once exited 0 when a test process crashed before running anything, so read the results too.
@@ -49,11 +49,11 @@ $signed = 'app/build/outputs/apk/release/app-release-check.apk'
 & "$($buildTools.FullName)\apksigner.bat" sign --ks "$env:USERPROFILE\.android\debug.keystore" --ks-pass pass:android `
     --key-pass pass:android --ks-key-alias androiddebugkey --out $signed app/build/outputs/apk/release/app-release-unsigned.apk
 if ($LASTEXITCODE -ne 0) { throw 'Signing the release APK with the debug key failed' }
-& $adb uninstall app.maritime.worldtime | Out-Null
+& $adb uninstall app.marit.worldtime | Out-Null
 & $adb install $signed
 if ($LASTEXITCODE -ne 0) { throw 'Installing the release APK failed' }
 & $adb logcat -c
-& $adb shell am start -W -n app.maritime.worldtime/com.maritime.app.MainActivity | Out-Null
+& $adb shell am start -W -n app.marit.worldtime/com.maritime.app.MainActivity | Out-Null
 Start-Sleep -Seconds 5
 $crashes = @(& $adb logcat -d 'AndroidRuntime:E' '*:S' | Select-String 'FATAL EXCEPTION')
 $engine = & $adb logcat -d 'MariTime:*' '*:S' | Select-String 'engine'

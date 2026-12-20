@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 SDK = os.path.join(os.environ["LOCALAPPDATA"], "Android", "Sdk")
 ADB = os.path.join(SDK, "platform-tools", "adb.exe")
-APP = "app.maritime.worldtime"
+APP = "app.marit.worldtime"
 PROFILE = f"/data/misc/profiles/cur/0/{APP}/primary.prof"
 OUT = "app/src/main/baseline-prof.txt"
 

@@ -6,7 +6,7 @@ Ordered by how much they can hurt. "Owner" is who must act. Spike IDs refer to [
 
 | ID | Blocker | Evidence | Needed by |
 |---|---|---|---|
-| R1 | **The app ID has no matching domain behind it.** `com.maritime.app` was taken, so the app now uses `app.maritime.worldtime`. The project does not own `maritime.app`. Other listings also use the word "Maritime", which invites confusion | No Play listing used the new ID on 2026-12-16. That does not reserve it | Before the first upload to Play. Check again, and change it then if you prefer a domain you own. It is permanent afterwards |
+| R1 | **The app ID has no matching domain behind it.** The app uses `app.marit.worldtime`, and the project does not own `marit.app`. Nobody has checked yet whether other listings or trademarks use "Marit" | No public Play listing used this ID on 2026-12-20. A free ID is not reserved until the first upload | Before the first upload to Play. Check again, and change it then if you prefer a domain you own. It is permanent afterwards |
 | R2 | **No Google Play developer account is confirmed.** Personal accounts created after 13 November 2023 must run a closed test with at least 12 testers opted in for 14 continuous days before production | Play Console help | Start in Phase 9 at the latest |
 | R3 | **No physical Android phone is confirmed.** The emulator cannot prove GPS behaviour, battery use, real frame rates or sunlight legibility | Environment check | Phase 5 |
 

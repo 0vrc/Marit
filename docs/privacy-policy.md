@@ -1,12 +1,10 @@
-# Privacy policy for Marit (DRAFT)
+# Privacy policy for Marit
 
-**This is a draft written from what the code does on 2026-12-20. It is not legal advice and it is not published. Have it checked before it goes on a public page. Every `[GAP: ...]` must be filled in by the developer.**
-
-Effective date: [GAP: effective date]
+**Preview.** Marit is not on Google Play yet. This policy takes effect on the day it goes live there. Last changed on 20 December 2026.
 
 ## Who we are
 
-Marit is made by [GAP: developer or company name]. You can reach us at vanraveb@gmail.com. [GAP: postal address, if the law where you publish requires one.]
+Marit is made by Van Rave B. You can reach us at vanraveb@gmail.com.
 
 ## The short version
 
@@ -47,15 +45,15 @@ Saved places, groups, recent searches, settings and offline map areas are stored
 - **Settings, Delete all my data** removes your places, groups, recent searches, ship's time, saved areas and settings from the phone, and closes the app.
 - Uninstalling the app removes the same data.
 - An older Android backup can still hold a copy until you delete that backup in your phone's backup settings.
-- We hold no copy of your data, so there is nothing to ask us to delete.
+- We hold no copy of your data, so there is nothing to ask us to delete. If you email us, we keep that email only to answer you.
 
 ## Children
 
-The app is not aimed at children and collects nothing from anyone. [GAP: check the age statement against the Play Console target audience form.]
+The app is not aimed at children and collects nothing from anyone.
 
 ## Changes
 
-If this policy changes, the new text will be posted here with a new effective date. [GAP: the public address of this page.]
+If this policy changes, the new text will be posted on this page, https://0vrc.github.io/marit-privacy/, with a new date.
 
 ## Data sources
 

@@ -246,5 +246,5 @@ class MapLibreAreasTest {
 
     /** The provider asks for a User-Agent that names the app. */
     @Test
-    fun requestsNameTheApp() = assertTrue(HttpIdentifier.getIdentifier(), HttpIdentifier.getIdentifier().startsWith("app.maritime.worldtime/"))
+    fun requestsNameTheApp() = assertTrue(HttpIdentifier.getIdentifier(), HttpIdentifier.getIdentifier().startsWith("app.marit.worldtime/"))
 }

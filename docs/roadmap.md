@@ -10,7 +10,7 @@ On 2026-12-16 you handed over the app ID, the colours and anything else that cou
 
 | # | Decision | Outcome | Blocks |
 |---|---|---|---|
-| D1 | App name and application ID | Settled. `app.maritime.worldtime`, name MariTime. Permanent only after the first upload to Play | Nothing |
+| D1 | App name and application ID | Settled 2026-12-20. `app.marit.worldtime`, name Marit. Permanent only after the first upload to Play | Nothing |
 | D2 | Colours and typeface | Settled. New palette and IBM Plex Sans, in [design-system.md](design-system.md) | Nothing |
 | D3 | Launch with free map downloads limited to 3,000 tiles and 50 MB each | Settled. Accept, and add hosted country packs if users ask | Nothing |
 | D4 | Play account type and testers. The phone is settled: a realme 8 on Android 13 | **Open. Needs you** | Phases 7, 11 and 12 |
@@ -171,7 +171,7 @@ Needs a physical phone for 7.3 and 7.4.
 | 11.1 Run all 16 manual scenarios on a real phone | M | Results are recorded |
 | 11.2 Measure NFR-1 to NFR-4 and fix what fails | M | Numbers are recorded with device and spread |
 | 11.3 Battery check with the Position screen open | S | Use is recorded |
-| 11.4 Licences, privacy text, data refresh | S | Generated licence list is complete. The list, its screen and a draft policy are done 2026-12-20. Open: the gaps in the draft, and a data refresh before release |
+| 11.4 Licences, privacy text, data refresh | S | Generated licence list is complete. The list, its screen and a draft policy are done 2026-12-20. The policy is public. Open: a link to it inside the app, its launch date, and a data refresh before release |
 | 11.5 Read every provider and Play policy again | S | Changes are recorded |
 
 ## Phase 12: Release
