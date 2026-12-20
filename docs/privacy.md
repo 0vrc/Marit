@@ -8,7 +8,7 @@ This page lists what the app must do and what the privacy policy must say. It is
 |---|---|---|
 | GPS position | Stays on the device | In memory only |
 | Saved places, groups, settings | On the device, and in the user's own Android backup | Until deleted |
-| Recent searches | Not stored yet. Planned on the device | Newest 20 |
+| Recent searches | On the device, and in the user's own Android backup | Newest 20, until cleared |
 | Map tile requests | OpenFreeMap, through Cloudflare | Under their policies |
 
 **Tile requests reveal something.** They carry the user's IP address and the map area being viewed. If the map is centred on the user, that area is close to where they are. The policy must say so. Turning off "Online map" in Settings (SET-5) stops all tile requests, downloads included. Tiles stay on the phone in the map database and a 20 MB cache, and Android backup leaves both out.

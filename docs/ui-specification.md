@@ -24,7 +24,8 @@ No screen is more than two steps from a main destination.
 | Offline areas | Settings, layers sheet, Map offline chip | Regions and storage |
 | New region | Offline maps, Map | Choose area and detail |
 | Settings | Gear icon, layers sheet | Preferences |
-| Data and credits | Settings | Sources, "not for navigation". The software licences come with 11.4 |
+| Data and credits | Settings | Sources, "not for navigation" |
+| Software licences | Settings | Every library the app ships, with its licence text |
 | Onboarding | First launch | One screen, skippable |
 
 ## Map

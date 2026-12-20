@@ -10,6 +10,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 private const val MAX_RECENT = 20
@@ -42,7 +43,7 @@ interface RecentSearchStore {
 }
 
 object NoRecentSearches : RecentSearchStore {
-    override val value: Flow<List<SearchPick>> = kotlinx.coroutines.flow.flowOf(emptyList())
+    override val value: Flow<List<SearchPick>> = flowOf(emptyList())
     override suspend fun set(value: List<SearchPick>) = Unit
 }
 

@@ -20,7 +20,7 @@ MariTime is made by [GAP: developer or company name]. You can reach us at [GAP: 
 |---|---|---|
 | Your GPS position | Stays on your phone. The Position tab and the map's locate button use it while the app is open | In memory only. Not saved, not logged, not sent |
 | Saved places, groups, ship's time, settings | Stay on your phone | Until you delete them |
-| Searches | Run on your phone against a list inside the app. Nothing is sent. The app does not keep a list of past searches | Not kept |
+| Searches | Run on your phone against a list inside the app. Nothing is sent. The last 20 places you picked stay on your phone | Until you clear them |
 | Map tile requests | Sent to OpenFreeMap, through Cloudflare | Under their policies, see below |
 | Offline map areas | Downloaded to your phone from OpenFreeMap, and stored there | Until you delete them |
 
@@ -40,11 +40,11 @@ The app's use of the network is declared in its manifest. It uses HTTPS only. It
 
 ## Data kept on your phone
 
-Saved places, groups, settings and offline map areas are stored in the app's private storage. Map tiles are also kept in a cache so that you do not load them twice. If your phone has Android backup on, your saved places and settings can be copied to your own Google account backup, or to a new phone when you move. The downloaded map tiles are left out of backups.
+Saved places, groups, recent searches, settings and offline map areas are stored in the app's private storage. Map tiles are also kept in a cache so that you do not load them twice. If your phone has Android backup on, your saved places, recent searches and settings can be copied to your own Google account backup, or to a new phone when you move. The downloaded map tiles are left out of backups.
 
 ## Deleting your data
 
-- **Settings, Delete all my data** removes your places, groups, ship's time, saved areas and settings from the phone, and closes the app.
+- **Settings, Delete all my data** removes your places, groups, recent searches, ship's time, saved areas and settings from the phone, and closes the app.
 - Uninstalling the app removes the same data.
 - An older Android backup can still hold a copy until you delete that backup in your phone's backup settings.
 - We hold no copy of your data, so there is nothing to ask us to delete.

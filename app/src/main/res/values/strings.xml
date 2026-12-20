@@ -153,7 +153,7 @@
     <string name="delete_all">Delete all my data</string>
     <string name="delete_all_detail">Places, saved areas and settings</string>
     <string name="delete_all_title">Delete all your data?</string>
-    <string name="delete_all_body">This removes your places, groups, ship\'s time, saved areas and settings from this phone, and closes the app. You can\'t undo it. If your phone backs up apps, an older copy can still be in that backup.</string>
+    <string name="delete_all_body">This removes your places, groups, recent searches, ship\'s time, saved areas and settings from this phone, and closes the app. You can\'t undo it. If your phone backs up apps, an older copy can still be in that backup.</string>
     <string name="delete_all_confirm">Delete everything</string>
     <string name="delete_all_failed">Android refused to delete the data. Clear the app\'s storage in your phone\'s settings.</string>
 

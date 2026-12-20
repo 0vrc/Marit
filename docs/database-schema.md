@@ -41,7 +41,7 @@ erDiagram
 | `place_group.name` is unique, and `group_id` is `ON DELETE SET NULL` | Deleting a group keeps its places. A group left empty by a delete or edit is removed in the same transaction |
 | No table for offline areas | MapLibre's region list holds each area's name, detail, bounds and id as JSON metadata. A second record could disagree with it after a crash or a restored backup |
 | No position history table | The app does not keep GPS history |
-| Recent searches keep the newest 20 | Enough to be useful, and easy to clear. The table is not built yet |
+| Recent searches keep the newest 20, as one value in DataStore | Enough to be useful, and easy to clear. Twenty entries that are always read together need no table |
 
 ## Settings in DataStore
 

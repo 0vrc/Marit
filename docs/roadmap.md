@@ -114,7 +114,7 @@ S1 and S2 matter most, because the offline design rests on them. Run them first.
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
 | 6.1 Build the place index and its script | M | SRCH-1 | Done 2026-12-19. 74,195 places, 13 MB, or 6.6 MB in the APK. Two builds gave the same SHA-256. The sources are dated copies with checked hashes |
-| 6.2 Search screen and coordinate entry | M | SRCH-1, 2, POS-4 | Done 2026-12-19. Device tests on API 26 cover accents, other scripts, partial names and old names. Unit tests cover the three formats and refuse unclear ones. No recent searches yet |
+| 6.2 Search screen and coordinate entry | M | SRCH-1, 2, POS-4 | Done 2026-12-19. Device tests on API 26 cover accents, other scripts, partial names and old names. Unit tests cover the three formats and refuse unclear ones. Recent searches followed on 2026-12-20 |
 | 6.3 Database, saved places, groups, map markers | M | CLK-3, MAP-8 | Done 2026-12-19. Room 3; places and groups survived force-stop on API 26. Places are saved from the map panel, also after a search |
 | 6.4 Local times on the Places screen, with one ticker | M | CLK-1 | Done 2026-12-19 with one ticker per screen. Seen with 7 places on API 26; 50 not tried |
 | 6.5 Compare view | S | CLK-2 | Done 2026-12-20. Unit tests place midnight for Kolkata, Kathmandu, St John's and Chatham to the quarter hour, and cover a clock change inside the 24 hours. Seen with 4 places on API 26 |
@@ -156,7 +156,7 @@ Needs a physical phone for 7.3 and 7.4.
 
 | Task | Size | Requirements | Done when |
 |---|---|---|---|
-| 10.1 Settings and data deletion | M | SET-1 to 5 | Done 2026-12-20. On API 26 deletion left no file and no location permission, and the app sent nothing with the online map off, also after a restart. Distance and speed units wait for 7.3, because nothing shows them. Recent searches do not exist yet. The list of software licences is 11.4 |
+| 10.1 Settings and data deletion | M | SET-1 to 5 | Done 2026-12-20. On API 26 deletion left no file and no location permission, and the app sent nothing with the online map off, also after a restart. Distance and speed units wait for 7.3, because nothing shows them. Recent searches are cleared on the search screen |
 | 10.2 Onboarding and empty states | S | Screens | Done 2026-12-20. Scenario 2 passes on API 26 with the network off: welcome, world map, times and search. The empty screens already existed and each names its next step. No new user has tried it |
 | 10.3 Motion, haptics, reduced motion | M | Interaction | Nothing moves when animation is off |
 | 10.4 Large screens and landscape | M | NFR-7 | Usable from 320 dp to 1,280 dp wide |
@@ -171,7 +171,7 @@ Needs a physical phone for 7.3 and 7.4.
 | 11.1 Run all 16 manual scenarios on a real phone | M | Results are recorded |
 | 11.2 Measure NFR-1 to NFR-4 and fix what fails | M | Numbers are recorded with device and spread |
 | 11.3 Battery check with the Position screen open | S | Use is recorded |
-| 11.4 Licences, privacy text, data refresh | S | Generated licence list is complete |
+| 11.4 Licences, privacy text, data refresh | S | Generated licence list is complete. The list, its screen and a draft policy are done 2026-12-20. Open: the gaps in the draft, and a data refresh before release |
 | 11.5 Read every provider and Play policy again | S | Changes are recorded |
 
 ## Phase 12: Release

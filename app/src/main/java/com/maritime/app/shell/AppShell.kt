@@ -330,12 +330,14 @@ fun MariTimeApp(
             state = state,
             onQuery = search::search,
             onPick = { pick ->
+                search.remember(pick)
                 picked = pick.name?.let { NamedPoint(it, pick.latitude, pick.longitude) }
                 searching = false
                 current = Destination.Map
                 map.send(CameraCommand.MoveTo(pick.latitude, pick.longitude, if (pick.isCountry) COUNTRY_ZOOM else SHOW_ON_MAP_ZOOM))
             },
             onClose = { searching = false },
+            onClearRecent = search::clearRecent,
         )
     }
 

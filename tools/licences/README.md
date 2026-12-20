@@ -11,7 +11,7 @@ Writes `app/src/main/assets/licenses/libraries.txt`: name, version, licence, cop
 | `extras.json` | What no build tool lists: MapLibre's bundled C++ libraries, the font and the data notices |
 | `texts/` | Standard texts for libraries that carry none: Apache 2.0, BSD 2 and 3 clause, MPL 2.0 (`uniffi` has no licence file). MIT texts always come from the crate, because they hold the copyright |
 
-`texts/maplibre-native-android.md` is MapLibre's own third-party list, copied from `platform/android/LICENSE.md` in its repository (main branch, fetched 2026-12-20). The AAR itself carries no licence file. It names the C++ libraries bundled in `libmaplibre.so`. Check it against the new version at every MapLibre update.
+`texts/maplibre-native-android.md` is MapLibre's own third-party list, copied from `platform/android/LICENSE.md` in its repository (tag `android-v13.8.0`, checked 2026-12-20). The AAR itself carries no licence file. It names the C++ libraries bundled in `libmaplibre.so`. Check it against the new version at every MapLibre update.
 
 ## Rerun
 

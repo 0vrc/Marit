@@ -7,14 +7,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.maritime.app.MariTimeApplication
 import com.maritime.app.places.SavedPlace
-import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.conflate
@@ -42,7 +41,7 @@ class SearchViewModel(
     private val query = MutableStateFlow("")
 
     // While one search runs, fast typing replaces the waiting query instead of queueing every letter.
-    val state: StateFlow<SearchUiState> = combine(query, savedPlaces, recents.value.catch { emit(emptyList()) }, ::Triple)
+    val state: StateFlow<SearchUiState> = combine(query, savedPlaces, recents.value, ::Triple)
         .conflate()
         .map { (text, saved, recent) -> search(text, saved, recent) }
         .flowOn(worker)
@@ -61,9 +60,8 @@ class SearchViewModel(
         viewModelScope.launch {
             try {
                 recents.set(change(recents.value.first()))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
+            } catch (_: IOException) {
+                // Not worth a message: the pick itself still works.
             }
         }
     }

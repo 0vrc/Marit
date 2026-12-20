@@ -1,0 +1,3 @@
+# tools/licences/build_licences.py writes this file, and a rerun must give the same bytes.
+app/src/main/assets/licenses/libraries.txt -text
+tools/licences/texts/* -text
