@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -74,7 +76,7 @@ fun PlacesScreen(
     onSettings: () -> Unit = {},
     is24Hour: Boolean = use24Hour(),
 ) {
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.listWidth()) {
         if (state != PlacesUiState.Loading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ScreenTitle(R.string.tab_places, Modifier.weight(1f))
@@ -304,6 +306,9 @@ private fun MenuItem(label: Int, enabled: Boolean = true, onClick: () -> Unit) {
 private fun shortDate(instant: Instant, offsetSeconds: Int, locale: Locale): String =
     DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale)
         .format(instant.atOffset(ZoneOffset.ofTotalSeconds(offsetSeconds)))
+
+/** Lines of text and cards stop growing here, so a tablet or a landscape phone does not stretch them across the window. */
+internal fun Modifier.listWidth(): Modifier = fillMaxSize().wrapContentWidth().widthIn(max = 640.dp).fillMaxSize()
 
 private const val SPINNER_DELAY_MS = 400L
 private const val STACK_FONT_SCALE = 1.3f

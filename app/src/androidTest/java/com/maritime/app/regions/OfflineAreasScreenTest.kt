@@ -1,5 +1,15 @@
 package com.maritime.app.regions
 
+import com.maritime.app.places.assertNoCutText
+import com.maritime.app.places.assertWidthAtMost
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
@@ -109,5 +119,32 @@ class OfflineAreasScreenTest {
         compose.onNodeWithText("Delete Cebu City?").assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun onAWideWindow_cardsStopAt640dp() {
+        compose.setContent {
+            MariTimeTheme {
+                Box(Modifier.requiredSize(1280.dp, 800.dp)) { OfflineAreasScreen(listOf(area(AreaStatus.Complete)), 2_000_000, true, true, actions, onClose = {}) }
+            }
+        }
+        compose.onNodeWithText("Cebu City").assertWidthAtMost(640.dp)
+    }
+
+    @Test
+    fun aCardReadsAsOneUnit_andNothingIsCutAtDoubleTextOn320dp() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                MariTimeTheme {
+                    Box(Modifier.requiredSize(320.dp, 800.dp)) {
+                        OfflineAreasScreen(listOf(area(AreaStatus.SizeLimit)), 2_000_000, true, true, actions, onClose = {})
+                    }
+                }
+            }
+        }
+        compose.assertNoCutText(320)
+        // One node holds the name and the state, and the buttons stay apart.
+        compose.onNode(hasText("Cebu City") and hasText("One download", substring = true)).assertExists()
+        compose.onNodeWithText("Delete").assertHasClickAction()
     }
 }

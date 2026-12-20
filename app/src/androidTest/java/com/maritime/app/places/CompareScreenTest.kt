@@ -1,5 +1,11 @@
 package com.maritime.app.places
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -68,5 +74,43 @@ class CompareScreenTest {
         show(fontScale = 2f)
         compose.onNodeWithText("10:20", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Back to now").assertIsDisplayed()
+    }
+
+    @Test
+    fun onASmallWindowAtDoubleText_nothingIsCut() {
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                MariTimeTheme {
+                    Box(Modifier.requiredSize(320.dp, 800.dp)) {
+                        CompareScreen(state, Instant.parse("2026-12-20T10:20:00Z"), onClose = {}, is24Hour = true)
+                    }
+                }
+            }
+        }
+        compose.assertNoCutText(320)
+    }
+
+    @Test
+    fun onAWideWindow_rowsStopAt640dp() {
+        compose.setContent {
+            MariTimeTheme {
+                Box(Modifier.requiredSize(1280.dp, 800.dp)) {
+                    CompareScreen(state, Instant.parse("2026-12-20T10:20:00Z"), onClose = {}, is24Hour = true)
+                }
+            }
+        }
+        compose.onNodeWithText("Delhi").assertWidthAtMost(640.dp)
+    }
+
+    @Test
+    fun eachBar_saysDayOrNightInWords_andIsAtLeast48dpTall() {
+        show()
+        val day = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Day at this time")
+        compose.onAllNodes(day, useUnmergedTree = true).assertCountEquals(3)[0].assertHeightIsAtLeast(48.dp)
+
+        // 38 quarter hours after 10:00 is 19:30, after 18:00 everywhere here.
+        compose.onNodeWithContentDescription("Time to compare").performSemanticsAction(SemanticsActions.SetProgress) { it(38f) }
+        val night = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Night at this time")
+        compose.onAllNodes(night, useUnmergedTree = true).assertCountEquals(3)
     }
 }

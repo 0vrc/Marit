@@ -76,7 +76,7 @@ fun CompareScreen(
     BackHandler(onBack = onClose)
     // Null follows the clock.
     var pickedSeconds by rememberSaveable { mutableStateOf<Long?>(null) }
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.listWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClose, Modifier.padding(start = 8.dp)) {
                 Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.compare_close))
@@ -222,11 +222,15 @@ private fun Bar(state: CompareUiState, row: CompareRow, selected: Instant, is24H
     val night = MaterialTheme.colorScheme.surfaceVariant
     val markColor = MaterialTheme.colorScheme.onSurfaceVariant
     val cursor = MaterialTheme.colorScheme.primary
+    val quarter = (state.fraction(selected) * COMPARE_QUARTERS).toInt().coerceAtMost(COMPARE_QUARTERS - 1)
+    val inDay = parts.firstOrNull { quarter in it.from until it.to }?.isDay
+    val dayWord = stringResource(R.string.compare_bar_day)
+    val nightWord = stringResource(R.string.compare_bar_night)
     val latestPick by rememberUpdatedState(onPick)
     val labelHeight = with(LocalDensity.current) { labelStyle.lineHeight.toDp() }
 
     Canvas(
-        Modifier.fillMaxWidth().height(BAR + labelHeight).clip(MaterialTheme.shapes.extraSmall)
+        Modifier.fillMaxWidth().semantics { stateDescription = if (inDay == true) dayWord else nightWord }.height((BAR + labelHeight).coerceAtLeast(48.dp)).clip(MaterialTheme.shapes.extraSmall)
             .pointerInput(Unit) { detectTapGestures { latestPick((it.x / size.width * COMPARE_QUARTERS).roundToInt()) } }
             .pointerInput(Unit) {
                 detectHorizontalDragGestures { change, _ -> latestPick((change.position.x / size.width * COMPARE_QUARTERS).roundToInt()) }

@@ -1,5 +1,14 @@
 package com.maritime.app.places
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -127,5 +136,62 @@ class PlacesScreenTest {
         compose.onNodeWithText("Move down").performClick()
 
         assertEquals(1L to false, moved)
+    }
+
+    private fun inWindow(width: Int, fontScale: Float = 1f, content: @Composable () -> Unit) = compose.setContent {
+        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+            MariTimeTheme { Box(Modifier.requiredSize(width.dp, 800.dp)) { content() } }
+        }
+    }
+
+    private val noon = Instant.parse("2026-12-19T12:00:00Z")
+
+    @Test
+    fun onAWideWindow_cardsStopAt640dp() {
+        inWindow(1280) {
+            PlacesScreen(content(row(1, "Manila", manila)), noon, 0, noActions, onAddPlace = {}, is24Hour = true)
+        }
+        compose.onNodeWithText("Manila").assertWidthAtMost(640.dp)
+    }
+
+    @Test
+    fun onASmallWindowAtDoubleText_nothingIsCut() {
+        inWindow(320, fontScale = 2f) {
+            PlacesScreen(
+                content(
+                    row(1, "A very long harbour name that must wrap onto several lines", kiritimati),
+                    row(2, "Lost", null),
+                ),
+                noon, 0, noActions, onAddPlace = {}, is24Hour = true,
+            )
+        }
+        compose.assertNoCutText(320)
+        compose.onNodeWithText("Tomorrow").assertIsDisplayed()
+    }
+
+    @Test
+    fun every_actionTargetIsAtLeast48dp() {
+        inWindow(320) { PlacesScreen(content(row(1, "Manila", manila)), noon, 0, noActions, onAddPlace = {}, is24Hour = true) }
+        listOf("Actions for Manila", "Compare times", "Add place", "Settings").forEach {
+            compose.onNodeWithContentDescription(it).assertTouchTargetAtLeast(48)
+        }
+    }
+
+    @Test
+    fun with200Places_theLastOneScrollsIntoViewAndTalkBackCanMoveIt() {
+        var moved: Pair<Long, Boolean>? = null
+        inWindow(411) {
+            PlacesScreen(
+                content(*Array(200) { row(it + 1L, "Place ${it + 1}", manila, up = true, down = it < 199) }),
+                noon, 0, PlaceActions({}, {}, { id, up -> moved = id to up }, {}), onAddPlace = {}, is24Hour = true,
+            )
+        }
+        compose.onNode(hasScrollAction()).performScrollToIndex(199)
+        val last = compose.onNodeWithText("Place 200").assertIsDisplayed().fetchSemanticsNode()
+        val labels = last.config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Move up"), labels)
+        compose.runOnUiThread { last.config[SemanticsActions.CustomActions].first().action() }
+
+        assertEquals(200L to true, moved)
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.semantics.semantics
+import com.maritime.app.places.listWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -67,7 +69,7 @@ fun OfflineAreasScreen(
     BackHandler(onBack = onClose)
 
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.safeDrawingPadding()) {
+        Column(Modifier.safeDrawingPadding().listWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClose, Modifier.padding(start = 8.dp)) {
                     Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.areas_close))
@@ -171,7 +173,7 @@ private fun AreaCard(area: OfflineArea, online: Boolean, locale: Locale, actions
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val size = stringResource(R.string.area_megabytes, megabytes(area.bytes, locale))
     val progress = stringResource(R.string.area_progress, area.tiles, area.totalTiles, size)
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(area.name, style = MaterialTheme.typography.titleMedium)
             Text(stringResource(area.detail.label), color = muted, style = MaterialTheme.typography.bodyMedium)
