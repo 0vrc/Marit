@@ -39,7 +39,7 @@ class MariTimeApplication : Application() {
     val location: LocationSource by lazy { PlatformLocationSource(this) }
 
     // DataStore allows one instance per file, so every setting shares this one.
-    private val settings by lazy {
+    internal val settings by lazy {
         PreferenceDataStoreFactory.create(scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)) {
             filesDir.resolve("settings.preferences_pb")
         }
