@@ -46,7 +46,7 @@ def save():
 
 def record():
     """Full names only: R8 would shorten them, and the build renames the rules itself."""
-    run("gradlew.bat", "assembleRelease", "-Punshrunk")
+    run(os.path.abspath("gradlew.bat"), "assembleRelease", "-Punshrunk")
     tools = max(glob.glob(os.path.join(SDK, "build-tools", "*")), key=lambda p: [int(n) for n in re.findall(r"\d+", os.path.basename(p))])
     apk = "app/build/outputs/apk/release/unshrunk.apk"
     run(os.path.join(tools, "apksigner.bat"), "sign", "--ks", os.path.expanduser("~/.android/debug.keystore"),
@@ -77,7 +77,7 @@ def record():
 
 
 def library_rules():
-    run("gradlew.bat", ":app:mergeReleaseArtProfile")
+    run(os.path.abspath("gradlew.bat"), ":app:mergeReleaseArtProfile")
     exact, patterns = set(), collections.defaultdict(list)
     with open("app/build/intermediates/merged_art_profile/release/mergeReleaseArtProfile/baseline-prof.txt", encoding="utf-8") as merged:
         for flags, rule in re.findall(r"^([HSP]*)(L\S+)", merged.read(), re.M):
