@@ -72,7 +72,6 @@ private const val STYLE_DARK = "asset://map/style-dark.json"
 private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
-private const val MOVE_MS = 800
 // Two steps past the last detail tiles, which still draw sharply because they hold shapes.
 private const val MAX_ZOOM = 16.0
 private const val NIGHT_ID = "night"
@@ -121,6 +120,8 @@ fun MapHost(
     val latestPlaces by rememberUpdatedState(savedPlaces)
     val latestGps by rememberUpdatedState(gps)
     val latestLayers by rememberUpdatedState(layers)
+    val animate by rememberAnimationsEnabled()
+    val animating by rememberUpdatedState(animate)
     val nightColor = MaterialTheme.mapColors.nightOverlay.toArgb()
     val markerColor = MaterialTheme.mapColors.marker.toArgb()
     val markerStrokeColor = MaterialTheme.mapColors.markerStroke.toArgb()
@@ -170,7 +171,7 @@ fun MapHost(
                 lacksDetail(detailCover.lacksDetailAt(ready.cameraPosition.toCamera()))
             }
             val recentre = { point: LatLng ->
-                ready.animateCamera(CameraUpdateFactory.newLatLng(point), RECENTRE_MS)
+                ready.moveOrAnimate(CameraUpdateFactory.newLatLng(point), RECENTRE_MS, animating)
                 true
             }
             ready.addOnMapClickListener(recentre)
@@ -244,7 +245,7 @@ fun MapHost(
 
     LaunchedEffect(map, commands) {
         val ready = map ?: return@LaunchedEffect
-        commands.collect { ready.animateCamera(it.toUpdate(), if (it is CameraCommand.ZoomIn || it is CameraCommand.ZoomOut) COMMAND_MS else MOVE_MS) }
+        commands.collect { ready.moveOrAnimate(it.toUpdate(), it.millis(ready.cameraPosition), animating) }
     }
 
     val density = LocalDensity.current
@@ -320,6 +321,19 @@ private fun Style.show(layers: MapLayers) {
     }
     set(NIGHT_ID, layers.night)
     ZONE_BORDER_IDS.forEach { set(it, layers.zoneBorders) }
+}
+
+private fun MapLibreMap.moveOrAnimate(update: CameraUpdate, millis: Int, animate: Boolean) =
+    if (animate) animateCamera(update, millis) else moveCamera(update)
+
+private fun CameraCommand.millis(from: CameraPosition): Int {
+    val to = when (this) {
+        CameraCommand.ZoomIn, CameraCommand.ZoomOut -> return COMMAND_MS
+        is CameraCommand.FrameArea -> latitude to longitude
+        is CameraCommand.MoveTo -> latitude to longitude
+    }
+    val target = from.target ?: return cameraMoveMillis(0.0)
+    return cameraMoveMillis(distanceKm(target.latitude, target.longitude, to.first, to.second))
 }
 
 private fun CameraCommand.toUpdate(): CameraUpdate = when (this) {

@@ -3,7 +3,13 @@ package com.maritime.app.map
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -110,6 +116,13 @@ fun MapScreen(
     val onlineMap = LocalAppSettings.current.onlineMap
     val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
 
+    val haptics = LocalHapticFeedback.current
+    val ticker = remember { ZoneTicker() }
+    LaunchedEffect(point.zone) {
+        if (ticker.onZone(point.zone, SystemClock.uptimeMillis())) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    }
+    val animate by rememberAnimationsEnabled()
+
     // Loading MapLibre's 11 MB native library on the main thread doubled cold start, so it loads here
     // in the background and the map appears a moment after the first frame, over the sea colour.
     LaunchedEffect(Unit) {
@@ -180,7 +193,11 @@ fun MapScreen(
                                 Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
                             }
                         }
-                        if (!online || !onlineMap) OfflineChip(lacksDetail, turnedOff = !onlineMap, onOfflineAreas)
+                        AnimatedVisibility(
+                            visible = !online || !onlineMap,
+                            enter = fadeIn(tween(if (animate) 200 else 0)),
+                            exit = fadeOut(tween(if (animate) 200 else 0)),
+                        ) { OfflineChip(lacksDetail, turnedOff = !onlineMap, onOfflineAreas) }
                     }
                 }
             }

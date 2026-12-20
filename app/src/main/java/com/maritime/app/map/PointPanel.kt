@@ -1,5 +1,9 @@
 package com.maritime.app.map
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -58,6 +62,7 @@ fun PointPanel(
     placeName: String? = null,
     is24Hour: Boolean = use24Hour(),
 ) {
+    val animate by rememberAnimationsEnabled()
     var collapsed by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     val format = LocalAppSettings.current.coordinates
@@ -67,7 +72,7 @@ fun PointPanel(
     LaunchedEffect(placeName) { if (placeName != null) scroll.scrollTo(0) }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().animateContentSize(if (animate) tween(250, easing = FastOutSlowInEasing) else snap()),
         color = MaterialTheme.colorScheme.surface,
         shape = shape,
     ) {
