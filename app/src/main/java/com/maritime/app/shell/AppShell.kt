@@ -264,7 +264,7 @@ fun MariTimeApp(
     }
 }
 
-private const val SHOW_ON_MAP_ZOOM = 5.0
+private const val SHOW_ON_MAP_ZOOM = 10.0
 private const val COUNTRY_ZOOM = 3.5
 
 private val NamedPointSaver = Saver<NamedPoint?, List<Any>>(

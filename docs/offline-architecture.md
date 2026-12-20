@@ -5,7 +5,7 @@ The map has two layers. The overview is always there. Detail appears on top wher
 ```mermaid
 flowchart TB
   subgraph style["One MapLibre style"]
-    D["Detail layers, zoom 0 to 14"]
+    D["Detail layers, zoom 6 to 14"]
     O["Overview layers, zoom 0 to 5, stretched beyond"]
   end
   D --> A["Saved regions"]
@@ -19,7 +19,9 @@ flowchart TB
 | Online | Full detail everywhere |
 | Offline, inside a saved region | Full detail to the saved zoom |
 | Offline, recently viewed area | Detail where tiles remain in the cache |
-| Offline, anywhere else | The overview map, with the note "Overview only here" |
+| Offline, anywhere else | The overview map, with the note "Offline · overview only here" |
+
+Detail starts at zoom 6, because the overview already covers 0 to 5. That also saves about 2 MB in every saved region. Where a detail tile has loaded, the app paints land colour over the overview, so only one coastline shows.
 
 Spike S2 confirmed the stacking on 2026-12-18, online and offline. See [the result](spikes/s2-s6-overview.md).
 

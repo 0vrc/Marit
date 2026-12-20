@@ -158,12 +158,12 @@ class MapViewModelTest {
 
         model.locate()
         runCurrent()
-        model.cameraSettled(MapCamera(0.0, 0.0, 8.0, 0.0))
+        model.cameraSettled(MapCamera(0.0, 0.0, 12.0, 0.0))
         model.locate()
         runCurrent()
 
         assertEquals(
-            listOf(CameraCommand.MoveTo(35.6895, 139.6917, 5.0), CameraCommand.MoveTo(35.6895, 139.6917, 8.0)),
+            listOf(CameraCommand.MoveTo(35.6895, 139.6917, 10.0), CameraCommand.MoveTo(35.6895, 139.6917, 12.0)),
             model.cameraCommands.take(2).toList(),
         )
     }

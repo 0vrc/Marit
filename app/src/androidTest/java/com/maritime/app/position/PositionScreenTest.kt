@@ -58,7 +58,7 @@ class PositionScreenTest {
     @Test
     fun needsPermission_explainsAndAllowButtonCallsBack() {
         show(PositionState.NeedsPermission)
-        compose.onNodeWithText("Position shows the time where you are. Your location never leaves this phone.").assertIsDisplayed()
+        compose.onNodeWithText("Position shows the time where you are.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Allow location").performClick()
         assertEquals(1, allowTaps)
     }

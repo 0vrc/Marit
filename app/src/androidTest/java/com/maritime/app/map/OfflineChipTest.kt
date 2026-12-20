@@ -14,9 +14,16 @@ class OfflineChipTest {
     val compose = createComposeRule()
 
     @Test
-    fun chipReadsOfflineWorldOverviewMap() {
-        compose.setContent { OfflineChip() }
+    fun chipSaysWhenThereIsNoDetail() {
+        compose.setContent { OfflineChip(onlyOverview = true) }
 
-        compose.onNodeWithText("Offline · world overview map").assertIsDisplayed()
+        compose.onNodeWithText("Offline · overview only here").assertIsDisplayed()
+    }
+
+    @Test
+    fun chipIsShortWhereDetailIsSaved() {
+        compose.setContent { OfflineChip(onlyOverview = false) }
+
+        compose.onNodeWithText("Offline").assertIsDisplayed()
     }
 }

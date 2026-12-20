@@ -78,6 +78,7 @@ fun MapScreen(
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
     val layers by viewModel.layers.collectAsStateWithLifecycle()
+    var onlyOverview by remember { mutableStateOf(false) }
     var layersOpen by rememberSaveable { mutableStateOf(false) }
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -110,6 +111,7 @@ fun MapScreen(
                     layers = layers,
                     onLocate = viewModel::locate,
                     onLocateError = viewModel::locationFailed,
+                    onOnlyOverview = { onlyOverview = it },
                     onStyleLoaded = {
                         val sinceStart = SystemClock.uptimeMillis() - Process.getStartUptimeMillis()
                         Log.i("MariTime", "map style loaded $sinceStart ms after process start")
@@ -134,7 +136,7 @@ fun MapScreen(
                                 Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
                             }
                         }
-                        if (!online) OfflineChip()
+                        if (!online) OfflineChip(onlyOverview)
                     }
                 }
             }
@@ -233,10 +235,10 @@ fun rememberNow(clock: Clock): State<Instant> {
 }
 
 @Composable
-fun OfflineChip(modifier: Modifier = Modifier) {
+fun OfflineChip(onlyOverview: Boolean, modifier: Modifier = Modifier) {
     Surface(modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Text(
-            stringResource(R.string.map_offline_chip),
+            stringResource(if (onlyOverview) R.string.map_offline_overview_only else R.string.map_offline),
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             // At large text sizes a second line would cover the crosshair.
             maxLines = 1,

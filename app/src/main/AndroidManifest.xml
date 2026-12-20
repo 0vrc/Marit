@@ -5,8 +5,8 @@
     <!-- MapLibre draws with OpenGL ES 3. On an ES 2 device it crashes on the first frame. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
-    <!-- MapLibre's manifest adds these. The map is offline-only, so network access stays removed. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Only for map tiles. MapLibre's manifest also asks for the wifi state, which nothing needs. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

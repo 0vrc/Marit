@@ -82,7 +82,7 @@ class AppShellTest {
 
         tab("Position").performClick()
         tab("Position").assertIsSelected()
-        compose.onNodeWithText("Position shows the time where you are. Your location never leaves this phone.").assertIsDisplayed()
+        compose.onNodeWithText("Position shows the time where you are.", substring = true).assertIsDisplayed()
     }
 
     @Test

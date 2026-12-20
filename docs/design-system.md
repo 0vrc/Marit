@@ -48,11 +48,15 @@ Read these through `MaterialTheme.mapColors`.
 | Coastline | `#5F93AB` | `#3F7085` |
 | Border | `#54707E` | `#6F7F86` |
 | Time zone border | `#C3A6FF` | `#6B3FB8` |
+| Main road | `#4A6070` | `#B9B3A2` |
+| Minor road | `#2C3F4A` | `#DEDACD` |
 | Place label | `#E6EFF2` | `#0C2230` |
 | Water label | `#9CCADD` | `#1C5068` |
 | Daylight bar, day | `#8FD0E6` | `#A5D3E2` |
 | Daylight bar, twilight | `#2F6C8A` | `#4C8BA5` |
 | Daylight bar, night | `#2F4A59` | `#16384B` |
+
+Roads stay fainter than the coast, and ferry routes are a dashed coast colour at half strength, because a port can have dozens of them.
 
 Borders are thin, and dashed where the data marks a dispute. Neighbouring daylight bar colours do not all reach 3.0 against each other, so the bar also needs the sunrise and sunset times as text.
 

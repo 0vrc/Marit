@@ -140,8 +140,7 @@ class MapViewModel(
         private const val CAMERA_KEY = "camera"
         private const val LOOKUP_PAUSE_MS = 100L
         private const val MIN_REFRESH_MS = 1_000L
-        // The bundled overview ends at zoom 5 and draws nothing beyond it. Raise to 6 once detailed regions exist.
-        private const val LOCATE_MIN_ZOOM = 5.0
+        private const val LOCATE_MIN_ZOOM = 10.0
 
         fun factory(clock: Clock): ViewModelProvider.Factory = viewModelFactory {
             initializer {

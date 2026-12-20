@@ -36,6 +36,8 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
+import org.maplibre.android.module.http.HttpRequestUtil
+import org.maplibre.android.tile.TileOperation
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -72,10 +74,13 @@ private const val STYLE_LIGHT = "asset://map/style-light.json"
 private const val RECENTRE_MS = 400
 private const val COMMAND_MS = 300
 private const val MOVE_MS = 800
-private const val OVERVIEW_MAX_ZOOM = 10.0
+// Two steps past the last detail tiles, which still draw sharply because they hold shapes.
+private const val MAX_ZOOM = 16.0
 private const val NIGHT_ID = "night"
 private const val PLACES_ID = "saved-places"
 private const val GPS_ID = "gps"
+private const val DETAIL_ID = "detail"
+private const val DETAIL_COVER_ID = "detail-cover"
 private const val ZOOM_EPSILON = 0.01
 private val ZONE_BORDER_IDS = listOf("zone-border-coast", "zone-border-sea", "zone-border-land")
 
@@ -99,16 +104,21 @@ fun MapHost(
     onLocate: () -> Unit = {},
     onLocateError: () -> Unit = {},
     onStyleLoaded: () -> Unit = {},
+    onOnlyOverview: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val mapView = remember {
         MapLibre.getInstance(context)
+        // MapLibre logs the address of every tile, which tells what area the user looks at.
+        HttpRequestUtil.setLogEnabled(false)
         MapView(context).also { it.onCreate(null) }
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    val detailCover = remember { DetailCover() }
     val move by rememberUpdatedState(onCameraMove)
     val idle by rememberUpdatedState(onCameraIdle)
     val styleLoaded by rememberUpdatedState(onStyleLoaded)
+    val onlyOverview by rememberUpdatedState(onOnlyOverview)
     val latestNow by rememberUpdatedState(now)
     val latestPlaces by rememberUpdatedState(savedPlaces)
     val latestGps by rememberUpdatedState(gps)
@@ -141,16 +151,23 @@ fun MapHost(
     }
 
     DisposableEffect(mapView) {
+        val onTile = MapView.OnTileActionListener { operation, x, y, zoom, _, _, source ->
+            if (operation == TileOperation.EndParse && source == DETAIL_ID && detailCover.add(MapTile(zoom, x, y))) {
+                map?.style?.getSourceAs<GeoJsonSource>(DETAIL_COVER_ID)?.setGeoJson(coverFeatures(detailCover))
+                map?.let { onlyOverview(detailCover.onlyOverviewAt(it.cameraPosition.toCamera())) }
+            }
+        }
+        mapView.addOnTileActionListener(onTile)
         mapView.getMapAsync { ready ->
             ready.cameraPosition = initialCamera.toPosition()
             ready.uiSettings.isTiltGesturesEnabled = false
-            // shortcut: the overview stops at z5 and blurs past z10; raise this when offline regions (phase 9) add detail.
-            ready.setMaxZoomPreference(OVERVIEW_MAX_ZOOM)
+            ready.setMaxZoomPreference(MAX_ZOOM)
             ready.uiSettings.isLogoEnabled = false
             ready.addOnCameraMoveListener { move(ready.cameraPosition.toCamera()) }
             ready.addOnCameraIdleListener {
                 zoom = ready.cameraPosition.zoom
                 idle(ready.cameraPosition.toCamera())
+                onlyOverview(detailCover.onlyOverviewAt(ready.cameraPosition.toCamera()))
             }
             val recentre = { point: LatLng ->
                 ready.animateCamera(CameraUpdateFactory.newLatLng(point), RECENTRE_MS)
@@ -160,7 +177,10 @@ fun MapHost(
             ready.addOnMapLongClickListener(recentre)
             map = ready
         }
-        onDispose { map = null }
+        onDispose {
+            mapView.removeOnTileActionListener(onTile)
+            map = null
+        }
     }
 
     LaunchedEffect(map, dark) {
@@ -168,6 +188,7 @@ fun MapHost(
             style.addSource(GeoJsonSource(NIGHT_ID, nightFeature(latestNow)))
             val layer = FillLayer(NIGHT_ID, NIGHT_ID).withProperties(PropertyFactory.fillColor(nightColor))
             val firstSymbol = style.layers.firstOrNull { it is SymbolLayer }?.id
+            style.getSourceAs<GeoJsonSource>(DETAIL_COVER_ID)?.setGeoJson(coverFeatures(detailCover))
             if (firstSymbol != null) style.addLayerBelow(layer, firstSymbol) else style.addLayer(layer)
             style.addSource(GeoJsonSource(PLACES_ID, placesFeatures(latestPlaces)))
             style.addLayer(
@@ -318,6 +339,15 @@ private fun placesFeatures(places: List<SavedPlace>): FeatureCollection =
     FeatureCollection.fromFeatures(
         places.map { place ->
             Feature.fromGeometry(Point.fromLngLat(place.longitude, place.latitude)).also { it.addStringProperty("name", place.name) }
+        },
+    )
+
+private fun coverFeatures(cover: DetailCover): FeatureCollection =
+    FeatureCollection.fromFeatures(
+        cover.tiles().map { tile ->
+            val (west, south, east, north) = tile.bounds()
+            val ring = listOf(west to south, east to south, east to north, west to north, west to south)
+            Feature.fromGeometry(Polygon.fromLngLats(listOf(ring.map { (lon, lat) -> Point.fromLngLat(lon, lat) })))
         },
     )
 
