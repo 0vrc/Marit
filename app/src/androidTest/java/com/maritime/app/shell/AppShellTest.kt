@@ -161,7 +161,7 @@ class AppShellTest {
     @Test
     fun engineFailureBlocksTheApp() {
         show(EngineState.Failed("java.lang.UnsatisfiedLinkError: libmaritime_ffi.so not found"))
-        compose.onNodeWithText("MariTime can't start").assertIsDisplayed()
+        compose.onNodeWithText("Marit can't start").assertIsDisplayed()
         compose.onNodeWithText("java.lang.UnsatisfiedLinkError: libmaritime_ffi.so not found").assertIsDisplayed()
         compose.onNodeWithText("Map").assertDoesNotExist()
     }

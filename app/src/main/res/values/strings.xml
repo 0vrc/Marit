@@ -1,9 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">MariTime</string>
+    <string name="app_name">Marit</string>
     <string name="tab_map">Map</string>
     <string name="tab_places">Places</string>
     <string name="tab_position">Position</string>
-    <string name="engine_failed_title">MariTime can\'t start</string>
+    <string name="engine_failed_title">Marit can\'t start</string>
     <string name="engine_failed_body">The time zone engine didn\'t load, so no times can be shown. Reinstalling the app may fix it.</string>
     <string name="search_hint">Search places</string>
     <string name="search_close">Close search</string>

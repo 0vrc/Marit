@@ -1,4 +1,4 @@
-# Privacy policy for MariTime (DRAFT)
+# Privacy policy for Marit (DRAFT)
 
 **This is a draft written from what the code does on 2026-12-20. It is not legal advice and it is not published. Have it checked before it goes on a public page. Every `[GAP: ...]` must be filled in by the developer.**
 
@@ -6,11 +6,11 @@ Effective date: [GAP: effective date]
 
 ## Who we are
 
-MariTime is made by [GAP: developer or company name]. You can reach us at [GAP: contact email address]. [GAP: postal address, if the law where you publish requires one.]
+Marit is made by [GAP: developer or company name]. You can reach us at vanraveb@gmail.com. [GAP: postal address, if the law where you publish requires one.]
 
 ## The short version
 
-- MariTime has no accounts, no advertising and no analytics. It has no crash reporting library.
+- Marit has no accounts, no advertising and no analytics. It has no crash reporting library.
 - Your position stays on your phone. We do not collect, sell or share it.
 - The only time the app uses the internet is to load map tiles from OpenFreeMap. You can turn that off.
 
@@ -18,7 +18,7 @@ MariTime is made by [GAP: developer or company name]. You can reach us at [GAP: 
 
 | Data | Where it goes | How long it is kept |
 |---|---|---|
-| Your GPS position | Stays on your phone. The Position tab and the map's locate button use it while the app is open | In memory only. Not saved, not logged, not sent |
+| Your GPS position, speed and course | Stay on your phone. The Position tab and the map's locate button use them while the app is open | In memory only. Not saved, not logged, not sent |
 | Saved places, groups, ship's time, settings | Stay on your phone | Until you delete them |
 | Searches | Run on your phone against a list inside the app. Nothing is sent. The last 20 places you picked stay on your phone | Until you clear them |
 | Map tile requests | Sent to OpenFreeMap, through Cloudflare | Under their policies, see below |
@@ -26,7 +26,7 @@ MariTime is made by [GAP: developer or company name]. You can reach us at [GAP: 
 
 ## Location
 
-The app asks for your location only when you use a feature that needs it, such as the Position tab or the locate button, and it works fully without the permission. It never asks for location in the background. Your position is used on the phone to show your zone, time and the sun. It is not collected, sold or shared. [GAP: if speed and course or foreground tracking ship, describe them here before release.]
+The app asks for your location only when you use a feature that needs it, such as the Position tab or the locate button, and it works fully without the permission. It never asks for location in the background. Your position, speed and direction of travel come from the phone's GPS and are used on the phone to show your zone, time, the sun, your speed and your course. They are not saved, collected, sold or shared.
 
 ## Map tiles and the internet
 

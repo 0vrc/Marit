@@ -8,6 +8,7 @@ Native Android app for exploring time and place on a world map, built for use at
 
 ## Project facts
 
+- The app's name for users is "Marit" (`app_name`, decided 2026-12-20). "MariTime" stays as the project name in code, log tags and folders. Never show it to users.
 - Modules: `:app` and `:engine` (ADR 0001 adds `:designsystem` later). The Kotlin package is `com.maritime.app`, but the application ID is `app.maritime.worldtime`. Use the application ID with `adb`. Entry point: `MainActivity.kt`. Theme: `ui/theme/`.
 - The map lives in `map/`. `MapHost.kt` wraps `MapView`, `MapViewModel.kt` throttles zone lookups to ten a second and keeps the camera in `SavedStateHandle`, and `PointPanel.kt` shows the point. The map stays composed under the other tabs so the camera survives.
 - MapLibre (`android-sdk-opengl` 13.8.0) needs OpenGL ES 3, so the manifest requires it. Its 11 MB native library loads off the main thread before the map is created. Loading it on the main thread doubled cold start, from about 300 ms to about 620 ms on `API_26`.

@@ -6,12 +6,12 @@ Nothing is published without your explicit approval for that release.
 
 | Item | Owner | Notes |
 |---|---|---|
-| Final app name | You | Check for conflicts in Play and trademark registers |
+| Final app name | Marit, chosen 2026-12-20 | Open: check for conflicts in Play and trademark registers |
 | Application ID | Chosen, you can still change it | `app.maritime.worldtime`, set in `app/build.gradle.kts`. No Play listing used it on 2026-12-16. The project does not own the domain `maritime.app`, so change the ID before the first upload if you want one that matches a domain you own. It is permanent after that |
 | Play developer account and verification | You | A personal account needs 12 testers for 14 days |
 | Signing key | You | Use Play App Signing. Keep the upload key and passwords outside the repository, with a backup |
 | Privacy policy page | You, from the draft in [privacy-policy.md](privacy-policy.md) | Fill the marked gaps, have it checked and give it a public address |
-| Support email | You | Shown on the listing |
+| Support email | vanraveb@gmail.com | Shown on the listing |
 
 ## Build
 
