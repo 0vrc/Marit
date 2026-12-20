@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,12 +66,13 @@ class DataStoreMapLayers(private val store: DataStore<Preferences>) : MapLayersS
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) { LayersContent(layers, onChange, onOfflineAreas) }
+fun LayersSheet(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, onSettings: () -> Unit, onDismiss: () -> Unit) {
+    // Half open, its last rows would lie under the navigation buttons of a short phone.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) { LayersContent(layers, onChange, onOfflineAreas, onSettings) }
 }
 
 @Composable
-fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, modifier: Modifier = Modifier) {
+fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAreas: () -> Unit, onSettings: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         Text(
             stringResource(R.string.map_layers),
@@ -83,14 +85,19 @@ fun LayersContent(layers: MapLayers, onChange: (MapLayers) -> Unit, onOfflineAre
         LayerRow(stringResource(R.string.layer_zone_borders), stringResource(R.string.layer_zone_borders_detail), layers.zoneBorders) {
             onChange(layers.copy(zoneBorders = it))
         }
-        Column(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOfflineAreas)
-                .heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(stringResource(R.string.areas_title), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.areas_detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        LinkRow(stringResource(R.string.areas_title), stringResource(R.string.areas_detail), onOfflineAreas)
+        LinkRow(stringResource(R.string.settings_title), stringResource(R.string.settings_detail), onSettings)
+    }
+}
+
+@Composable
+private fun LinkRow(title: String, detail: String, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

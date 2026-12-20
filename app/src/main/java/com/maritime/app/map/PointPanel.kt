@@ -1,6 +1,5 @@
 package com.maritime.app.map
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.maritime.app.R
+import com.maritime.app.settings.LocalAppSettings
+import com.maritime.app.settings.use24Hour
 import java.time.Instant
 import java.util.Locale
 
@@ -56,11 +56,12 @@ fun PointPanel(
     onSave: (() -> Unit)? = null,
     onDownloadArea: (() -> Unit)? = null,
     placeName: String? = null,
-    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+    is24Hour: Boolean = use24Hour(),
 ) {
     var collapsed by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
-    val coordinates = stringResource(R.string.point_coordinates, formatLatitude(point.latitude), formatLongitude(point.longitude))
+    val format = LocalAppSettings.current.coordinates
+    val coordinates = stringResource(R.string.point_coordinates, formatLatitude(point.latitude, format), formatLongitude(point.longitude, format))
 
     val scroll = rememberScrollState()
     LaunchedEffect(placeName) { if (placeName != null) scroll.scrollTo(0) }

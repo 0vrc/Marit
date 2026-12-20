@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maritime.app.R
 import com.maritime.app.places.SavedPlace
+import com.maritime.app.settings.LocalAppSettings
 import com.maritime.app.ui.theme.mapColors
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +92,7 @@ fun MapScreen(
     onDownloadArea: (RegionBounds, RegionDetail) -> Unit = { _, _ -> },
     onOfflineAreas: () -> Unit = {},
     cacheClears: Int = 0,
+    onSettings: () -> Unit = {},
 ) {
     val point by viewModel.point.collectAsStateWithLifecycle()
     val gps by viewModel.gps.collectAsStateWithLifecycle()
@@ -105,6 +107,7 @@ fun MapScreen(
     val now by rememberNow(clock)
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val context = LocalContext.current
+    val onlineMap = LocalAppSettings.current.onlineMap
     val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
 
     // Loading MapLibre's 11 MB native library on the main thread doubled cold start, so it loads here
@@ -120,6 +123,10 @@ fun MapScreen(
         onOfflineAreas = {
             layersOpen = false
             onOfflineAreas()
+        },
+        onSettings = {
+            layersOpen = false
+            onSettings()
         },
         onDismiss = { layersOpen = false },
     )
@@ -173,7 +180,7 @@ fun MapScreen(
                                 Icon(painterResource(R.drawable.ic_layers), stringResource(R.string.map_layers))
                             }
                         }
-                        if (!online) OfflineChip(lacksDetail, onOfflineAreas)
+                        if (!online || !onlineMap) OfflineChip(lacksDetail, turnedOff = !onlineMap, onOfflineAreas)
                     }
                 }
             }
@@ -283,10 +290,16 @@ fun rememberNow(clock: Clock): State<Instant> {
 }
 
 @Composable
-fun OfflineChip(lacksDetail: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun OfflineChip(lacksDetail: Boolean, turnedOff: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(onClick, modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Text(
-            stringResource(if (lacksDetail) R.string.map_offline_no_detail else R.string.map_offline),
+            stringResource(
+                when {
+                    turnedOff -> if (lacksDetail) R.string.map_turned_off_no_detail else R.string.map_turned_off
+                    lacksDetail -> R.string.map_offline_no_detail
+                    else -> R.string.map_offline
+                },
+            ),
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             // At large text sizes a second line would cover the crosshair.
             maxLines = 1,

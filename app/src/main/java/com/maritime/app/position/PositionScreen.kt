@@ -1,6 +1,5 @@
 package com.maritime.app.position
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +44,8 @@ import com.maritime.app.map.formatLongitude
 import com.maritime.app.map.formatOffset
 import com.maritime.app.map.normalizeLongitude
 import com.maritime.app.map.withSmallDayPeriod
+import com.maritime.app.settings.LocalAppSettings
+import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
 import com.maritime.app.ui.theme.mapColors
 import java.time.Duration
@@ -60,6 +60,7 @@ data class PositionActions(
     val onSearch: () -> Unit,
     val onCopy: (String) -> Unit,
     val onSetShipTime: suspend (OperationalTime) -> Boolean,
+    val onSettings: () -> Unit,
 )
 
 /** Decimal degrees, which other apps accept when pasted. */
@@ -73,10 +74,15 @@ fun PositionScreen(
     deviceOffsetSeconds: Int,
     actions: PositionActions,
     modifier: Modifier = Modifier,
-    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+    is24Hour: Boolean = use24Hour(),
 ) {
     Column(modifier.fillMaxSize()) {
-        ScreenTitle(R.string.tab_position)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ScreenTitle(R.string.tab_position, Modifier.weight(1f))
+            IconButton(actions.onSettings, Modifier.padding(end = 8.dp)) {
+                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
+            }
+        }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -138,6 +144,7 @@ private fun LocatedContent(
 
 @Composable
 private fun CoordinatesCard(fix: Fix, now: Instant, onCopy: (String) -> Unit) {
+    val format = LocalAppSettings.current.coordinates
     val stale = fix.isStale(now)
     val seconds = elapsedSeconds(fix.time, now)
     val status = listOfNotNull(
@@ -153,7 +160,7 @@ private fun CoordinatesCard(fix: Fix, now: Instant, onCopy: (String) -> Unit) {
     Panel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.point_coordinates, formatLatitude(fix.latitude), formatLongitude(fix.longitude)),
+                stringResource(R.string.point_coordinates, formatLatitude(fix.latitude, format), formatLongitude(fix.longitude, format)),
                 Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleLarge,

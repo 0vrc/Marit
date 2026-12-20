@@ -1,5 +1,6 @@
 package com.maritime.app.shell
 
+import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -75,6 +76,9 @@ import com.maritime.app.position.PositionTab
 import com.maritime.app.position.PositionViewModel
 import com.maritime.app.search.SearchScreen
 import com.maritime.app.search.SearchViewModel
+import com.maritime.app.settings.LocalAppSettings
+import com.maritime.app.settings.SettingsScreen
+import com.maritime.app.settings.SettingsViewModel
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.launch
@@ -96,6 +100,7 @@ fun MariTimeApp(
     position: PositionViewModel = viewModel(factory = PositionViewModel.factory(clock)),
     search: SearchViewModel = viewModel(factory = SearchViewModel.Factory),
     offline: OfflineAreasViewModel = viewModel(factory = OfflineAreasViewModel.Factory),
+    settings: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     if (engine is EngineState.Failed) {
         EngineErrorScreen(engine.reason, modifier)
@@ -132,6 +137,8 @@ fun MariTimeApp(
     }
 
     val cacheClears by offline.cacheClears.collectAsStateWithLifecycle()
+    val appSettings = LocalAppSettings.current
+    var showingSettings by rememberSaveable { mutableStateOf(false) }
     var choosingArea by rememberSaveable { mutableStateOf(false) }
     var showingAreas by rememberSaveable { mutableStateOf(false) }
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -152,8 +159,13 @@ fun MariTimeApp(
         )
     }
 
+    LaunchedEffect(settings) {
+        settings.saveFailed.collect { launch { snackbar.showSnackbar(resources.getString(R.string.settings_failed)) } }
+    }
+
     val chooseArea = {
         showingAreas = false
+        showingSettings = false
         current = Destination.Map
         choosingArea = true
         map.frameArea()
@@ -212,8 +224,8 @@ fun MariTimeApp(
                 )
             }
         },
-        // The search and the offline areas cover the tabs, so a screen reader must not reach them.
-        modifier = if (searching || showingAreas) modifier.clearAndSetSemantics {} else modifier,
+        // The search, the offline areas and the settings cover the tabs, so a screen reader must not reach them.
+        modifier = if (searching || showingAreas || showingSettings) modifier.clearAndSetSemantics {} else modifier,
         layoutType = layout,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             navigationBarContainerColor = colors.surface,
@@ -239,6 +251,7 @@ fun MariTimeApp(
                 },
                 onOfflineAreas = { showingAreas = true },
                 cacheClears = cacheClears,
+                onSettings = { showingSettings = true },
             )
             if (!onMap) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -246,13 +259,14 @@ fun MariTimeApp(
                         Destination.Places -> if (comparing) {
                             CompareTab(places, clock, onClose = { comparing = false })
                         } else {
-                            PlacesTab(places, clock, actions, onAddPlace = { searching = true }, onCompare = { comparing = true })
+                            PlacesTab(places, clock, actions, onAddPlace = { searching = true }, onCompare = { comparing = true }, onSettings = { showingSettings = true })
                         }
                         else -> PositionTab(
                             position,
                             clock,
                             onSearch = { searching = true },
                             onCopied = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.position_copied)) } },
+                            onSettings = { showingSettings = true },
                             modifier = Modifier.safeDrawingPadding(),
                         )
                     }
@@ -262,27 +276,47 @@ fun MariTimeApp(
         }
     }
 
+    val context = LocalContext.current
+    if (showingSettings) {
+        SettingsScreen(
+            settings = appSettings,
+            onChange = settings::update,
+            onOfflineAreas = { showingAreas = true },
+            onDeleteEverything = {
+                // Wipes every file, setting and permission of the app, and closes it.
+                if (!context.getSystemService(ActivityManager::class.java).clearApplicationUserData()) {
+                    scope.launch { snackbar.showSnackbar(resources.getString(R.string.delete_all_failed)) }
+                }
+            },
+            onClose = { showingSettings = false },
+            modifier = if (showingAreas) Modifier.clearAndSetSemantics {} else Modifier,
+        )
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) { Messages(snackbar, Modifier.align(Alignment.BottomCenter)) }
+    }
+
     if (showingAreas) {
         val areas by offline.areas.collectAsStateWithLifecycle()
         val cacheBytes by offline.cacheBytes.collectAsStateWithLifecycle()
-        val context = LocalContext.current
         val online by remember(context) { isOnline(context) }.collectAsStateWithLifecycle(initialValue = true)
         LaunchedEffect(Unit) { offline.load() }
         OfflineAreasScreen(
             areas = areas,
             cacheBytes = cacheBytes,
             online = online,
+            onlineMap = appSettings.onlineMap,
             actions = AreaActions(
                 onPause = offline::pause,
                 onResume = offline::resume,
                 onDelete = offline::delete,
                 onShowOnMap = { area ->
                     showingAreas = false
+                    showingSettings = false
                     current = Destination.Map
                     map.send(CameraCommand.MoveTo((area.bounds.south + area.bounds.north) / 2, area.bounds.centreLongitude, area.bounds.zoomToFit()))
                 },
                 onChooseArea = chooseArea,
                 onClearCache = offline::clearCache,
+                onTurnOnMap = { settings.update { it.copy(onlineMap = true) } },
             ),
             onClose = { showingAreas = false },
         )
@@ -382,7 +416,7 @@ private val EditingSaver = Saver<Editing?, List<Any?>>(
 private fun groupNameOf(place: SavedPlace, groups: List<PlaceGroup>): String? = groups.firstOrNull { it.id == place.groupId }?.name
 
 @Composable
-private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActions, onAddPlace: () -> Unit, onCompare: () -> Unit) {
+private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActions, onAddPlace: () -> Unit, onCompare: () -> Unit, onSettings: () -> Unit) {
     val state by places.state.collectAsStateWithLifecycle()
     val now by rememberNow(clock)
     PlacesScreen(
@@ -392,6 +426,7 @@ private fun PlacesTab(places: PlacesViewModel, clock: Clock, actions: PlaceActio
         actions = actions,
         onAddPlace = onAddPlace,
         onCompare = onCompare,
+        onSettings = onSettings,
         modifier = Modifier.safeDrawingPadding(),
     )
 }

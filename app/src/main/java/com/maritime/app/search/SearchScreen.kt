@@ -52,6 +52,7 @@ import com.maritime.app.R
 import com.maritime.app.map.formatLatitude
 import com.maritime.app.map.formatLongitude
 import com.maritime.app.places.SavedPlace
+import com.maritime.app.settings.LocalAppSettings
 import java.util.Locale
 
 /** [name] is null for typed coordinates. */
@@ -94,12 +95,13 @@ fun SearchScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
             )
+            val format = LocalAppSettings.current.coordinates
             when (state) {
-                SearchUiState.Idle -> Help(stringResource(R.string.search_idle), showSources = true)
+                SearchUiState.Idle -> Help(stringResource(R.string.search_idle))
                 SearchUiState.UnclearCoordinates -> Help(stringResource(R.string.search_unclear_coordinates))
                 is SearchUiState.Coordinates -> ResultRow(
                     icon = R.drawable.ic_tab_position,
-                    title = stringResource(R.string.point_coordinates, formatLatitude(state.latitude), formatLongitude(state.longitude)),
+                    title = stringResource(R.string.point_coordinates, formatLatitude(state.latitude, format), formatLongitude(state.longitude, format)),
                     detail = stringResource(R.string.search_go_to_coordinates),
                     onClick = { onPick(SearchPick(null, state.latitude, state.longitude)) },
                     modifier = Modifier.padding(horizontal = 12.dp),
@@ -168,21 +170,13 @@ private fun ResultRow(@DrawableRes icon: Int, title: String, detail: String, onC
 }
 
 @Composable
-private fun Help(message: String, showSources: Boolean = false) {
+private fun Help(message: String) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Message(message)
         Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(R.string.search_example_degrees, R.string.search_example_minutes, R.string.search_example_seconds).forEach {
                 Text(stringResource(it), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
             }
-        }
-        if (showSources) {
-            Text(
-                stringResource(R.string.search_sources),
-                Modifier.padding(24.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }

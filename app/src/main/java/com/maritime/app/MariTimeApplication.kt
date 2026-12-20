@@ -15,6 +15,8 @@ import com.maritime.app.position.PlatformLocationSource
 import com.maritime.app.regions.MapLibreAreas
 import com.maritime.app.regions.OfflineAreas
 import com.maritime.app.search.SqlitePlaceIndex
+import com.maritime.app.settings.AppSettingsStore
+import com.maritime.app.settings.DataStoreAppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +46,8 @@ class MariTimeApplication : Application() {
     }
 
     val operationalTime: OperationalTimeStore by lazy { DataStoreOperationalTime(settings) }
+
+    val appSettings: AppSettingsStore by lazy { DataStoreAppSettings(settings) }
 
     val mapLayers: MapLayersStore by lazy { DataStoreMapLayers(settings) }
 }

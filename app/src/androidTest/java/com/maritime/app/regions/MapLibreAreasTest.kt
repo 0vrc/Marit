@@ -70,6 +70,7 @@ class MapLibreAreasTest {
 
     @Before
     fun setUp() = onMain {
+        MapHttp.allowRequests(true)
         store = openStore()
         deleteAll()
     }
@@ -120,6 +121,22 @@ class MapLibreAreasTest {
         assertEquals("a paused download asks for nothing", asked, paths.size)
 
         store.resume(store.areas.value!!.single().id)
+        val area = await(AreaStatus.Complete)
+        assertEquals(area.totalTiles, area.tiles)
+    }
+
+    @Test
+    fun onlineMapOff_holdsADownloadAndOnLetsItFinish() = onMain {
+        store.start("Cebu", cebu, RegionDetail.Full)
+        store.areas.first { it!!.single().tiles >= 5 }
+        MapHttp.allowRequests(false)
+        delay(500)
+        val asked = paths.size
+        delay(1_500)
+        assertEquals("nothing goes out while it is off", asked, paths.size)
+        assertEquals(AreaStatus.Downloading, store.areas.value!!.single().status)
+
+        MapHttp.allowRequests(true)
         val area = await(AreaStatus.Complete)
         assertEquals(area.totalTiles, area.tiles)
     }

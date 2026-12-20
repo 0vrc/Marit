@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +46,7 @@ import com.maritime.app.map.formatDifference
 import com.maritime.app.map.formatLocalTime
 import com.maritime.app.map.formatOffset
 import com.maritime.app.map.withSmallDayPeriod
+import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
 import java.time.Instant
 import java.time.ZoneOffset
@@ -71,7 +71,8 @@ fun PlacesScreen(
     onAddPlace: () -> Unit,
     modifier: Modifier = Modifier,
     onCompare: () -> Unit = {},
-    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+    onSettings: () -> Unit = {},
+    is24Hour: Boolean = use24Hour(),
 ) {
     Column(modifier.fillMaxSize()) {
         if (state != PlacesUiState.Loading) {
@@ -81,9 +82,12 @@ fun PlacesScreen(
                     IconButton(onCompare) {
                         Icon(painterResource(R.drawable.ic_compare), stringResource(R.string.compare_title))
                     }
-                    IconButton(onAddPlace, Modifier.padding(end = 8.dp)) {
+                    IconButton(onAddPlace) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.places_add))
                     }
+                }
+                IconButton(onSettings, Modifier.padding(end = 8.dp)) {
+                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
                 }
             }
         }

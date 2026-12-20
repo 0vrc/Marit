@@ -47,6 +47,7 @@ data class AreaActions(
     val onShowOnMap: (OfflineArea) -> Unit,
     val onChooseArea: () -> Unit,
     val onClearCache: () -> Unit,
+    val onTurnOnMap: () -> Unit,
 )
 
 /** [areas] is null until they have been read, and [cacheBytes] until it has been measured. */
@@ -55,6 +56,7 @@ fun OfflineAreasScreen(
     areas: List<OfflineArea>?,
     cacheBytes: Long?,
     online: Boolean,
+    onlineMap: Boolean,
     actions: AreaActions,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -77,6 +79,12 @@ fun OfflineAreasScreen(
                     }
                 }
             }
+            if (!onlineMap) {
+                Row(Modifier.padding(start = 20.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.areas_map_off), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(actions.onTurnOnMap) { Text(stringResource(R.string.areas_turn_on)) }
+                }
+            }
             if (areas?.isEmpty() == true) {
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -97,7 +105,7 @@ fun OfflineAreasScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(areas.orEmpty(), key = { it.id }) { area -> AreaCard(area, online, locale, actions, onDelete = { deleting = area.id }) }
+                items(areas.orEmpty(), key = { it.id }) { area -> AreaCard(area, online || !onlineMap, locale, actions, onDelete = { deleting = area.id }) }
             }
             if (areas != null && cacheBytes != null) {
                 Storage(areas.sumOf { it.bytes }, cacheBytes, locale, onClear = { clearing = true })

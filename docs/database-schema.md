@@ -68,4 +68,4 @@ The nearest-place lookup is not built. It needs its own index on position.
 - Run reorder and group deletion inside transactions. Deleting a group keeps its places.
 - Check coordinates when they enter the app, before they reach the database.
 - Android backup includes the user database and settings. It excludes map tiles and the place index, which can be downloaded or rebuilt.
-- "Delete all my data" clears the database, settings, regions and map cache.
+- "Delete all my data" uses Android's own `clearApplicationUserData`. It removes every file and permission of the app and closes it, so a new kind of stored data needs no extra code.

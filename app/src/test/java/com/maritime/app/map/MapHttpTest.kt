@@ -5,9 +5,12 @@ import java.net.ServerSocket
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import okhttp3.Request
+import java.net.ConnectException
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,10 +39,22 @@ class MapHttpTest {
         }
     }
 
+    @Before
+    fun setUp() = MapHttp.allowRequests(true)
+
     @After
     fun tearDown() {
         server.close()
         MapHttp.onTile = null
+    }
+
+    @Test
+    fun onlineMapOff_sendsNothing() {
+        MapHttp.allowRequests(false)
+        val call = MapHttp.build(folder.root).newCall(Request.Builder().url("http://127.0.0.1:${server.localPort}/14/1/1.pbf").build())
+        // MapLibre waits after a ConnectException. Any other error would count against the download.
+        assertThrows(ConnectException::class.java) { call.execute() }
+        assertEquals(0, asked.get())
     }
 
     /** MapLibre drops up to 63 fetched tiles on a pause and asks for them again on a resume. */

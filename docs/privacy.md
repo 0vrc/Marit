@@ -11,7 +11,7 @@ This page lists what the app must do and what the privacy policy must say. It is
 | Recent searches | Not stored yet. Planned on the device | Newest 20 |
 | Map tile requests | OpenFreeMap, through Cloudflare | Under their policies |
 
-**Tile requests reveal something.** They carry the user's IP address and the map area being viewed. If the map is centred on the user, that area is close to where they are. The policy must say so. The setting in SET-5 stops all tile requests. Tiles stay on the phone in the map database and a 20 MB cache, and Android backup leaves both out.
+**Tile requests reveal something.** They carry the user's IP address and the map area being viewed. If the map is centred on the user, that area is close to where they are. The policy must say so. Turning off "Online map" in Settings (SET-5) stops all tile requests, downloads included. Tiles stay on the phone in the map database and a 20 MB cache, and Android backup leaves both out.
 
 ## Rules for the app
 
@@ -28,7 +28,7 @@ This page lists what the app must do and what the privacy policy must say. It is
 2. Each row in the table above.
 3. That tile requests reach OpenFreeMap, with a link to its policy.
 4. That location is not collected, sold or shared.
-5. How to delete data in the app.
+5. How to delete data in the app. "Delete all my data" in Settings clears everything on the phone, but an older Android backup can remain until the user deletes it.
 6. Foreground tracking, if that milestone ships.
 
 ## Play declarations

@@ -15,15 +15,22 @@ class OfflineChipTest {
 
     @Test
     fun chipSaysWhenThereIsNoDetail() {
-        compose.setContent { OfflineChip(lacksDetail = true, onClick = {}) }
+        compose.setContent { OfflineChip(lacksDetail = true, turnedOff = false, onClick = {}) }
 
         compose.onNodeWithText("Offline · no detail here").assertIsDisplayed()
     }
 
     @Test
     fun chipIsShortWhereDetailIsSaved() {
-        compose.setContent { OfflineChip(lacksDetail = false, onClick = {}) }
+        compose.setContent { OfflineChip(lacksDetail = false, turnedOff = false, onClick = {}) }
 
         compose.onNodeWithText("Offline").assertIsDisplayed()
+    }
+
+    @Test
+    fun chipSaysWhenTheUserTurnedTheOnlineMapOff() {
+        compose.setContent { OfflineChip(lacksDetail = true, turnedOff = true, onClick = {}) }
+
+        compose.onNodeWithText("Online map off · no detail here").assertIsDisplayed()
     }
 }

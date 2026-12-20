@@ -1,5 +1,6 @@
 package com.maritime.app.map
 
+import com.maritime.app.settings.CoordinateFormat
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -8,16 +9,26 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** Degrees and decimal minutes, such as `10°18.94′ N`. Dots are used as the decimal mark in every locale. */
-fun formatLatitude(latitude: Double): String = degreesMinutes(latitude, "N", "S")
+/** `10°18.94′ N`, `10°18′56.4″ N` or `10.31567° N`. Dots are used as the decimal mark in every locale. */
+fun formatLatitude(latitude: Double, format: CoordinateFormat = CoordinateFormat.Minutes): String = degrees(latitude, "N", "S", format)
 
-fun formatLongitude(longitude: Double): String = degreesMinutes(normalizeLongitude(longitude), "E", "W")
+fun formatLongitude(longitude: Double, format: CoordinateFormat = CoordinateFormat.Minutes): String =
+    degrees(normalizeLongitude(longitude), "E", "W", format)
 
-private fun degreesMinutes(value: Double, positive: String, negative: String): String {
-    val hundredthsOfMinute = (abs(value) * 60 * 100).roundToLong()
-    val degrees = hundredthsOfMinute / 6000
-    val minutes = (hundredthsOfMinute % 6000) / 100.0
-    return String.format(Locale.ROOT, "%d°%05.2f′ %s", degrees, minutes, if (value < 0) negative else positive)
+private fun degrees(value: Double, positive: String, negative: String, format: CoordinateFormat): String {
+    val side = if (value < 0) negative else positive
+    // Rounded before it is split, so it never reads 60 minutes or 60 seconds.
+    return when (format) {
+        CoordinateFormat.Minutes -> {
+            val hundredths = (abs(value) * 60 * 100).roundToLong()
+            String.format(Locale.ROOT, "%d°%05.2f′ %s", hundredths / 6_000, hundredths % 6_000 / 100.0, side)
+        }
+        CoordinateFormat.Seconds -> {
+            val tenths = (abs(value) * 3_600 * 10).roundToLong()
+            String.format(Locale.ROOT, "%d°%02d′%04.1f″ %s", tenths / 36_000, tenths % 36_000 / 600, tenths % 600 / 10.0, side)
+        }
+        CoordinateFormat.Decimal -> String.format(Locale.ROOT, "%.5f° %s", abs(value), side)
+    }
 }
 
 /** `UTC+5:45`, `UTC−4` with a true minus sign, and `UTC±0`. Seconds are dropped. */

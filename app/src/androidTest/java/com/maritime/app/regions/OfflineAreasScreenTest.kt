@@ -30,15 +30,16 @@ class OfflineAreasScreenTest {
         onShowOnMap = { calls += "show ${it.id}" },
         onChooseArea = { calls += "choose" },
         onClearCache = { calls += "clear" },
+        onTurnOnMap = { calls += "turn on" },
     )
 
     private fun area(status: AreaStatus) =
         OfflineArea("a", "Cebu City", RegionDetail.Full, RegionBounds(10.25, 123.85, 10.35, 123.95), 20, 58, 1_500_000, status)
 
-    private fun show(vararg areas: OfflineArea, online: Boolean = true) = compose.setContent {
+    private fun show(vararg areas: OfflineArea, online: Boolean = true, onlineMap: Boolean = true) = compose.setContent {
         val us = Configuration(LocalConfiguration.current).apply { setLocale(Locale.US) }
         CompositionLocalProvider(LocalConfiguration provides us) {
-            MariTimeTheme { OfflineAreasScreen(areas.toList(), 2_000_000, online, actions, onClose = {}) }
+            MariTimeTheme { OfflineAreasScreen(areas.toList(), 2_000_000, online, onlineMap, actions, onClose = {}) }
         }
     }
 
@@ -63,6 +64,14 @@ class OfflineAreasScreenTest {
     fun downloadingOffline_saysItIsWaiting() {
         show(area(AreaStatus.Downloading), online = false)
         compose.onNodeWithText("Waiting for the internet. It goes on by itself.").assertIsDisplayed()
+    }
+
+    @Test
+    fun withTheOnlineMapOff_saysWhyNothingDownloads() {
+        show(area(AreaStatus.Downloading), onlineMap = false)
+        compose.onNodeWithText("Nothing downloads while the online map is off.").assertIsDisplayed()
+        compose.onNodeWithText("Turn on").performClick()
+        assertEquals(listOf("turn on"), calls)
     }
 
     @Test

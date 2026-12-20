@@ -1,5 +1,6 @@
 package com.maritime.app.map
 
+import com.maritime.app.settings.CoordinateFormat
 import java.time.Instant
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -16,6 +17,18 @@ class PointFormatTest {
 
     @Test
     fun latitude_negative_usesSouth() = assertEquals("33°52.13′ S", formatLatitude(-33.8688))
+
+    @Test
+    fun coordinates_inSeconds_carryWhenTheyRoundUp() {
+        assertEquals("10°18′56.5″ N", formatLatitude(10.3157, CoordinateFormat.Seconds))
+        assertEquals("11°00′00.0″ S", formatLatitude(-10.99999999, CoordinateFormat.Seconds))
+    }
+
+    @Test
+    fun coordinates_inDecimalDegrees_nameTheSide() {
+        assertEquals("10.31570° N", formatLatitude(10.3157, CoordinateFormat.Decimal))
+        assertEquals("170.00000° W", formatLongitude(190.0, CoordinateFormat.Decimal))
+    }
 
     @Test
     fun latitude_zero_isPaddedMinutes() = assertEquals("0°00.00′ N", formatLatitude(0.0))

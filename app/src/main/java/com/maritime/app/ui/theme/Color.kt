@@ -68,6 +68,8 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     background = Color(0xFF071017),
     onBackground = Color(0xFFF2F7F8),
     surface = Color(0xFF0D1A23),
+    // Material tints raised surfaces with the primary orange unless told otherwise.
+    surfaceTint = Color(0xFF5C8094),
     onSurface = Color(0xFFF2F7F8),
     surfaceVariant = Color(0xFF152733),
     onSurfaceVariant = Color(0xFF9DB3BE),
@@ -88,6 +90,7 @@ internal val LightColors: ColorScheme = lightColorScheme(
     background = Color(0xFFF3F7F8),
     onBackground = Color(0xFF0C2230),
     surface = Color(0xFFFFFFFF),
+    surfaceTint = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0C2230),
     surfaceVariant = Color(0xFFE3ECEF),
     onSurfaceVariant = Color(0xFF4A606C),

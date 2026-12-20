@@ -3,6 +3,7 @@ package com.maritime.app.map
 import android.content.Context
 import com.maritime.app.regions.MapProvider
 import java.io.File
+import java.net.ConnectException
 import okhttp3.Cache
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
@@ -16,6 +17,7 @@ fun setUpMapLibre(context: Context) {
     // MapLibre logs the address of every tile, which tells what area the user looks at.
     HttpRequestUtil.setLogEnabled(false)
     HttpRequestUtil.setOkHttpClient(MapHttp.client(context))
+    MapHttp.mapLibreStarted()
 }
 
 /** MapLibre has one client for the map and for downloads, so the provider's download limit applies to both. */
@@ -24,7 +26,28 @@ object MapHttp {
     @Volatile
     var onTile: ((MapTile, Long) -> Unit)? = null
 
+    /** False until the setting has been read, so a user who turned the online map off sends nothing at launch either. */
+    @Volatile
+    private var allowed = false
+
+    private var mapLibreReady = false
+
     private var client: OkHttpClient? = null
+
+    /** Main thread. Off stops every request of the map and of downloads. Requests already on their way still finish. */
+    fun allowRequests(allow: Boolean) {
+        if (allow == allowed) return
+        allowed = allow
+        if (mapLibreReady) tellMapLibre()
+    }
+
+    internal fun mapLibreStarted() {
+        mapLibreReady = true
+        tellMapLibre()
+    }
+
+    /** MapLibre gives up on a tile that fails while it believes it is online. Told it is offline, it waits and asks later. Null means it looks itself. */
+    private fun tellMapLibre() = MapLibre.setConnected(if (allowed) null else false)
 
     @Synchronized
     fun client(context: Context): OkHttpClient = client ?: build(File(context.cacheDir, "map-http")).also { client = it }
@@ -33,7 +56,11 @@ object MapHttp {
         .dispatcher(Dispatcher().apply { maxRequestsPerHost = MapProvider.MAX_PARALLEL_REQUESTS })
         // MapLibre stores a download 64 tiles at a time and drops the unstored ones on a pause. From here they come back without the network.
         .cache(Cache(cacheFolder, CACHE_BYTES))
-        .addInterceptor { chain -> chain.proceed(chain.request()).also(::report) }
+        .addInterceptor { chain ->
+            // MapLibre asks for nothing while it is told it is offline. This makes sure of it.
+            if (!allowed) throw ConnectException("The online map is off")
+            chain.proceed(chain.request()).also(::report)
+        }
         .build()
 
     private fun report(response: Response) {

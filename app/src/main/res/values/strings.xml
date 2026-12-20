@@ -15,7 +15,6 @@
     <string name="search_example_degrees" translatable="false">10.3157, 123.8854</string>
     <string name="search_example_minutes" translatable="false">10 18.94 N, 123 53.12 E</string>
     <string name="search_example_seconds" translatable="false">10 18 56 N, 123 53 07 E</string>
-    <string name="search_sources">Place names © GeoNames, CC BY 4.0. Ports from the World Port Index. Country positions from Natural Earth.</string>
     <string name="search_go_to_coordinates">Go to this point</string>
     <string name="search_saved_place">Saved place</string>
     <string name="search_country">Country</string>
@@ -28,6 +27,8 @@
     <string name="layer_zone_borders">Time zone borders</string>
     <string name="layer_zone_borders_detail">Lines where the time zone changes, on land and at sea</string>
     <string name="map_offline">Offline</string>
+    <string name="map_turned_off">Online map off</string>
+    <string name="map_turned_off_no_detail">Online map off · no detail here</string>
     <string name="map_offline_no_detail">Offline · no detail here</string>
     <string name="map_crosshair">Selected point, at the centre of the map</string>
     <string name="point_coordinates">%1$s, %2$s</string>
@@ -100,11 +101,53 @@
     <string name="area_delete_title">Delete %1$s?</string>
     <string name="area_delete_body">You need the internet to download it again. This also clears the map detail kept from places you viewed recently.</string>
 
+    <string name="areas_map_off">Nothing downloads while the online map is off.</string>
+    <string name="areas_turn_on">Turn on</string>
     <string name="storage_total">Map files take %1$s MB</string>
     <string name="storage_parts">Areas %1$s MB, viewed map %2$s MB</string>
     <string name="storage_clear">Clear viewed</string>
     <string name="storage_clear_title">Clear the viewed map?</string>
     <string name="storage_clear_body">Your saved areas stay. Detail you looked at anywhere else needs the internet to show again.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_detail">Theme, time, coordinates and data use</string>
+    <string name="settings_close">Close settings</string>
+    <string name="settings_failed">Couldn\'t save that setting</string>
+    <string name="settings_display">Display</string>
+    <string name="settings_map">Map</string>
+    <string name="settings_about">About and data</string>
+    <string name="setting_theme">Theme</string>
+    <string name="setting_time">Clock</string>
+    <string name="setting_coordinates">Coordinates</string>
+    <string name="setting_same_as_phone">Same as phone</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="time_12">12 hour, 2:30 PM</string>
+    <string name="time_24">24 hour, 14:30</string>
+    <string name="coordinates_minutes">Degrees and minutes, 10°18.94′ N</string>
+    <string name="coordinates_seconds">Degrees, minutes, seconds, 10°18′56.4″ N</string>
+    <string name="coordinates_decimal">Decimal degrees, 10.31567° N</string>
+    <string name="setting_online_map">Online map</string>
+    <string name="setting_online_map_detail">Loads detail as you move the map. Off uses no internet at all. Saved areas still work.</string>
+    <string name="credits_title">Data and credits</string>
+    <string name="credits_detail">Where the map, places and times come from</string>
+    <string name="credits_close">Close data and credits</string>
+    <string name="credits_navigation">Not for navigation</string>
+    <string name="credits_navigation_body">This app shows time and place. The map leaves out depths, hazards and navigation marks, and positions can be wrong. Use official charts and instruments to navigate.</string>
+    <string name="credits_map">Map</string>
+    <string name="credits_map_body">© OpenStreetMap contributors, under the Open Database License. Schema © OpenMapTiles, CC BY 4.0. Tiles from OpenFreeMap. Drawn with MapLibre.</string>
+    <string name="credits_places">Places and ports</string>
+    <string name="credits_places_body">Place names © GeoNames, CC BY 4.0, with abandoned places left out. Ports from the World Port Index of the US National Geospatial-Intelligence Agency. Country positions from Natural Earth.</string>
+    <string name="credits_zones">Time zones</string>
+    <string name="credits_zones_body">Rules from the IANA Time Zone Database, 2026f. Borders from timezone-boundary-builder, made from OpenStreetMap data © OpenStreetMap contributors, under the Open Database License.</string>
+    <string name="credits_type">Typeface</string>
+    <string name="credits_type_body">IBM Plex Sans © IBM Corp., under the SIL Open Font License 1.1.</string>
+    <string name="delete_all">Delete all my data</string>
+    <string name="delete_all_detail">Places, saved areas and settings</string>
+    <string name="delete_all_title">Delete all your data?</string>
+    <string name="delete_all_body">This removes your places, groups, ship\'s time, saved areas and settings from this phone, and closes the app. You can\'t undo it. If your phone backs up apps, an older copy can still be in that backup.</string>
+    <string name="delete_all_confirm">Delete everything</string>
+    <string name="delete_all_failed">Android refused to delete the data. Clear the app\'s storage in your phone\'s settings.</string>
 
     <string name="point_save">Save place</string>
     <string name="places_empty">Add a place to see its time here</string>

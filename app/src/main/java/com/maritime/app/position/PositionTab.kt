@@ -32,6 +32,7 @@ fun PositionTab(
     clock: Clock,
     onSearch: () -> Unit,
     onCopied: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -67,6 +68,7 @@ fun PositionTab(
                 }
             },
             onSetShipTime = viewModel::setOperational,
+            onSettings = onSettings,
         )
     }
     PositionScreen(state, now, clock.zone.rules.getOffset(now).totalSeconds, actions, modifier)

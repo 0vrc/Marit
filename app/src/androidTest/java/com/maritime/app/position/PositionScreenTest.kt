@@ -40,6 +40,7 @@ class PositionScreenTest {
         onSearch = {},
         onCopy = { copied += it },
         onSetShipTime = { true },
+        onSettings = {},
     )
 
     private fun located(ageSeconds: Long) =

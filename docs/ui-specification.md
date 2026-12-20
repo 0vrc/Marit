@@ -19,12 +19,12 @@ No screen is more than two steps from a main destination.
 | Places | Bottom bar | Saved places with their local time, in groups |
 | Compare | Places | Zones on one 24-hour scale |
 | Position | Bottom bar | Live GPS panel |
-| Operational time | Position, Settings | Choose a zone or a fixed offset |
+| Operational time | Position | Choose a zone or a fixed offset |
 | Edit place | Places, Point details | Name, group, zone |
-| Offline maps | Settings, Map offline chip | Regions and storage |
+| Offline areas | Settings, layers sheet, Map offline chip | Regions and storage |
 | New region | Offline maps, Map | Choose area and detail |
 | Settings | Gear icon, layers sheet | Preferences |
-| Data and licences | Settings | Sources, versions, "not for navigation" |
+| Data and credits | Settings | Sources, "not for navigation". The software licences come with 11.4 |
 | Onboarding | First launch | One screen, skippable |
 
 ## Map

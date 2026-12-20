@@ -35,7 +35,7 @@ Names in the first column are Material roles, read through `MaterialTheme.colorS
 
 Two status colours are chosen but not in the code, because nothing uses them yet. Warning is `#F2C14E` in dark and `#785400` in light. Success is `#7FD1A0` in dark and `#1F6B45` in light.
 
-Status always pairs colour with an icon or a word. This matters most for errors, because the error red and the orange accent are related hues. Material dynamic colour is off, because it would replace this palette with the user's wallpaper colours.
+Status always pairs colour with an icon or a word. This matters most for errors, because the error red and the orange accent are related hues. `surfaceTint` is set in both schemes, because Material otherwise tints raised surfaces with the orange of `primary`. Material dynamic colour is off, because it would replace this palette with the user's wallpaper colours.
 
 ## Map colours
 

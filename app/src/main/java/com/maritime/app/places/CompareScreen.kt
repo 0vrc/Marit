@@ -1,6 +1,5 @@
 package com.maritime.app.places
 
-import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +54,7 @@ import com.maritime.app.map.formatDifference
 import com.maritime.app.map.formatLocalTime
 import com.maritime.app.map.formatOffset
 import com.maritime.app.map.withSmallDayPeriod
+import com.maritime.app.settings.use24Hour
 import com.maritime.app.ui.ScreenTitle
 import com.maritime.app.ui.theme.mapColors
 import java.time.Duration
@@ -72,7 +71,7 @@ fun CompareScreen(
     now: Instant,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    is24Hour: Boolean = DateFormat.is24HourFormat(LocalContext.current),
+    is24Hour: Boolean = use24Hour(),
 ) {
     BackHandler(onBack = onClose)
     // Null follows the clock.
