@@ -1,0 +1,6 @@
+[
+  {"name": "MapLibre Native C++ libraries (inside libmaplibre.so)", "version": "13.8.0", "licence": "BSD-2-Clause, ISC, BSL-1.0, MIT, Apache-2.0 and others, as listed in the text", "copyright": "Copyright (c) 2021 MapLibre contributors; Copyright (c) 2014-2020 Mapbox and the other authors named in the text", "textTitle": "MapLibre Native Android notices", "textFile": "texts/maplibre-native-android.md"},
+  {"name": "IBM Plex Sans (font)", "version": "variable", "licence": "OFL-1.1", "copyright": "Copyright (c) 2017 IBM Corp.", "textTitle": "SIL Open Font License 1.1", "textFile": "../../app/src/main/assets/licenses/ibm_plex_sans_ofl.txt"},
+  {"name": "Map data: OpenStreetMap, OpenMapTiles, OpenFreeMap", "version": "2026-12-14", "licence": "ODbL-1.0 and CC-BY-4.0", "copyright": "OpenStreetMap contributors; OpenMapTiles", "textTitle": "Map data notice", "textFile": "../../app/src/main/assets/licenses/map_data_odbl.txt"},
+  {"name": "Place data: GeoNames, World Port Index, Natural Earth", "version": "2026-12", "licence": "CC-BY-4.0 and public domain", "copyright": "GeoNames; NGA; Natural Earth", "textTitle": "Place data notice", "textFile": "../../app/src/main/assets/licenses/place_index.txt"}
+]

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licences_title">Software licences</string>
+    <string name="licences_detail">Libraries, fonts and data used by the app</string>
+    <string name="licences_text_title">Licence</string>
+    <string name="licences_close">Back</string>
+    <string name="licences_loading">Loading</string>
+    <string name="licences_error">The licence list could not be read.</string>
+    <string name="licences_row_detail">Version %1$s, %2$s</string>
+</resources>

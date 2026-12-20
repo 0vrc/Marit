@@ -21,7 +21,7 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 | Coroutines | 1.11.0 | Async work | Apache 2.0 |
 | `androidx.core.locationbutton` | 1.0.0-alpha01 | Play policy. The only alpha dependency | Apache 2.0 |
 | IBM Plex Sans | Variable font, 537 KB | The app typeface, bundled so that it works offline. Licence text is in `app/src/main/assets/licenses/` | SIL OFL 1.1 |
-| JNA | 5.19.1. Installed | UniFFI's Kotlin bindings call Rust through it | Apache 2.0 or LGPL 2.1 |
+| JNA | 5.19.1. Installed | UniFFI's Kotlin bindings call Rust through it | LGPL 2.1 or later, or Apache 2.0, at our choice. The licence list stores the Apache text |
 | Material Icons shapes: map, bookmark, gps_fixed | Copied as vector drawables. Installed | Tab icons, without the large icons library | Apache 2.0 |
 
 ## Rust
@@ -55,4 +55,4 @@ Versions come from Maven Central, Google Maven and crates.io on 2026-12-16. The 
 - Show OpenFreeMap, OpenMapTiles and OpenStreetMap credit on the map, reachable when collapsed.
 - Credit GeoNames and timezone-boundary-builder on the licences screen. Until that exists, the search screen credits GeoNames and the map credits name the boundary data.
 - Include licence texts for every bundled library and font.
-- The licence entries for JNA and the AndroidX libraries come from general knowledge. Phase 4 generates the real list from the build and checks it.
+- `tools/licences/build_licences.py` generates the list in `app/src/main/assets/licenses/libraries.txt` from the Gradle release classpath and the Rust crates (`tools/licences/README.md`). The Software licences screen shows it. Rerun it after every dependency change. The tables above are the reasons for each choice, not the licence record.
